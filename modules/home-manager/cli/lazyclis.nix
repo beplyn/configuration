@@ -1,4 +1,12 @@
+{ pkgs, ... }:
+
 {
+  home.packages = with pkgs; [
+    lazycommit
+    lazyjournal
+    lazyssh
+    serie
+  ];
   programs.lazygit = {
     enable = true;
     settings = {
@@ -6,9 +14,15 @@
         nerdFontsVersion = "3";
         showCommandLog = false;
         theme = {
-          activeBorderColor = [ "#cba6f7" "bold" ];
+          activeBorderColor = [
+            "#cba6f7"
+            "bold"
+          ];
           inactiveBorderColor = [ "#6c7086" ];
-          searchingActiveBorderColor = [ "#89dceb" "bold" ];
+          searchingActiveBorderColor = [
+            "#89dceb"
+            "bold"
+          ];
           optionsTextColor = [ "#89b4fa" ];
           selectedLineBgColor = [ "#313244" ];
           inactiveViewSelectedLineBgColor = [ "#313244" ];

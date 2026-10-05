@@ -6,10 +6,12 @@
   imports = [
     ./ssh.nix
     ./bat.nix
+    ./fzf.nix
     ./fd.nix
     ./eza.nix
     ./ripgrep.nix
-    ./lazygit.nix
+    ./lazyclis.nix
+    ./fetch.nix
     ./gitui.nix
     ./tmux.nix
     ./yazi.nix
@@ -17,5 +19,8 @@
     ./forgejo.nix
     ./kitty.nix
     ./fastfetch.nix
+    ./bottom.nix
+    ./btop.nix
+    ./netspd.nix
   ];
 }
