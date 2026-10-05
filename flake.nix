@@ -15,7 +15,11 @@
       url = "github:nix-community/nixvim";
     };
 
+    areofyl-fetch.url = "github:areofyl/fetch";
+
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+
+    netspd.url = "github:TarunVishwakarma1/netspd";
   };
 
   outputs =
@@ -25,7 +29,9 @@
       home-manager,
       forgejo-cli,
       nixvim,
+      areofyl-fetch,
       millennium,
+      netspd,
       ...
     }:
     {
@@ -43,6 +49,7 @@
 
             home-manager.sharedModules = [
               nixvim.homeModules.nixvim
+              areofyl-fetch.homeManagerModules.default
             ];
             home-manager.users.beplyn = {
               imports = [
