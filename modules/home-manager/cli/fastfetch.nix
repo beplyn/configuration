@@ -1,3 +1,8 @@
+{ config, ... }:
+
+let
+  c = config.lib.stylix.colors.withHashtag;
+in
 {
   programs.fastfetch = {
     enable = true;
@@ -8,111 +13,104 @@
         height = 20;
         padding.right = 3;
         color = {
-          "1" = "#179299";
-          "2" = "#179299";
-          "3" = "#179299";
-          "4" = "#179299";
-          "5" = "#179299";
-          "6" = "#179299";
-          "7" = "#179299";
-          "8" = "#179299";
-          "9" = "#179299";
+          "1" = c.base0D;
+          "2" = c.base0C;
         };
       };
 
       display = {
         separator = " ";
-        color = {
-          title = "#8839ef";
-          keys = "";
-          separator = "";
-          output = "#9ca0b0";
-        };
       };
 
       modules = [
         {
           type = "host";
           key = "╭─󰌢";
-          keyColor = "#fe640b";
+          keyColor = c.base0D;
         }
         {
           type = "cpu";
           key = "├─󰻠";
-          keyColor = "#fe640b";
+          keyColor = c.base0C;
         }
         {
           type = "gpu";
           key = "├─󰍛";
-          keyColor = "#fe640b";
+          keyColor = c.base0B;
         }
         {
           type = "disk";
           key = "├─";
-          keyColor = "#fe640b";
+          keyColor = c.base0A;
         }
         {
           type = "memory";
           key = "╰─󰑭";
-          keyColor = "#fe640b";
+          keyColor = c.base09;
         }
         "break"
         {
           type = "shell";
           key = "╭─";
-          keyColor = "#df8e1d";
+          keyColor = c.base0B;
         }
         {
           type = "terminal";
           key = "├─";
-          keyColor = "#df8e1d";
+          keyColor = c.base0C;
         }
         {
           type = "terminalfont";
           key = "├─";
-          keyColor = "#df8e1d";
+          keyColor = c.base0D;
         }
         {
           type = "lm";
           key = "├─󰧨";
-          keyColor = "#df8e1d";
+          keyColor = c.base0E;
         }
         {
           type = "wm";
           key = "╰─";
-          keyColor = "#df8e1d";
+          keyColor = c.base0F;
         }
         "break"
         {
           type = "title";
           key = "╭─";
           format = "{user-name}@{host-name}";
-          keyColor = "#179299";
+          keyColor = c.base0E;
         }
         {
           type = "os";
           key = "├─{icon}";
-          keyColor = "#179299";
+          keyColor = c.base0D;
         }
         {
           type = "kernel";
           key = "├─";
-          keyColor = "#179299";
+          keyColor = c.base0C;
         }
         {
           type = "packages";
           key = "├─󰏖";
-          keyColor = "#179299";
+          keyColor = c.base0B;
         }
         {
           type = "media";
           key = "├─󰝚";
-          keyColor = "#179299";
+          keyColor = c.base0A;
         }
         {
           type = "uptime";
           key = "╰─󰅐";
-          keyColor = "#179299";
+          keyColor = c.base09;
+        }
+        "break"
+        "break"
+        {
+          type = "colors";
+          symbol = "circle";
         }
       ];
     };

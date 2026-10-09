@@ -1,5 +1,6 @@
 {
-  config,
+  username,
+  email,
   ...
 }:
 
@@ -8,8 +9,8 @@
     enable = true;
     settings = {
       user = {
-        name = "beplyn";
-        email = "me@beplyn.dev";
+        name = username;
+        inherit email;
       };
       init.defaultBranch = "master";
       core.editor = "nvim";
@@ -18,9 +19,8 @@
       };
     };
     signing = {
-      key = "${config.home.homeDirectory}/.ssh/git-signing-key.pub";
+      key = email;
       signByDefault = true;
-      format = "ssh";
     };
   };
 }

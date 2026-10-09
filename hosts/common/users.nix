@@ -1,16 +1,16 @@
-{ config, pkgs, ... }:
+{ pkgs, username, ... }:
 
 {
   users.defaultUserShell = pkgs.fish;
-  users.users."beplyn" = {
+  users.users."${username}" = {
     isNormalUser = true;
-    description = "beplyn";
+    description = username;
     extraGroups = [
       "networkmanager"
       "wheel"
     ];
     packages = with pkgs; [
-      #  thunderbird
+      # thunderbird
     ];
   };
 }

@@ -6,11 +6,10 @@
 
 {
   home.packages = [
-    inputs.netspd.packages.${pkgs.system}.default
+    inputs.netspd.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   xdg.configFile."netspd/config.toml".text = ''
-    theme = "catppuccin"
     refresh_rate = 60
     provider = "librespeed"
     animation_speed = 1.0

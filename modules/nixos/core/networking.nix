@@ -1,7 +1,7 @@
-{ config, pkgs, ... }:
+{ ... }:
 
 {
-  networking.hostName = "nixos";
+  networking.hostName = "virtM";
   networking.networkmanager.enable = true;
 
   services.openssh.enable = true;
