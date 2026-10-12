@@ -1,12 +1,27 @@
-{ ... }:
+{
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   stylix.targets.kitty.enable = true;
 
   programs.kitty = {
     enable = true;
+    enableGitIntegration = true;
+    shellIntegration.enableFishIntegration = true;
+
+    font = {
+      name = lib.mkForce "Maple Mono NF";
+      package = lib.mkForce pkgs.maple-mono.NF;
+      size = 12;
+    };
 
     settings = {
+      bold_font = "auto";
+
+      background_opacity = lib.mkForce "0.75";
       background_blur = 20;
       cursor_shape = "underline";
       window_padding_width = 8;
