@@ -2,11 +2,14 @@
   config,
   ...
 }:
-
+let
+  themeSwitch = "cd /etc/nixos; git add . && sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}-";
+in
 {
   programs.fish = {
     enable = true;
     shellAbbrs = {
+      g = "git";
       tree = "eza --icons --tree --color=auto";
       trel = "eza --icons --tree -a -I \".git\" --color=auto --level=2";
       icat = "kitty +kitten icat";
@@ -19,14 +22,14 @@
 
       "." = "cd ..";
       ".." = "cd ../../";
-      bsc = "cd /etc/nixos; git add . && sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}-catppuccin && git commit";
-      bsn = "cd /etc/nixos; git add . && sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}-nord && git commit";
-      bsg = "cd /etc/nixos; git add . && sudo nixos-rebuild switch --flake /etc/nixos#${config.networking.hostName}-gruvbox && git commit";
+      catppuccin = themeSwitch + "catppuccin";
+      nord = themeSwitch + "nord";
+      gruvbox = themeSwitch + "gruvbox";
     };
     shellAliases = {
       vim = "nvim";
       nano = "nvim";
-      ls = "eza --icons --color=auto";
+      ls = "eza --icons --color=auto -a";
       grep = "rg --color=auto";
     };
     generateCompletions = true;
@@ -60,6 +63,8 @@
         end
         if string match -q "*q (fzf)" "$cmd"
           commandline -r (string replace -r ' \(fzf\)$' "$cmd")
+        else if string match -q "* " "$cmd"
+          commandline -r "$cmd(fzf)"
         else
           commandline -r "$cmd (fzf)"
         end
