@@ -28,6 +28,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    niri = {
+      url = "github:sodiboo/niri-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     stylix.url = "github:danth/stylix";
   };
 
@@ -42,7 +47,7 @@
       millennium,
       netspd,
       sops-nix,
-      ly,
+      ly, niri
       stylix,
       ...
     }:
@@ -102,6 +107,9 @@
         "anvil-catppuccin" = hostModule "anvil" "catppuccin";
         "anvil-gruvbox" = hostModule "anvil" "gruvbox";
         "anvil-nord" = hostModule "anvil" "nord";
+        "beacon-catppuccin" = hostModule "beacon" "catppuccin";
+        "beacon-gruvbox" = hostModule "beacon" "gruvbox";
+        "beacon-nord" = hostModule "beacon" "nord";
         "compass-catppuccin" = hostModule "compass" "catppuccin";
         "compass-gruvbox" = hostModule "compass" "gruvbox";
         "compass-nord" = hostModule "compass" "nord";
