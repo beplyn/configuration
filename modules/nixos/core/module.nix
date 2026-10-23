@@ -10,12 +10,12 @@ in
 {
   imports = [
     ./boot.nix
+    ./containers.nix
     ./qbit.nix
     ./networking.nix
     ./locale.nix
     ./displayManager.nix
     ./kdeconnect.nix
-    ./niri.nix
   ];
 
   stylix = {
