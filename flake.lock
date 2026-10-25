@@ -321,6 +321,29 @@
         "type": "github"
       }
     },
+    "niri-glass": {
+      "inputs": {
+        "niri": "niri_2",
+        "nixpkgs": [
+          "niri-glass",
+          "niri",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789607481,
+        "narHash": "sha256-SxODp3e8IY11enWvxwzKn9N6neO6jIxdOT5RIL0WIdw=",
+        "owner": "zaroutt",
+        "repo": "Niri-glass",
+        "rev": "72ee16331994b43a9460b713b828a218a023a857",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zaroutt",
+        "repo": "Niri-glass",
+        "type": "github"
+      }
+    },
     "niri-stable": {
       "flake": false,
       "locked": {
@@ -352,6 +375,47 @@
         "owner": "YaLTeR",
         "repo": "niri",
         "type": "github"
+      }
+    },
+    "niri_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1781781064,
+        "narHash": "sha256-Ii/koEm/sRyg65qbAQWqEgboSEIhdH0EL4KglAc14p0=",
+        "owner": "YaLTeR",
+        "repo": "niri",
+        "rev": "49fc6117fd6c043adaa2ead316b82db5ed735d36",
+        "type": "github"
+      },
+      "original": {
+        "owner": "YaLTeR",
+        "repo": "niri",
+        "rev": "49fc6117fd6c043adaa2ead316b82db5ed735d36",
+        "type": "github"
+      }
+    },
+    "nirimation": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792880342,
+        "narHash": "sha256-ufTrHBsroaI843fBoBpV36LVQiHBiEVUvE7pVGdGYM4=",
+        "ref": "refs/heads/main",
+        "rev": "e85f9968a2124f3bfd09bac70e05afea9e0f4ce2",
+        "revCount": 71,
+        "type": "git",
+        "url": "https://codeberg.org/beplyn/nirimation"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/beplyn/nirimation"
       }
     },
     "nixpkgs": {
@@ -548,6 +612,8 @@
         "millennium": "millennium",
         "netspd": "netspd",
         "niri": "niri",
+        "niri-glass": "niri-glass",
+        "nirimation": "nirimation",
         "nixpkgs": "nixpkgs_4",
         "nixvim": "nixvim",
         "sops-nix": "sops-nix",
