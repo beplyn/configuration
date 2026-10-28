@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 {
-  programs.nixvim.extraPackages = with pkgs; [
+  programs.nixvim.extraPackages = with pkgs;
+  [
     fd
     clang-tools
     rust-analyzer
@@ -13,7 +14,6 @@
     gopls
     haskell-language-server
     marksman
-    nixfmt
     ripgrep
   ];
 }

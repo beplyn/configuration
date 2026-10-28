@@ -19,8 +19,10 @@ in
 
   # waypaper rewrites config.ini on exit; a read-only file only makes it
   # log a warning, and the chosen wallpaper goes to its state file instead.
-  xdg.configFile."waypaper/config.ini".source = (pkgs.formats.ini { }).generate "waypaper-config" {
-    Settings = {
+  xdg.configFile."waypaper/config.ini".source = (pkgs.formats.ini { }).generate "waypaper-config"
+  {
+    Settings =
+    {
       backend = "awww";
       folder = "~/Pictures/Wallpapers";
       fill = "fill";
@@ -39,14 +41,17 @@ in
     };
   };
 
-  systemd.user.services.waypaper-restore = {
-    Unit = {
+  systemd.user.services.waypaper-restore =
+  {
+    Unit =
+    {
       Description = "Restore the last waypaper wallpaper";
       After = [ "awww.service" ];
       Requires = [ "awww.service" ];
-      PartOf = [ config.wayland.systemd.target ];
+      PartOf = [ "awww.service" ];
     };
-    Service = {
+    Service =
+    {
       Type = "oneshot";
       Environment = "PATH=${lib.makeBinPath [ awww pkgs.procps pkgs.coreutils ]}";
       # awww.service counts as started before its socket accepts requests.
@@ -54,7 +59,11 @@ in
       ExecStart = "${waypaper} --restore";
       TimeoutStartSec = 30;
     };
-    Install.WantedBy = [ config.wayland.systemd.target ];
+    # Hang off awww rather than the session target: awww is ordered after the
+    # target, and the target is implicitly ordered after everything it wants,
+    # so WantedBy=<target> here formed a cycle that systemd broke by randomly
+    # dropping this job or awww itself.
+    Install.WantedBy = [ "awww.service" ];
   };
 
   home.activation.wallpaperDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
