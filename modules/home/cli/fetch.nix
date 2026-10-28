@@ -13,7 +13,8 @@ let
   toRgb =
     color:
     lib.concatStringsSep ";" (
-      builtins.map (part: toString (lib.fromHexString part)) [
+      builtins.map (part: toString (lib.fromHexString part))
+      [
         (builtins.substring 0 2 color)
         (builtins.substring 2 2 color)
         (builtins.substring 4 2 color)
@@ -27,7 +28,8 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   upstreamFetch = inputs.areofyl-fetch.packages.${system}.default;
 
-  patchedFetch = upstreamFetch.overrideAttrs (oldAttrs: {
+  patchedFetch = upstreamFetch.overrideAttrs (oldAttrs:
+  {
     postPatch = (oldAttrs.postPatch or "") + ''
       # 1. Strip the trailing colon and forced magenta escape from all labels
       # "%.0s" consumes label_color (prints 0 chars), followed by label and value with a clean 2-space gap
@@ -68,59 +70,7 @@ in
   programs.fetch.enable = lib.mkForce false;
   home.packages = [ patchedFetch ];
 
-  xdg.configFile."fetch/config".text = ''
-    # Block 1: Hardware
-    host
-    cpu
-    gpu
-    disk
-    memory
-    ---
-    # Block 2: Environment (Streamlined to Shell, Terminal, WM)
-    shell
-    terminal
-    wm
-    ---
-    # Block 3: System
-    os
-    kernel
-    packages
-    uptime
-    ---
-    # Color palette
-    colors
+  xdg.configFile."fetch/config".text = builtins.readFile ./fetch.conf;
 
-    # 3D Animation Settings
-    spin=xy
-    speed=1.0
-    size=1.2
-    depth=0.5
-    shading_mode=blocks
-    height=18
-    separator=
-  '';
-
-  home.file.".config/fetch/logo.txt".text = ''
-    # distro: nixos
-              ▗▄▄▄       ▗▄▄▄▄    ▄▄▄▖
-              ▜███▙       ▜███▙  ▟███▛
-               ▜███▙       ▜███▙▟███▛
-                ▜███▙       ▜██████▛
-          ▟█████████████████▙ ▜████▛     ▟▙
-        ▟███████████████████▙ ▜███▙    ▟██▙
-               ▄▄▄▄▖           ▜███▙  ▟███▛
-              ▟███▛             ▜██▛ ▟███▛
-             ▟███▛               ▜▛ ▟███▛
-    ▟███████████▛                  ▟██████████▙
-    ▜██████████▛                  ▟███████████▛
-          ▟███▛ ▟▙                ▟███▛
-         ▟███▛ ▟██▙              ▟███▛
-        ▟███▛  ▜███▙            ▝▀▀▀▀
-        ▜██▛   ▜███▙ ▜██████████████████▛
-         ▜▛     ▟████▙ ▜████████████████▛
-               ▟██████▙          ▜███▙
-              ▟███▛▜███▙          ▜███▙
-             ▟███▛  ▜███▙          ▜███▙
-             ▝▀▀▀   ▀▀▀▀▘          ▀▀▀▘
-  '';
+  home.file.".config/fetch/logo.txt".text = builtins.readFile ./fetch-logo.txt;
 }
