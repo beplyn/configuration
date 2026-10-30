@@ -53,7 +53,8 @@ let
     cava = lib.getExe pkgs.cava;
     inherit cavaConfig;
     niri = lib.getExe osConfig.programs.niri.package;
-    lock = "${lib.getExe' pkgs.procps "pidof"} hyprlock || ${lib.getExe config.programs.hyprlock.package}";
+    # via hypridle, which skips an already running hyprlock
+    lock = "${lib.getExe' pkgs.systemd "loginctl"} lock-session";
     brightnessctl = lib.getExe pkgs.brightnessctl;
     mixer = lib.getExe pkgs.pavucontrol;
     wallpaper = lib.getExe pkgs.waypaper;
@@ -68,8 +69,7 @@ let
     recorder = 9;
   };
 
-  # laptop only
-  laptop = osConfig.networking.hostName == "compass";
+  laptop = osConfig.laptop;
 
   # Stylix.qml: one property per value, strings via toJSON
   prop = type: name: value: "    readonly property ${type} ${name}: ${value}";
@@ -150,7 +150,6 @@ in
   ];
 
   lib.haku.waybarSignals = waybarSignals;
-  lib.haku.laptop = laptop;
 
   # argv for `qs ipc call`
   lib.haku.ipc = target: fn:
