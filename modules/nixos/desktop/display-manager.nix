@@ -1,27 +1,30 @@
+# greetd running ReGreet inside cage. Stylix's regreet target supplies the
+# GTK theme, colours, font, cursor, icons and wallpaper, so only layout
+# lives here.
+#
+# Stock ReGreet shares one grid row between the session picker and the
+# password entry, so the password only shows up after pressing Login. The
+# patch moves the session picker into the bottom-left corner and keeps it
+# there during password entry; skip_selection then starts the login for the
+# last user right away, so the password field is up from the start.
 { pkgs, ... }:
-
 {
-  services.displayManager.ly =
+  services.displayManager.regreet =
   {
     enable = true;
-    package = pkgs.ly;
+    package = pkgs.regreet.overrideAttrs (old:
+    {
+      patches = (old.patches or [ ]) ++ [ ./regreet-session-corner.patch ];
+    });
     settings =
     {
-      animation = "none";
-
-      clock = "%c";
-      box_style = 2;
-      bigclock = "en";
-
-      bg = 0;
-      fg = 7;
-      border_fg = 6;
-      input_fg = 4;
-      hide_borders = false;
-      blank_box = false;
-      clear_password = true;
-
-      box_title = "⚞^. .^⚟";
+      skip_selection = true;
+      appearance.greeting_msg = "⚞^. .^⚟";
+      widget.clock =
+      {
+        format = "%a, %d %b  %H:%M";
+        resolution = "1s";
+      };
     };
   };
 }

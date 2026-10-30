@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   themeName,
@@ -13,11 +14,22 @@ let
     gruvbox = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
     nord = "${pkgs.base16-schemes}/share/themes/nord.yaml";
   };
+
+  # Papirus folder colour closest to each scheme's base0E accent.
+  folderColors =
+  {
+    catppuccin = "violet";
+    gruvbox = "pink";
+    nord = "nordic";
+  };
 in
 {
   stylix =
   {
     enable = true;
+    # All shipped schemes are dark; GTK/libadwaita and the greeter read this.
+    polarity = "dark";
+    image = lib.mkIf (!headless) (import ./wallpaper.nix { inherit config pkgs; });
     base16Scheme = base16Schemes.${themeName};
     targets = lib.mkMerge
     [
@@ -45,6 +57,13 @@ in
       package = pkgs.bibata-cursors;
       name = "Bibata-Modern-Classic";
       size = 24;
+    };
+    icons = lib.mkIf (!headless)
+    {
+      enable = true;
+      package = pkgs.papirus-icon-theme.override { color = folderColors.${themeName}; };
+      dark = "Papirus-Dark";
+      light = "Papirus-Light";
     };
   };
 
