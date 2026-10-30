@@ -2,6 +2,7 @@
   inputs =
   {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+
     home-manager =
     {
       url = "github:nix-community/home-manager";
@@ -14,16 +15,26 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixvim =
+    # no follows: nixvim warns when its nixpkgs pin is overridden
+    nixvim.url = "github:nix-community/nixvim";
+
+    areofyl-fetch =
     {
-      url = "github:nix-community/nixvim";
+      url = "github:areofyl/fetch";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    areofyl-fetch.url = "github:areofyl/fetch";
+    millennium =
+    {
+      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-
-    netspd.url = "github:TarunVishwakarma1/netspd";
+    netspd =
+    {
+      url = "github:TarunVishwakarma1/netspd";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     niri =
     {
@@ -31,11 +42,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # niri 26.04 with a liquid-glass background effect. The niri source stays
-    # pinned (the overlay replaces whole upstream files), but it must build
-    # against our nixpkgs: niri dlopens mesa from /run/opengl-driver, which
-    # needs the system glibc. With its own nixpkgs GBM fails to load and niri
-    # starts without outputs.
+    # niri-glass; follows our nixpkgs so mesa/GBM loads (system glibc)
     niri-glass =
     {
       url = "github:zaroutt/Niri-glass";
@@ -48,7 +55,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    stylix.url = "github:danth/stylix";
+    stylix =
+    {
+      url = "github:danth/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     zen-browser =
     {
@@ -61,13 +72,9 @@
   outputs =
     inputs@{ nixpkgs, ... }:
     let
-      hosts =
-      [
-        "anvil"
-        "beacon"
-        "compass"
-        "shulker"
-      ];
+      inherit (nixpkgs) lib;
+      # every directory in hosts/ except the shared one
+      hosts = lib.attrNames (lib.filterAttrs (n: t: t == "directory" && n != "common") (builtins.readDir ./hosts));
       themes =
       [
         "catppuccin"
@@ -76,7 +83,7 @@
       ];
       mkHost = import ./lib/mkHost.nix
       {
-        inherit inputs;
+        inherit inputs themes;
         username = "beplyn";
         email = "me@beplyn.dev";
         forgejoHost = "codeberg.org";
@@ -84,19 +91,14 @@
       };
     in
     {
-      nixosConfigurations =
-        nixpkgs.lib.listToAttrs (
-          map
-            (h:
-            {
-              name = "${h.host}-${h.theme}";
-              value = mkHost h.host h.theme;
-            })
-            (nixpkgs.lib.cartesianProduct { host = hosts; theme = themes; })
-        )
-        //
-        {
-          default = mkHost "shulker" "catppuccin";
-        };
+      nixosConfigurations = lib.listToAttrs (
+        map
+          (h:
+          {
+            name = "${h.host}-${h.theme}";
+            value = mkHost h.host h.theme;
+          })
+          (lib.cartesianProduct { host = hosts; theme = themes; })
+      );
     };
 }
