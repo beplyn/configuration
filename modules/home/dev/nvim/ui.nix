@@ -134,7 +134,7 @@ in
       TabLineSel =
       {
         bg = transparent;
-        fg = p.foreground;
+        fg = p.purple;
       };
 
       BufferLineDevIconNix.bg = transparent;
@@ -186,7 +186,38 @@ in
           options =
           {
             globalstatus = true;
-            theme = "auto";
+            # no fills; the mode shows as accent-coloured text
+            theme =
+            let
+              mode = fg:
+              {
+                a =
+                {
+                  inherit fg;
+                  bg = "NONE";
+                  gui = "bold";
+                };
+                b =
+                {
+                  fg = p.subtext;
+                  bg = "NONE";
+                };
+                c =
+                {
+                  fg = p.subtext;
+                  bg = "NONE";
+                };
+              };
+            in
+            {
+              normal = mode p.purple;
+              insert = mode p.green;
+              visual = mode p.yellow;
+              replace = mode p.red;
+              command = mode p.orange;
+              terminal = mode p.cyan;
+              inactive = mode p.muted;
+            };
             component_separators = "";
             section_separators = "";
           };
@@ -199,6 +230,8 @@ in
         settings.options =
         {
           mode = "buffers";
+          # own the highlights; mini.base16 otherwise overrides them
+          themable = false;
           diagnostics = "nvim_lsp";
           indicator.style = "none";
           separator_style = "thin";
@@ -213,7 +246,7 @@ in
           tab_selected =
           {
             bg = "NONE";
-            fg = p.foreground;
+            fg = p.purple;
           };
           separator_selected =
           {
@@ -228,7 +261,7 @@ in
           buffer_selected =
           {
             bg = "NONE";
-            fg = p.foreground;
+            fg = p.purple;
             bold = true;
           };
           buffer_visible.bg = "NONE";
