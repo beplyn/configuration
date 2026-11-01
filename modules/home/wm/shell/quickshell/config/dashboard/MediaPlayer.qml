@@ -5,9 +5,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// The followed MPRIS player: art, track, seekable progress and controls,
-// with a cava spectrum rising behind it. cava only runs while the
-// dashboard is open and something plays.
+// MPRIS player over a cava spectrum (cava only runs while open and playing).
 Rectangle {
     id: root
 
@@ -76,7 +74,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: root.player === null
         text: Icons.music + "  Nothing playing"
-        color: Theme.overlay
+        color: Theme.muted
         font.family: Theme.font
         font.pointSize: Theme.popupFontSize + 1
     }
@@ -97,7 +95,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 text: Icons.music
-                color: Theme.overlay
+                color: Theme.muted
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize + 14
             }
@@ -119,7 +117,7 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.player?.trackTitle || "Unknown track"
                 elide: Text.ElideRight
-                color: Theme.text
+                color: Theme.foreground
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize + 2
                 font.bold: true
