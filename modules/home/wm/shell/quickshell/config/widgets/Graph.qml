@@ -1,9 +1,7 @@
 import QtQuick
 import qs.services
 
-// Line graph of `values` scaled between `min` and `max`, newest on the
-// right. `length` samples span the full width, so a short history fills
-// in from the right edge.
+// Line graph of `values` in [min, max]; `length` samples fill the width from the right.
 Canvas {
     id: root
 
@@ -28,7 +26,7 @@ Canvas {
         const pad = 2
 
         // Quarter gridlines.
-        ctx.strokeStyle = Theme.alpha(Theme.overlay, 0.35)
+        ctx.strokeStyle = Theme.alpha(Theme.muted, 0.35)
         ctx.lineWidth = 1
         ctx.setLineDash([3, 4])
         for (let i = 1; i < 4; i++) {

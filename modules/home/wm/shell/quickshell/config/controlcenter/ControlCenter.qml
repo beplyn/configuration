@@ -26,6 +26,8 @@ Panel {
         .filter(n => n.name !== "")
         .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
         .slice(0, 8)
+    // Network list stays folded so it doesn't push the sliders off screen.
+    property bool networksOpen: false
     // The secured network waiting for a password, if any.
     property var pskTarget: null
     property string wifiError: ""
@@ -35,11 +37,12 @@ Panel {
     Binding {
         target: root.wifi
         property: "scannerEnabled"
-        value: root.open && Networking.wifiEnabled
+        value: root.open && root.networksOpen && Networking.wifiEnabled
         when: root.wifi !== null
     }
     onOpenChanged: {
         sessionOpen = false
+        networksOpen = false
         pskTarget = null
     }
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -70,7 +73,7 @@ Panel {
             Text {
                 anchors.centerIn: parent
                 text: Icons.logo
-                color: Theme.base
+                color: Theme.background
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize + 6
             }
@@ -82,7 +85,7 @@ Panel {
 
             Text {
                 text: Quickshell.env("USER") ?? ""
-                color: Theme.text
+                color: Theme.foreground
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize + 2
                 font.bold: true
@@ -242,10 +245,39 @@ Panel {
         visible: root.wifi !== null && Networking.wifiEnabled
         spacing: 2
 
-        Heading { text: "Wi-Fi networks" }
+        // Click to fold the list open.
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: networksHeader.implicitHeight
+
+            RowLayout {
+                id: networksHeader
+                anchors.fill: parent
+
+                Heading {
+                    Layout.fillWidth: true
+                    text: "Wi-Fi networks"
+                }
+                Text {
+                    text: root.networksOpen ? Icons.chevronUp : Icons.chevronDown
+                    color: Theme.subtext
+                    font.family: Theme.font
+                    font.pointSize: Theme.popupFontSize
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.networksOpen = !root.networksOpen
+                    root.pskTarget = null
+                }
+            }
+        }
 
         Text {
-            visible: root.wifiNetworks.length === 0
+            visible: root.networksOpen && root.wifiNetworks.length === 0
             Layout.topMargin: 4
             text: "Scanning…"
             color: Theme.subtext
@@ -254,7 +286,7 @@ Panel {
         }
 
         Repeater {
-            model: root.wifiNetworks
+            model: root.networksOpen ? root.wifiNetworks : []
 
             ColumnLayout {
                 id: entry
@@ -291,7 +323,7 @@ Panel {
 
                         Text {
                             text: Icons.level(Icons.wifiLevels, entry.modelData.signalStrength * 100)
-                            color: entry.modelData.connected ? Theme.accent : Theme.text
+                            color: entry.modelData.connected ? Theme.accent : Theme.foreground
                             font.family: Theme.font
                             font.pointSize: Theme.popupFontSize + 2
                         }
@@ -299,7 +331,7 @@ Panel {
                             Layout.fillWidth: true
                             text: entry.modelData.name
                             elide: Text.ElideRight
-                            color: entry.modelData.connected ? Theme.accent : Theme.text
+                            color: entry.modelData.connected ? Theme.accent : Theme.foreground
                             font.family: Theme.font
                             font.pointSize: Theme.popupFontSize
                             font.bold: entry.modelData.connected
@@ -336,7 +368,7 @@ Panel {
                     visible: entry.asking
                     implicitHeight: 34
                     radius: Theme.innerRadius - 2
-                    color: Theme.alpha(Theme.base, 0.6)
+                    color: Theme.alpha(Theme.background, 0.6)
                     border.color: psk.activeFocus ? Theme.accent : Theme.surface
                     border.width: 1
 
@@ -347,7 +379,7 @@ Panel {
                         anchors.rightMargin: 10
                         verticalAlignment: TextInput.AlignVCenter
                         echoMode: TextInput.Password
-                        color: Theme.text
+                        color: Theme.foreground
                         font.family: Theme.font
                         font.pointSize: Theme.popupFontSize
                         clip: true
@@ -364,7 +396,7 @@ Panel {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: psk.text === ""
                             text: "Password, then Enter"
-                            color: Theme.overlay
+                            color: Theme.muted
                             font: psk.font
                         }
                     }
