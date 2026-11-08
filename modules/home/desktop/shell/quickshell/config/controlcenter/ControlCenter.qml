@@ -267,11 +267,11 @@ Panel {
         }
         Tile {
             Layout.fillWidth: true
-            icon: Audio.micMuted ? Icons.micOff : Icons.mic
-            title: "Microphone"
-            subtitle: Audio.micMuted ? "Muted" : "Live"
-            active: !Audio.micMuted
-            onClicked: Audio.toggleMicMute()
+            icon: NightLight.active ? Icons.nightLight : Icons.daylight
+            title: "Night light"
+            subtitle: NightLight.active ? NightLight.temperature + " K" : "Off"
+            active: NightLight.active
+            onClicked: NightLight.toggle()
         }
         Tile {
             Layout.fillWidth: true
