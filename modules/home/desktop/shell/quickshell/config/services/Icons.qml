@@ -23,6 +23,7 @@ Singleton {
     readonly property string memory: g(0xEFC5)
     readonly property string temperature: g(0xF2C9)
     readonly property string uptime: g(0xF0150)
+    readonly property string today: g(0xF00F6)
     readonly property var backlight: [0xE38D, 0xE3D3, 0xE3D1, 0xE3CF, 0xE3CE, 0xE3CD, 0xE3CA, 0xE3C8, 0xE39B].map(c => g(c))
     readonly property string performance: g(0xF0E7)
     readonly property string balanced: g(0xF24E)
@@ -33,6 +34,8 @@ Singleton {
     readonly property string batteryHealth: g(0xF120F)
     readonly property string awake: g(0xF0176)
     readonly property string idle: g(0xF04B2)
+    readonly property string nightLight: g(0xF0594)
+    readonly property string daylight: g(0xF05A8)
 
     // audio
     readonly property var volume: [0xF026, 0xF027, 0xF028].map(c => g(c))
