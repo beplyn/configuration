@@ -298,11 +298,11 @@
       },
       "locked": {
         "dir": "packages/nix",
-        "lastModified": 1791044936,
-        "narHash": "sha256-+mNY2lHscvVa4KntAxuRMMFYMYxju06avIKyHooM8EE=",
+        "lastModified": 1793036394,
+        "narHash": "sha256-vKNDa2aF7mi8I5SJVlqtePTwel64sYEAiHQR7HbUpwk=",
         "owner": "SteamClientHomebrew",
         "repo": "Millennium",
-        "rev": "63c3928f0306edd83122c0f5b085a9b1a3d60f55",
+        "rev": "d6a7822a43744b6290a0e059bdd032d9b9a2ec94",
         "type": "github"
       },
       "original": {
@@ -315,17 +315,17 @@
     "millennium-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1790436335,
-        "narHash": "sha256-ghYUa4gPLV/VOflM2zkl/gtdwLWHQpRxG4boQoj4yKM=",
+        "lastModified": 1792710296,
+        "narHash": "sha256-e79vMkWWeK7Rk3OjbK82yC+EgVgCCtG9wRMxO1ZP+vE=",
         "owner": "SteamClientHomebrew",
         "repo": "Millennium",
-        "rev": "765aa8802f8a4d942ad8ac8323a9e0f233a50fa8",
+        "rev": "3858d60a2081f612739f07386ceac9b79f68274b",
         "type": "github"
       },
       "original": {
         "owner": "SteamClientHomebrew",
         "repo": "Millennium",
-        "rev": "765aa8802f8a4d942ad8ac8323a9e0f233a50fa8",
+        "rev": "3858d60a2081f612739f07386ceac9b79f68274b",
         "type": "github"
       }
     },
@@ -461,15 +461,15 @@
       "locked": {
         "lastModified": 1792880342,
         "narHash": "sha256-ufTrHBsroaI843fBoBpV36LVQiHBiEVUvE7pVGdGYM4=",
-        "ref": "refs/heads/main",
+        "owner": "beplyn",
+        "repo": "nirimation",
         "rev": "e85f9968a2124f3bfd09bac70e05afea9e0f4ce2",
-        "revCount": 71,
-        "type": "git",
-        "url": "https://codeberg.org/beplyn/nirimation"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "https://codeberg.org/beplyn/nirimation"
+        "owner": "beplyn",
+        "repo": "nirimation",
+        "type": "github"
       }
     },
     "nixpkgs": {
