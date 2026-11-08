@@ -13,6 +13,10 @@ let
 
   theme = import ./recolor.nix { inherit lib subst; palette = p; };
   zenTheme = "${inputs.catppuccin-zen}/themes/Mocha/Mauve";
+  # upstream's `background` shorthand on preferences buttons wipes Sine's icon images
+  zenContent = pkgs.writeText "userContent.css" (lib.replaceStrings
+    [ "background: #313244 !important;" ] [ "background-color: #313244 !important;" ]
+    (builtins.readFile "${zenTheme}/userContent.css"));
 
   # AMO slug -> addon id; force-installed from AMO, auto-updating
   addons =
@@ -32,6 +36,8 @@ let
     catppuccin-web-file-icons = "{bbb880ce-43c9-47ae-b746-c3e0096c5b76}";
     vimium-ff = "{d7742d87-e61d-4b78-b8a1-b469842139fa}";
   };
+  # on the toolbar, the rest in the extensions menu
+  pinned = [ "bitwarden-password-manager" "darkreader" "duckduckgo-for-firefox" ];
 
   policies =
   {
@@ -39,6 +45,7 @@ let
     {
       installation_mode = "force_installed";
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+      default_area = if lib.elem slug pinned then "navbar" else "menupanel";
     }) addons;
     # Bitwarden instead
     PasswordManagerEnabled = false;
@@ -137,6 +144,7 @@ in
   [
     inputs.zen-browser.homeModules.beta
     ./sine.nix
+    ./tor.nix
   ];
 
   # Zen: default browser
@@ -153,6 +161,23 @@ in
       # Sine mod manager, pinned and non-updating
       sine.enable = true;
       search = search (hidden [ "google" "bing" "perplexity" "wikipedia" ]);
+      # ids are the ones Zen made, so the cookies and open tabs carry over
+      containersForce = true;
+      containers =
+      {
+        HomeLab = { id = 6; color = "purple"; icon = "vacation"; };
+        Uni = { id = 7; color = "blue"; icon = "fence"; };
+        Personal = { id = 8; color = "yellow"; icon = "fingerprint"; };
+      };
+      # rewrites zen-sessions.jsonlz4, close Zen before switching
+      spacesForce = true;
+      spaces =
+      {
+        General = { id = "aaf6f51b-594d-4668-b351-774385971671"; position = 1000; icon = "🏠"; };
+        Uni = { id = "ee7e508a-3519-45fa-bbcf-d616a7d6a558"; position = 2000; icon = "📚"; container = 7; };
+        HomeLab = { id = "0a6214cd-b40f-4c10-9be5-c46030ec2aca"; position = 3000; icon = "🖥️"; container = 6; };
+        Personal = { id = "bc2cccc5-0432-4574-9546-50b9f00f92f7"; position = 4000; icon = "📎"; container = 8; };
+      };
       settings = settings //
       {
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -160,7 +185,7 @@ in
       };
       # upstream catppuccin/zen-browser recoloured, local overrides after it
       userChrome = theme.catppuccin "${zenTheme}/userChrome.css" + theme.override ./zen/userChrome.css;
-      userContent = theme.catppuccin "${zenTheme}/userContent.css" + theme.override ./zen/userContent.css;
+      userContent = theme.catppuccin zenContent + theme.override ./zen/userContent.css;
     };
   };
   home.file."${config.programs.zen-browser.profilesPath}/default/chrome/zen-logo-mocha.svg".text =
