@@ -42,17 +42,19 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # niri-glass; follows our nixpkgs so mesa/GBM loads (system glibc)
-    niri-glass =
-    {
-      url = "github:zaroutt/Niri-glass";
-      inputs.niri.inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nirimation =
     {
       url = "github:beplyn/nirimation";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # the calendar (programs.vcal)
+    vcal =
+    {
+      url = "github:beplyn/vcal";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # only used by its checks; no second copy in the lock
+      inputs.home-manager.follows = "home-manager";
     };
 
     stylix =
