@@ -1,6 +1,7 @@
 {
   imports =
   [
+    ./calendar.nix
     ./kitty.nix
     ./wezterm
     ./gaming.nix
@@ -11,6 +12,7 @@
     ./browsers
     ./office.nix
     ./media.nix
+    ./kdeconnect.nix
     ./niri
     ./sway
     ./mango
