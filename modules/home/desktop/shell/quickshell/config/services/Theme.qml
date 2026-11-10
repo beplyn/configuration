@@ -29,7 +29,7 @@ Singleton {
     readonly property int innerRadius: radius - 4
     readonly property real glass: Stylix.opacity
     // Panels float this far from the screen edges and from waybar,
-    // matching niri's window gaps.
+    // matching Hyprland's window gaps.
     readonly property int gap: Stylix.gap
     readonly property int pad: 14
 
@@ -42,7 +42,7 @@ Singleton {
 
     readonly property var bin: Stylix.bin
     readonly property var signals: Stylix.signals
-    // { sway, mango: [{ name, binds: [{ key, title }] }] }, titled binds by section
+    // [{ name, binds: [{ key, title }] }], titled binds by section
     readonly property var hotkeys: Stylix.hotkeys
 
     // hakuspace eases everything with cubic-bezier(0, 0.5, 0.35, 1).
