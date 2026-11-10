@@ -62,6 +62,7 @@ let
       [
         (show "Terminal" (Mod "Return" exec wezterm))
         (show "Launcher" (Mod "space" exec (ipc "panels" "toggle" [ "launcher" ])))
+        (show "Hyprlauncher" (ModAlt "space" exec "hyprlauncher"))
         (show "Clipboard" (Mod "v" exec (ipc "panels" "toggle" [ "clipboard" ])))
         (show "Control center" (Mod "a" exec (ipc "panels" "toggle" [ "control" ])))
         (show "Dashboard" (Mod "d" exec (ipc "panels" "toggle" [ "dashboard" ])))
@@ -69,7 +70,7 @@ let
         (show "Toggle do not disturb" (ModShift "n" exec (ipc "notifications" "toggleDnd" [ ])))
         (show "Screen recorder" (ModShift "r" exec (ipc "recorder" "toggle" [ ])))
         # on hyprpaper (quickshell/wallpaper.nix)
-        (show "Wallpaper picker" (Mod "w" exec "waypaper"))
+        (show "Wallpaper picker" (noRepeat (Mod "w" exec (ipc "panels" "toggle" [ "wallpapers" ]))))
         (show "Screenshot area" (None "Print" exec "screenshot area"))
         (show "Screenshot area" (ModShift "s" exec "screenshot area"))
         (show "Screenshot screen" (Shift "Print" exec "screenshot output"))
