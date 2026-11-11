@@ -476,9 +476,30 @@
         "netspd": "netspd",
         "nixpkgs": "nixpkgs",
         "nixvim": "nixvim",
+        "speci-local": "speci-local",
         "stylix": "stylix",
         "vcal": "vcal",
         "zen-browser": "zen-browser"
+      }
+    },
+    "speci-local": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794421371,
+        "narHash": "sha256-+/h7wGUTahpx5rwcETRv38ugci6A8wb8jGK92fTKimU=",
+        "owner": "FCsab",
+        "repo": "speci-local",
+        "rev": "55850dcfb1f8c6d76000d4565443fe114505d0e8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "FCsab",
+        "repo": "speci-local",
+        "type": "github"
       }
     },
     "stylix": {
@@ -685,11 +706,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1794336959,
-        "narHash": "sha256-h4xTqyIAwixWjT4tKIBoE3kBmvetHxIb7cR1M/jZstg=",
+        "lastModified": 1794352197,
+        "narHash": "sha256-w98yIIZdGs+uKPZ9X0lqaY7l8QvBTiSslpu7rX1WNqg=",
         "owner": "beplyn",
         "repo": "vcal",
-        "rev": "725d881ab4cfc7b9ddbc0ef9c0b7c63e030e550b",
+        "rev": "363e134441b7046ccb4e7066dd754450da804201",
         "type": "github"
       },
       "original": {
