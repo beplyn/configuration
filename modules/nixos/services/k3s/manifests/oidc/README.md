@@ -1,34 +1,44 @@
-# Pocket ID clients
+# Pocket ID logins
 
-One per app with `oidc = true` in `k3s/apps.nix`. Each is optional: until its sealed `<app>-oidc`
-Secret is here, the app has only its own login, apart from Tinyauth, which lets nobody past
-without it.
+Lets an app offer "log in with Pocket ID" next to its own login. Every app here is optional, except
+**tinyauth**: nobody gets past Tinyauth until it's set up.
 
-| App       | Callback URL                                                      |
-|-----------|-------------------------------------------------------------------|
-| tinyauth  | `https://auth.<domain>/api/oauth/callback/pocketid`             |
-| forgejo   | `https://git.<domain>/user/oauth2/pocket-id/callback`           |
-| miniflux  | `https://rss.<domain>/oauth2/oidc/callback`                     |
-| paperless | `https://docs.<domain>/accounts/oidc/pocket-id/login/callback/` |
-| vikunja   | `https://tasks.<domain>/auth/openid/pocketid`                   |
-| mealie    | `https://recipes.<domain>/login`                                |
+## Add one
 
-1. In Pocket ID (`https://id.<domain>`), add an OIDC client with the app's callback URL.
-2. On beacon, from the repo:
-   `sudo seal-oidc <app> > modules/nixos/services/k3s/manifests/oidc/<app>.sealed.yaml`
-   and paste the client ID and secret it shows.
-3. `git add` the file, commit, push, rebuild.
+1. In Pocket ID (`https://id.<domain>`), add an OIDC client with the app's callback URL (below).
+2. On beacon, from the repo, run this and paste the client ID and secret:
 
-Only Vikunja makes accounts through Pocket ID; link it to `<username>` once:
+   ```sh
+   sudo k3s kubectl get svc -A -o wide
+   ```
 
-- **Forgejo**: the first Pocket ID sign-in asks for the Forgejo password, then remembers it.
-- **Miniflux**: Settings, "Link my Pocket ID account".
-- **Paperless**: My Profile, connect Pocket ID.
-- **Vikunja** and **Mealie**: matched by email, so give the account your Pocket ID email;
-  without a match Vikunja makes a second one.
+   ```sh
+   sudo seal-oidc <app> > modules/nixos/services/k3s/manifests/oidc/<app>.sealed.yaml
+   ```
 
-Not here: Immich and Audiobookshelf take Pocket ID in their own admin settings (callbacks
-`https://photos.<domain>/auth/login`, `app.immich:///oauth-callback` and
-`https://books.<domain>/auth/openid/callback`, `audiobookshelf://oauth`). Linkding would make
-a second account, and Vaultwarden, Jellyfin, ntfy, Actual, Radicale, Navidrome and Atuin keep
-only their own.
+3. `git add` the file, commit, push.
+
+## Apps
+
+| App       | Callback URL                                                    | Then                                             |
+|-----------|-----------------------------------------------------------------|--------------------------------------------------|
+| tinyauth  | `https://auth.<domain>/api/oauth/callback/pocketid`             | Nothing, do this one first                       |
+| forgejo   | `https://git.<domain>/user/oauth2/pocket-id/callback`           | First sign-in asks for your Forgejo password once |
+| miniflux  | `https://rss.<domain>/oauth2/oidc/callback`                     | Settings → "Link my Pocket ID account"           |
+| paperless | `https://docs.<domain>/accounts/oidc/pocket-id/login/callback/` | My Profile → connect Pocket ID                   |
+| vikunja   | `https://tasks.<domain>/auth/openid/pocketid`                   | Give your account your Pocket ID email first   |
+| mealie    | `https://recipes.<domain>/login`                                | Give your account your Pocket ID email first     |
+
+ Vikunja makes a **second** account if the emails don't match.
+
+## Not here
+
+- **Immich** and **Audiobookshelf**: set Pocket ID up in their own admin settings.
+
+  | App            | Callback URLs                                                      |
+  |----------------|--------------------------------------------------------------------|
+  | Immich         | `https://photos.<domain>/auth/login`, `app.immich:///oauth-callback` |
+  | Audiobookshelf | `https://books.<domain>/auth/openid/callback`, `audiobookshelf://oauth` |
+
+- **No Pocket ID:** Linkding (it would make a second account), Vaultwarden, Jellyfin, ntfy, Actual,
+  Radicale, Navidrome, Atuin.
