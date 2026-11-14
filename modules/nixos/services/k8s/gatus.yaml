@@ -64,6 +64,91 @@ data:
         url: http://immich-server.immich.svc/api/server/ping
         interval: 1m
         conditions: ["[STATUS] == 200"]
+      - name: SilverBullet
+        group: apps
+        url: http://silverbullet.silverbullet.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Linkding
+        group: apps
+        url: http://linkding.linkding.svc/health
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Audiobookshelf
+        group: apps
+        url: http://audiobookshelf.audiobookshelf.svc/healthcheck
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Stirling-PDF
+        group: apps
+        url: http://stirling-pdf.stirling-pdf.svc/
+        interval: 1m
+        conditions: ["[STATUS] < 500"]
+      - name: Syncthing
+        group: apps
+        url: http://syncthing.syncthing.svc/rest/noauth/health
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: FileBrowser
+        group: apps
+        url: http://filebrowser.filebrowser.svc/health
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Actual
+        group: apps
+        url: http://actual.actual.svc/health
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: wastebin
+        group: apps
+        url: http://wastebin.wastebin.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: SearXNG
+        group: apps
+        url: http://searxng.searxng.svc/healthz
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Vikunja
+        group: apps
+        url: http://vikunja.vikunja.svc/api/v1/info
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Radicale
+        group: apps
+        url: http://radicale.radicale.svc/
+        interval: 1m
+        conditions: ["[STATUS] < 500"]
+      - name: Navidrome
+        group: apps
+        url: http://navidrome.navidrome.svc/ping
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: n8n
+        group: apps
+        url: http://n8n.n8n.svc/healthz
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Atuin
+        group: apps
+        url: http://atuin.atuin.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: changedetection.io
+        group: apps
+        url: http://changedetection.changedetection.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Mealie
+        group: apps
+        url: http://mealie.mealie.svc/api/app/about
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Excalidraw
+        group: apps
+        url: http://excalidraw.excalidraw.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
       - name: Glance
         group: apps
         url: http://glance.glance.svc/

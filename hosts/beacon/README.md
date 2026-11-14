@@ -13,7 +13,7 @@ backups that need it fail instead of writing onto the system SSD.
 | sdc Kingston 480G SSD   | (system)  | `/`            | OS, k3s, app state and databases (`/srv/apps`)    |
 | sdb WD Green 120G SSD   | `cache`   | `/srv/cache`   | thumbnails, metadata, ML models: all regenerable   |
 | sda Barracuda 2T HDD    | `scratch` | `/srv/scratch` | transcodes, encoded video: write-heavy, throwaway  |
-| ST6000NM0034 6T HDD     | `tank`    | `/srv/tank`    | music, video, photos, documents (btrfs subvolumes) |
+| ST6000NM0034 6T HDD     | `tank`    | `/srv/tank`    | music, video, photos, documents, notes, books, sync (btrfs subvolumes) |
 | ST6000NM0034 6T HDD     | `backup`  | `/srv/backup`  | `tank/` from btrbk, `k3s-state/` from k3s-backup  |
 
 tank and backup are single-disk btrfs, scrubbed monthly. A scrub finds rotten data on either
@@ -63,29 +63,37 @@ not a fire or theft.
    subdomain with beacon's address, so the LAN skips Cloudflare (no 100 MB upload cap, video
    doesn't go through it) and gets Forgejo's ssh: `git clone git@git.beplyn.dev:<user>/<repo>.git`.
 
+## Auto rebuild
+
+Every 5 minutes `auto-rebuild` checks the `beacon` branch on Codeberg and, when it moved,
+switches to exactly that commit (`git+https://codeberg.org/beplyn/dotfiles.git?ref=beacon&rev=…`),
+not to the checkout in `/etc/nixos`. Deploy by pushing there:
+
+```sh
+git push origin master:beacon
+```
+
+A commit that fails to build or switch is tried once and pushed to ntfy's `alerts`; the next
+push is tried again. A manual `rebuild` still works and stays until the branch moves again.
+`journalctl -u auto-rebuild` shows what it did, `/var/lib/auto-rebuild/rev` what it's on.
+Anyone who can push to the branch is root on beacon.
+
 ## Logins
 
-`home`, `status`, `git`, `rss` and `docs` are behind Tinyauth (`https://auth.beplyn.dev`): the
-first visit goes to Pocket ID, your passkey logs you in, and the session cookie covers every
-subdomain. The apps take the username nginx passes on, so there's no second login.
+Only `home`, `status`, `notes`, `pdf`, `sync` and `search` are behind Tinyauth
+(`https://auth.beplyn.dev`): they have no login of their own. The first visit goes to Pocket ID,
+your passkey logs you in, and the session cookie covers every subdomain.
+
+Every app with a login of its own logs in itself, so its phone app works: Vaultwarden, Forgejo,
+Miniflux, Paperless, Immich, Jellyfin, Audiobookshelf, ntfy, Linkding, FileBrowser and Actual.
+Forgejo, Miniflux and Paperless can offer Pocket ID next to the password once their client is
+sealed; Immich and Audiobookshelf have it in their admin settings.
 
 1. Make the Pocket ID admin at `https://id.beplyn.dev/setup`: username `beplyn`, the same
    email as in git, and register a passkey.
-2. Seal Tinyauth's Pocket ID client: `modules/nixos/services/k8s/oidc/README.md`.
+2. Seal the Pocket ID clients: `modules/nixos/services/k8s/oidc/README.md`.
 
-Behind Tinyauth only existing users get in, and they're matched by name, so all three are
-`beplyn`. Miniflux and Paperless used to call theirs `admin`. Rename them once, **before**
-the rebuild that switches the name, or a second, empty `beplyn` gets created next to it:
-
-```sh
-sudo k3s kubectl -n miniflux exec deploy/miniflux-db -- \
-  psql -U miniflux -c "update users set username = 'beplyn' where username = 'admin'"
-sudo k3s kubectl -n paperless exec deploy/paperless -- python3 manage.py shell -c \
-  "from django.contrib.auth.models import User; u = User.objects.get(username='admin'); u.username = 'beplyn'; u.save()"
-```
-
-Passwords are generated in the cluster on first start, never in git. Behind Tinyauth they're
-only for the API and app clients. Read one with
+Passwords are generated in the cluster on first start, never in git. Read one with
 `sudo k3s kubectl -n <app> get secret <app> -o jsonpath='{.data.<KEY>}' | base64 -d`.
 
 | App         | Login                                                         |
@@ -95,6 +103,24 @@ only for the API and app clients. Read one with
 | Paperless   | `beplyn`, `ADMIN_PASSWORD`                                    |
 | ntfy        | `admin`, `ADMIN_PASSWORD`; subscribe to `alerts`              |
 | Vaultwarden | `/admin` with `ADMIN_TOKEN`, invite yourself, then register   |
+| Linkding    | `beplyn`, `ADMIN_PASSWORD`; the extension takes an API token  |
+| FileBrowser | `beplyn`, `ADMIN_PASSWORD`; tank as you, photos excluded      |
 
 Only possible in the apps themselves: the first Immich user (becomes admin), Jellyfin's setup
 wizard and libraries (`/media/music`, `/media/video`).
+
+And for the newer ones:
+
+- **Audiobookshelf** (`books`, not behind Tinyauth for the phone apps): the first visit makes
+  the root user. Libraries: `/books` (`/srv/tank/books`, yours) and `/podcasts`.
+- **Actual** (`budget`): set its server password on the first visit; it guards the budget
+  files, which sync through the server.
+- **Syncthing** (`sync`): leave the GUI user and password unset, Tinyauth covers it. Add folders
+  under `/sync` (`/srv/tank/sync`); devices connect at `tcp://192.168.2.200:22000`.
+- **SilverBullet** (`notes`): every page is a `.md` file in `/srv/tank/notes`, yours to edit.
+- **wastebin** (`bin`): public, like Vaultwarden: anyone can make and read pastes.
+- **SearXNG** (`search`): add `https://search.beplyn.dev/search?q=%s` as the browser's search
+  engine.
+
+SilverBullet, Syncthing and FileBrowser run as `beplyn` (uid 1000), so what they write on tank
+is yours.

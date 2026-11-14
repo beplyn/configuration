@@ -22,14 +22,22 @@ let
   app = own "d" "0750" (toString uid) (toString uid);
   root = own "d" "0700" "root" "root";
   subvol = own "v" "0755" username "users";
+  # yours, for the apps that run as you so their files on tank are yours too
+  mine = own "d" "0700" username "users";
+  # tank dirs both you and the app write, new files staying in the users group
+  shared = own "d" "2775" (toString uid) "users";
 
   # host: subdomain (unset: not proxied), port: NodePort, body: nginx upload limit
-  # (Cloudflare caps a request at 100m; the LAN has none), secrets: generated keys in the
+  # (Cloudflare caps a request at 100m; the LAN has none), timeout: nginx's upstream read
+  # timeout, for long polls (Cloudflare gives up after 100s), secrets: generated keys in the
   # Secret named like the app (see k8s/secrets.sh), dirs: what the pods mount,
   # extra: more manifests, lan: host ports open to the LAN, postgres: what to pg_dumpall,
   # auth: browsers log in through tinyauth first (the app trusts Remote-User), authSkip and
   # authSkipToken: what's left to the app's own login (proxy.hosts),
-  # oidc: takes Pocket ID credentials from k8s/oidc/<app>.sealed.yaml
+  # oidc: takes Pocket ID credentials from k8s/oidc/<app>.sealed.yaml.
+  # Everything is behind tinyauth but what's used from phone apps, extensions or other
+  # clients that can't follow a browser login: those log in themselves, and the ones that
+  # can offer Pocket ID as a second way in have oidc
   apps =
   {
     vaultwarden =
@@ -54,14 +62,7 @@ let
       ];
       # git over ssh, LAN only: Cloudflare doesn't proxy it
       lan.tcp = [ 22 ];
-      auth = true;
-      # git over https and API tokens, which can't follow a browser login
-      authSkip =
-      [
-        "~ ^/[^/]+/[^/]+\\.git(/|$)"
-        "^~ /api/v1/"
-      ];
-      authSkipToken = true;
+      oidc = true;
     };
     gatus =
     {
@@ -134,7 +135,7 @@ let
         deployment = "miniflux-db";
         user = "miniflux";
       };
-      auth = true;
+      oidc = true;
     };
     paperless =
     {
@@ -149,9 +150,9 @@ let
         (app "${st.bulk}/documents/media")
         (app "${st.bulk}/documents/export")
         # drop files in here as ${username}
-        (own "d" "2775" (toString uid) "users" "${st.bulk}/documents/consume")
+        (shared "${st.bulk}/documents/consume")
       ];
-      auth = true;
+      oidc = true;
     };
     jellyfin =
     {
@@ -184,13 +185,197 @@ let
         (root "${st.cache}/immich-models")
         (root "${st.scratch}/immich-encoded-video")
         (root "${st.state}/immich")
-        (root "${st.state}/immich/postgres")
+        # postgres in the image is 999: its entrypoint chowns this on start, and as root's
+        # every k3s-app-dirs run under the live database locked it out of its own files
+        (own "d" "0700" "999" "999" "${st.state}/immich/postgres")
       ];
       postgres =
       {
         deployment = "immich-postgres";
         user = "postgres";
       };
+    };
+    # plain .md files on tank, edited as ${username}
+    silverbullet =
+    {
+      host = "notes";
+      port = 30086;
+      body = "100m";
+      dirs = [ (subvol "${st.bulk}/notes") ];
+      auth = true;
+    };
+    # its bootstrap and task runner want root and drop to the image's www-data (33)
+    linkding =
+    {
+      host = "links";
+      port = 30087;
+      secrets = [ "ADMIN_PASSWORD" ];
+      dirs = [ (own "d" "0750" "33" "33" "${st.state}/linkding") ];
+    };
+    # the phone apps log in themselves, so not behind tinyauth
+    audiobookshelf =
+    {
+      host = "books";
+      port = 30088;
+      body = "100m";
+      dirs =
+      [
+        (app "${st.state}/audiobookshelf")
+        (app "${st.state}/audiobookshelf/config")
+        (app "${st.state}/audiobookshelf/metadata")
+        # yours to fill; it only gets it read-only, apart from the podcasts it downloads
+        (subvol "${st.bulk}/books")
+        (shared "${st.bulk}/books/podcasts")
+      ];
+    };
+    # nothing kept, every file only lives as long as its request
+    stirling-pdf =
+    {
+      host = "pdf";
+      port = 30089;
+      body = "100m";
+      auth = true;
+    };
+    # the GUI behind tinyauth; devices sync with it on the LAN (22000, QUIC on udp)
+    syncthing =
+    {
+      host = "sync";
+      port = 30384;
+      dirs =
+      [
+        (mine "${st.state}/syncthing")
+        (subvol "${st.bulk}/sync")
+      ];
+      lan =
+      {
+        tcp = [ 22000 ];
+        udp = [ 22000 ];
+      };
+      # the GUI long-polls /rest/events for up to a minute, right at nginx's default
+      timeout = "5m";
+      auth = true;
+    };
+    # all of tank, as ${username}; share links work without a login
+    filebrowser =
+    {
+      host = "files";
+      port = 30090;
+      body = "100m";
+      secrets = [ "ADMIN_PASSWORD" ];
+      dirs = [ (mine "${st.state}/filebrowser") ];
+      auth = true;
+      authSkip =
+      [
+        "^~ /share/"
+        "^~ /api/public/"
+        "^~ /static/"
+      ];
+    };
+    actual =
+    {
+      host = "budget";
+      port = 30506;
+      body = "20m";
+      dirs = [ (app "${st.state}/actual") ];
+    };
+    # public: anyone can make and read pastes, no tinyauth
+    wastebin =
+    {
+      host = "bin";
+      port = 30091;
+      body = "10m";
+      secrets = [ "SIGNING_KEY" "PASSWORD_SALT" ];
+      dirs = [ (app "${st.state}/wastebin") ];
+    };
+    searxng =
+    {
+      host = "search";
+      port = 30092;
+      secrets = [ "SECRET_KEY" ];
+      auth = true;
+    };
+    # the phone apps log in themselves
+    vikunja =
+    {
+      host = "tasks";
+      port = 30093;
+      body = "20m";
+      secrets = [ "JWT_SECRET" "ADMIN_PASSWORD" ];
+      dirs =
+      [
+        (app "${st.state}/vikunja")
+        (app "${st.state}/vikunja/files")
+      ];
+      oidc = true;
+    };
+    # CalDAV/CardDAV clients log in with basic auth
+    radicale =
+    {
+      host = "cal";
+      port = 30094;
+      secrets = [ "ADMIN_PASSWORD" "ADMIN_HASH=bcrypt:ADMIN_PASSWORD" ];
+      dirs = [ (app "${st.state}/radicale") ];
+    };
+    # Subsonic clients log in themselves
+    navidrome =
+    {
+      host = "music";
+      port = 30095;
+      secrets = [ "ADMIN_PASSWORD" ];
+      dirs =
+      [
+        (app "${st.state}/navidrome")
+        # jellyfin's too; it only gets it read-only
+        (subvol "${st.bulk}/music")
+      ];
+    };
+    # webhooks and forms are called by other services, without a login
+    n8n =
+    {
+      host = "flow";
+      port = 30097;
+      body = "20m";
+      secrets = [ "ENCRYPTION_KEY" ];
+      dirs = [ (app "${st.state}/n8n") ];
+      auth = true;
+      authSkip =
+      [
+        "^~ /webhook/"
+        "^~ /webhook-test/"
+        "^~ /webhook-waiting/"
+        "^~ /form/"
+      ];
+    };
+    # the atuin client syncs with its own account
+    atuin =
+    {
+      host = "sh";
+      port = 30098;
+      body = "20m";
+      dirs = [ (app "${st.state}/atuin") ];
+    };
+    changedetection =
+    {
+      host = "watch";
+      port = 30099;
+      dirs = [ (app "${st.state}/changedetection") ];
+      auth = true;
+    };
+    mealie =
+    {
+      host = "recipes";
+      port = 30100;
+      body = "20m";
+      dirs = [ (app "${st.state}/mealie") ];
+      auth = true;
+      oidc = true;
+    };
+    # nothing kept: drawings stay in the browser unless exported
+    excalidraw =
+    {
+      host = "draw";
+      port = 30101;
+      auth = true;
     };
   };
 
@@ -201,20 +386,23 @@ let
   sealedOidc = n: ./k8s/oidc + "/${n}.sealed.yaml";
   hasOidc = n: a: a.oidc or false && builtins.pathExists (sealedOidc n);
 
-  # LAN clients go straight to nginx: the apex and every proxied app
+  # LAN clients go straight to nginx: the apex and every proxied host, apps or not
   customDNS = lib.optionals (cfg.lanAddress != null)
     ([
       "customDNS:"
       "  mapping:"
       "    ${config.proxy.domain}: ${cfg.lanAddress}"
     ]
-    ++ lib.mapAttrsToList (_: a: "    ${fqdn a}: ${cfg.lanAddress}") proxied);
+    ++ map (h: "    ${h}.${config.proxy.domain}: ${cfg.lanAddress}")
+      (lib.filter (h: h != "@") (lib.attrNames config.proxy.hosts)));
 
   vars =
   {
     domain = config.proxy.domain;
     tz = config.time.timeZone;
     inherit uid username email alertTopic;
+    useruid = config.users.users.${username}.uid;
+    usergid = config.ids.gids.users;
     render = config.ids.gids.render;
     gpu = cfg.gpuResource;
     # a YAML block, indented to fit blocky's ConfigMap
@@ -235,8 +423,9 @@ let
     (n: a: lib.optionalString (a ? secrets) "${n} ${n} ${lib.concatStringsSep " " a.secrets}\n")
     enabled));
 
-  dirRules = pkgs.writeText "k3s-app-dirs.conf" (lib.concatLines
-    ([ (root st.state) ] ++ lib.concatLists (lib.mapAttrsToList (_: a: a.dirs or [ ]) enabled)));
+  # unique: apps may share a dir (jellyfin's and navidrome's music)
+  dirRules = pkgs.writeText "k3s-app-dirs.conf" (lib.concatLines (lib.unique
+    ([ (root st.state) ] ++ lib.concatLists (lib.mapAttrsToList (_: a: a.dirs or [ ]) enabled))));
 
   lanPorts = proto: lib.concatLists (lib.mapAttrsToList (_: a: a.lan.${proto} or [ ]) enabled);
 
@@ -342,6 +531,9 @@ in
       }
     ];
 
+    # what the NixOS default gives the first user, pinned: pods run as it
+    users.users.${username}.uid = lib.mkDefault 1000;
+
     services.k3s =
     {
       # nginx proxies to them; nothing on the LAN gets around it
@@ -360,6 +552,7 @@ in
     {
       inherit (a) port;
       maxBodySize = a.body or null;
+      readTimeout = a.timeout or null;
       auth = a.auth or false;
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
