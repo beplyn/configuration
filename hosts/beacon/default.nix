@@ -15,6 +15,8 @@ in
   docker.enable = true;
   encryption.enable = false;
   services.openssh.enable = true;
+  # every push to the beacon branch, see README.md
+  rebuild.auto.enable = true;
 
   # the k3s ddns keeps the apex and *. pointed here; k3s.apps add their subdomains
   proxy =
@@ -23,6 +25,8 @@ in
     domain = "beplyn.dev";
     # split-horizon: blocky sends the LAN here directly
     lanSubnets = [ subnet ];
+    # the records are DNS-only, so clients come straight here, not through Cloudflare
+    cloudflareOnly = false;
   };
 
   k3s.enable = true;
@@ -41,6 +45,15 @@ in
     "paperless"
     "jellyfin"
     "immich"
+    "silverbullet"
+    "linkding"
+    "audiobookshelf"
+    "stirling-pdf"
+    "syncthing"
+    "filebrowser"
+    "actual"
+    "wastebin"
+    "searxng"
   ];
   k3s.lanAddress = address;
   # app state and the cluster to the backup disk, daily

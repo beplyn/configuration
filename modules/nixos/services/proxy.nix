@@ -60,6 +60,11 @@ let
     extraConfig = extra;
   };
 
+  noRemoteUser = ''
+    proxy_set_header Remote-User "";
+    proxy_set_header Remote-Email "";
+  '';
+
   vhost = name: host:
   {
     name = fqdn name;
@@ -69,8 +74,9 @@ let
       locations =
       {
         # logged out: off to the login page, which sends you back here. Remote-* are always
-        # set, so a client can't send its own past this; empty when the token skip let it through
-        "/" = upstream host (lib.optionalString host.auth ''
+        # set, so a client can't send its own past this; empty when the token skip let it through.
+        # Without auth they're always emptied, for an app that still trusts them
+        "/" = upstream host (if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
           auth_request_set $auth_user $upstream_http_remote_user;
@@ -103,16 +109,16 @@ let
         };
       }
       # the app's own clients log in themselves; still never with a Remote-User of theirs
-      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host ''
-        proxy_set_header Remote-User "";
-        proxy_set_header Remote-Email "";
-      '');
-      extraConfig = ''
+      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser);
+      extraConfig = lib.optionalString cfg.cloudflareOnly ''
         # skipped Cloudflare and isn't on the LAN
         if ($allowed_peer = 0) { return 444; }
       ''
       + lib.optionalString (host.maxBodySize != null) ''
         client_max_body_size ${host.maxBodySize};
+      ''
+      + lib.optionalString (host.readTimeout != null) ''
+        proxy_read_timeout ${host.readTimeout};
       ''
       + lib.optionalString cfg.originPulls ''
         ssl_client_certificate ${creds}/origin-pull-ca.pem;
@@ -172,6 +178,16 @@ in
       '';
     };
 
+    cloudflareOnly = lib.mkOption
+    {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Answer only Cloudflare and proxy.lanSubnets. Off, anyone asking for one of the hosts by
+        name gets in, for DNS-only (unproxied) records; a bare IP or unknown name is still dropped.
+      '';
+    };
+
     lanSubnets = lib.mkOption
     {
       type = lib.types.listOf lib.types.str;
@@ -221,6 +237,13 @@ in
             type = lib.types.bool;
             default = true;
             description = "Pass WebSocket upgrades through.";
+          };
+          readTimeout = lib.mkOption
+          {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "5m";
+            description = "Longest wait between two reads from the upstream, for long polls; null keeps nginx's 60s.";
           };
           maxBodySize = lib.mkOption
           {
@@ -360,10 +383,13 @@ in
       recommendedOptimisation = true;
       recommendedGzipSettings = true;
 
-      # real client IP; $allowed_peer checks the actual peer
+      # real client IP, taken from CF-Connecting-IP only when Cloudflare sent it;
+      # $allowed_peer checks the actual peer
       commonHttpConfig = ''
         ${lib.concatMapStrings (ip: "set_real_ip_from ${ip};\n") cloudflareIPs}
         real_ip_header CF-Connecting-IP;
+      ''
+      + lib.optionalString cfg.cloudflareOnly ''
 
         geo $realip_remote_addr $allowed_peer
         {
