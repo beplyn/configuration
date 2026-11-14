@@ -1,23 +1,35 @@
-{ pkgs, username, ... }:
+{
+  lib,
+  pkgs,
+  username,
+  headless,
+  ...
+}:
 
 {
   home.packages = with pkgs;
   [
     _7zz
-    # `ouch c dir out.tar.gz`; plain `tar czf` works too
-    ouch
-    pigz
     curl
     # `nom build`, or `nixos-rebuild ... |& nom`
     nix-output-monitor
+    unzip
+    zip
+  ]
+  ++ lib.optionals (!headless)
+  [
+    # `ouch c dir out.tar.gz`; plain `tar czf` works too
+    ouch
+    pigz
     hyperfine
     tokei
     license-generator
     tree-sitter
-    unzip
-    zip
   ];
 
   # `license MIT` writes ./LICENSE; `license-generator -l` lists the rest
-  programs.fish.shellAbbrs.license = "license-generator --author ${username}";
+  programs.fish.shellAbbrs = lib.mkIf (!headless)
+  {
+    license = "license-generator --author ${username}";
+  };
 }
