@@ -12,8 +12,7 @@ let
     {
       anvil = "󰢛";
       beacon = "";
-      compass = "󰆋";
-      shulker = "";
+      shulker = "󰆋";
     }
     .${config.networking.hostName} or "󰒋";
 
