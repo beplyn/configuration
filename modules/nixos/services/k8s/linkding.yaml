@@ -1,0 +1,88 @@
+# @x@ placeholders are filled in by apps.nix
+# not behind tinyauth: log in as @username@, made the superuser on first start (ADMIN_PASSWORD
+# in the linkding Secret). The browser extension and apps use an API token from Settings >
+# Integrations. No Pocket ID: it would make a second account, not log in as this one
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: linkding
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linkding
+  namespace: linkding
+  labels:
+    app: linkding
+spec:
+  replicas: 1
+  # one writer on the sqlite db
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: linkding
+  template:
+    metadata:
+      labels:
+        app: linkding
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: linkding
+          image: sissbruecker/linkding:1.47.0
+          env:
+            - name: LD_SUPERUSER_NAME
+              value: "@username@"
+            - name: LD_SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkding
+                  key: ADMIN_PASSWORD
+            - name: LD_CSRF_TRUSTED_ORIGINS
+              value: "https://@linkding.host@"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 9090
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /etc/linkding/data
+          # root at first: bootstrap.sh chowns data and supervisord starts as root, then
+          # uwsgi and the task runner drop to www-data
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/linkding"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: linkding
+  namespace: linkding
+spec:
+  type: NodePort
+  selector:
+    app: linkding
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @linkding.port@

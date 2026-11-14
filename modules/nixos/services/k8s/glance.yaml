@@ -53,6 +53,74 @@ data:
                     url: "https://@miniflux.host@"
                     check-url: http://miniflux.miniflux.svc/healthcheck
                     icon: di:miniflux
+                  - title: SilverBullet
+                    url: "https://@silverbullet.host@"
+                    check-url: http://silverbullet.silverbullet.svc/
+                    icon: di:silverbullet
+                  - title: Linkding
+                    url: "https://@linkding.host@"
+                    check-url: http://linkding.linkding.svc/health
+                    icon: di:linkding
+                  - title: Audiobookshelf
+                    url: "https://@audiobookshelf.host@"
+                    check-url: http://audiobookshelf.audiobookshelf.svc/healthcheck
+                    icon: di:audiobookshelf
+                  - title: Stirling-PDF
+                    url: "https://@stirling-pdf.host@"
+                    check-url: http://stirling-pdf.stirling-pdf.svc/
+                    icon: di:stirling-pdf
+                  - title: Syncthing
+                    url: "https://@syncthing.host@"
+                    check-url: http://syncthing.syncthing.svc/rest/noauth/health
+                    icon: di:syncthing
+                  - title: FileBrowser
+                    url: "https://@filebrowser.host@"
+                    check-url: http://filebrowser.filebrowser.svc/health
+                    icon: di:filebrowser
+                  - title: Actual
+                    url: "https://@actual.host@"
+                    check-url: http://actual.actual.svc/health
+                    icon: di:actual-budget
+                  - title: wastebin
+                    url: "https://@wastebin.host@"
+                    check-url: http://wastebin.wastebin.svc/
+                    icon: di:wastebin
+                  - title: SearXNG
+                    url: "https://@searxng.host@"
+                    check-url: http://searxng.searxng.svc/healthz
+                    icon: di:searxng
+                  - title: Vikunja
+                    url: "https://@vikunja.host@"
+                    check-url: http://vikunja.vikunja.svc/api/v1/info
+                    icon: di:vikunja
+                  - title: Radicale
+                    url: "https://@radicale.host@"
+                    check-url: http://radicale.radicale.svc/
+                    icon: di:radicale
+                  - title: Navidrome
+                    url: "https://@navidrome.host@"
+                    check-url: http://navidrome.navidrome.svc/ping
+                    icon: di:navidrome
+                  - title: n8n
+                    url: "https://@n8n.host@"
+                    check-url: http://n8n.n8n.svc/healthz
+                    icon: di:n8n
+                  - title: Atuin
+                    url: "https://@atuin.host@"
+                    check-url: http://atuin.atuin.svc/
+                    icon: di:atuin
+                  - title: changedetection.io
+                    url: "https://@changedetection.host@"
+                    check-url: http://changedetection.changedetection.svc/
+                    icon: di:changedetection
+                  - title: Mealie
+                    url: "https://@mealie.host@"
+                    check-url: http://mealie.mealie.svc/api/app/about
+                    icon: di:mealie
+                  - title: Excalidraw
+                    url: "https://@excalidraw.host@"
+                    check-url: http://excalidraw.excalidraw.svc/
+                    icon: di:excalidraw
                   - title: ntfy
                     url: "https://@ntfy.host@"
                     check-url: http://ntfy.ntfy.svc/v1/health
