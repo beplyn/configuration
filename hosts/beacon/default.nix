@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, domain, ... }:
 
 let
   address = "192.168.2.200";
@@ -22,7 +22,7 @@ in
   proxy =
   {
     enable = true;
-    domain = "beplyn.dev";
+    inherit domain;
     # split-horizon: blocky sends the LAN here directly
     lanSubnets = [ subnet ];
     # the records are DNS-only, so clients come straight here, not through Cloudflare
@@ -54,10 +54,20 @@ in
     "actual"
     "wastebin"
     "searxng"
+    "vikunja"
+    "radicale"
+    "navidrome"
+    "n8n"
+    "atuin"
+    "changedetection"
+    "mealie"
+    "excalidraw"
   ];
   k3s.lanAddress = address;
   # app state and the cluster to the backup disk, daily
   k3s.backup.enable = true;
+  # Beszel and Scrutiny on the host, at metrics. and disks.
+  monitoring.enable = true;
 
   environment.systemPackages = [ pkgs.kitty.terminfo ];
 
