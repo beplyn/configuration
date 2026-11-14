@@ -3,6 +3,14 @@
   {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # whose machines these are: placeholders here, the real values come from
+    # --override-input vars path:/var/secrets/dotfiles (vars/README.md)
+    vars =
+    {
+      url = "path:./vars";
+      flake = false;
+    };
+
     home-manager =
     {
       url = "github:nix-community/home-manager";
@@ -91,14 +99,26 @@
         "gruvbox"
         "nord"
       ];
+      # an auto-rebuild or a plain nixos-rebuild without the override would build "user"
+      # at example.com; refuse instead
+      vars =
+        let
+          v = builtins.fromTOML (builtins.readFile "${inputs.vars}/vars.toml");
+        in
+        if v.placeholder or false then
+          throw ''
+            vars: only the repo's placeholders (vars/README.md). `rebuild` asks for the real ones;
+            a rebuild from before vars can't, so once, from the checkout:
+              nix shell nixpkgs#yq-go -c bash /etc/nixos/modules/nixos/base/rebuild/vars.sh /etc/nixos/vars/vars.toml /var/secrets/dotfiles
+              sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme> --override-input vars path:/var/secrets/dotfiles
+            and plain `rebuild` from then on
+          ''
+        else
+          v;
       mkHost = import ./lib/mkHost.nix
       {
         inherit inputs themes;
-        username = "beplyn";
-        email = "me@beplyn.dev";
-        # beacon serves it; the other hosts are its clients
-        domain = "beplyn.dev";
-        forgejoHost = "codeberg.org";
+        inherit (vars) username email domain repo lan;
         headlessHosts = [ "beacon" ];
       };
     in
