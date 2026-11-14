@@ -2,8 +2,8 @@
 # https through Cloudflare, ssh on the LAN only (host port 22, Forgejo's built-in server on 2222
 # in the container: rootless can't bind 22; the host sshd is on 2222 and hostPort would shadow it).
 # The init container makes @username@ the admin on first start (password in the forgejo
-# Secret, ADMIN_PASSWORD) and keeps the Pocket ID login in sync with forgejo-oidc.
-# Only Pocket ID users can register.
+# Secret, ADMIN_PASSWORD). In the browser nginx logs you in through tinyauth and Forgejo takes
+# the Remote-User it passes on; no registration.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -45,15 +45,10 @@ spec:
                 gitea admin user create --admin --username "$ADMIN_USERNAME" \
                   --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD" --must-change-password=false
               fi
-              if [ -n "${CLIENT_ID:-}" ]; then
-                id="$(gitea admin auth list | awk '$2 == "pocket-id" { print $1 }')"
-                if [ -n "$id" ]; then
-                  gitea admin auth update-oauth --id "$id" --key "$CLIENT_ID" \
-                    --secret "$CLIENT_SECRET" --auto-discover-url "$OIDC_DISCOVERY"
-                else
-                  gitea admin auth add-oauth --name pocket-id --provider openidConnect \
-                    --key "$CLIENT_ID" --secret "$CLIENT_SECRET" --auto-discover-url "$OIDC_DISCOVERY"
-                fi
+              # the old Pocket ID login, from before tinyauth; leave it if users still need it
+              id="$(gitea admin auth list | awk '$2 == "pocket-id" { print $1 }')"
+              if [ -n "$id" ]; then
+                gitea admin auth delete --id "$id" || echo "pocket-id auth source still in use, kept" >&2
               fi
           env: &env
             # FORGEJO__section__KEY is written into app.ini on start
@@ -79,14 +74,16 @@ spec:
             - name: FORGEJO__security__INSTALL_LOCK
               value: "true"
             - name: FORGEJO__service__DISABLE_REGISTRATION
+              value: "true"
+            # nginx always sets it, from tinyauth; only existing users get in
+            - name: FORGEJO__service__ENABLE_REVERSE_PROXY_AUTHENTICATION
+              value: "true"
+            - name: FORGEJO__service__ENABLE_REVERSE_PROXY_AUTO_REGISTRATION
               value: "false"
-            - name: FORGEJO__service__ALLOW_ONLY_EXTERNAL_REGISTRATION
-              value: "true"
-            - name: FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION
-              value: "true"
-            # your Pocket ID login lands on the admin account with the same email
-            - name: FORGEJO__oauth2_client__ACCOUNT_LINKING
-              value: "auto"
+            - name: FORGEJO__security__REVERSE_PROXY_AUTHENTICATION_USER
+              value: "Remote-User"
+            - name: FORGEJO__security__REVERSE_PROXY_AUTHENTICATION_EMAIL
+              value: "Remote-Email"
             - name: FORGEJO__security__SECRET_KEY
               valueFrom:
                 secretKeyRef:
@@ -108,21 +105,6 @@ spec:
                 secretKeyRef:
                   name: forgejo
                   key: ADMIN_PASSWORD
-            - name: OIDC_DISCOVERY
-              value: "https://@pocket-id.host@/.well-known/openid-configuration"
-            # from seal-oidc; absent until then
-            - name: CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: forgejo-oidc
-                  key: CLIENT_ID
-                  optional: true
-            - name: CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: forgejo-oidc
-                  key: CLIENT_SECRET
-                  optional: true
           volumeMounts: &mounts
             - name: data
               mountPath: /var/lib/gitea
