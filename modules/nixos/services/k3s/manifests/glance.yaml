@@ -73,6 +73,14 @@ data:
                     url: "https://@filebrowser.host@"
                     check-url: http://filebrowser.filebrowser.svc/health
                     icon: di:filebrowser
+                  - title: MeTube
+                    url: "https://@metube.host@"
+                    check-url: http://metube.metube.svc/
+                    icon: di:metube
+                  - title: qBittorrent
+                    url: "https://@qbittorrent.host@"
+                    check-url: http://qbittorrent.qbittorrent.svc/api/v2/app/version
+                    icon: di:qbittorrent
                   - title: Actual
                     url: "https://@actual.host@"
                     check-url: http://actual.actual.svc/health
