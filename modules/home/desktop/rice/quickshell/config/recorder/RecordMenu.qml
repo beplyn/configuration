@@ -62,14 +62,14 @@ PanelWindow {
             x: 12
             y: 12
             width: parent.width - 24
-            spacing: 4
+            spacing: Theme.gapXs
 
             Text {
                 text: root.pickingSource ? "Select mic/source:" : "Select mode:"
                 color: Theme.subtext
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize + 1
-                bottomPadding: 6
+                bottomPadding: Theme.padXs
             }
 
             Text {
@@ -90,8 +90,8 @@ PanelWindow {
 
                     width: col.width
                     height: label.implicitHeight + 16
-                    radius: 8
-                    color: selected ? Theme.accent : "transparent"
+                    radius: Theme.innerRadius
+                    color: selected ? Theme.activeTint : "transparent"
 
                     Text {
                         id: label
@@ -100,7 +100,7 @@ PanelWindow {
                         width: parent.width - 24
                         elide: Text.ElideMiddle
                         text: modelData.label
-                        color: parent.selected ? Theme.background : Theme.accent
+                        color: parent.selected ? Theme.activeColor : Theme.foreground
                         font.family: Theme.font
                         font.pointSize: Theme.popupFontSize + 2
                         font.bold: true
