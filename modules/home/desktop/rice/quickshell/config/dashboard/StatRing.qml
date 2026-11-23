@@ -15,10 +15,10 @@ ColumnLayout {
 
     property real shown: Math.max(0, Math.min(1, value))
     Behavior on shown {
-        NumberAnimation { duration: 600; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+        NumberAnimation { duration: Theme.ring; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
     }
 
-    spacing: 6
+    spacing: Theme.padXs
 
     Item {
         Layout.alignment: Qt.AlignHCenter
@@ -66,15 +66,19 @@ ColumnLayout {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.icon
+                horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    Layout.preferredWidth: Theme.iconBox
                 color: root.color
                 font.family: Theme.font
-                font.pointSize: Theme.popupFontSize + 1
+                font.pointSize: Theme.iconSm
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.text
                 color: Theme.foreground
                 font.family: Theme.font
+                font.features: Theme.numeric
                 font.pointSize: Theme.popupFontSize
                 font.bold: true
             }

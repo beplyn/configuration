@@ -94,12 +94,11 @@ Panel {
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
     component Heading: Text {
-        color: Theme.subtext
+        color: Theme.muted
         font.family: Theme.font
-        font.pointSize: Theme.popupFontSize - 1
-        font.bold: true
+        font.pointSize: Theme.micro
         font.capitalization: Font.AllUppercase
-        font.letterSpacing: 1
+        font.letterSpacing: Theme.tracking
     }
 
     // One line of the wi-fi credential prompt.
@@ -115,13 +114,13 @@ Panel {
         radius: Theme.innerRadius - 2
         color: Theme.alpha(Theme.background, 0.6)
         border.color: field.activeFocus ? Theme.accent : Theme.surface
-        border.width: 1
+        border.width: Theme.borderWidth
 
         TextInput {
             id: field
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: Theme.padSm
+            anchors.rightMargin: Theme.padSm
             verticalAlignment: TextInput.AlignVCenter
             color: Theme.foreground
             font.family: Theme.font
@@ -144,22 +143,25 @@ Panel {
     // --- header: who, how long, lock / power ------------------------------
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: Theme.gapMd
 
         // ~/.pfp as rendered by lock.nix's pfp; the logo until it loads
         ClippingRectangle {
             implicitWidth: 42
             implicitHeight: 42
-            radius: 21
-            color: Theme.accent
+            radius: height / 2
+            color: Theme.mantle
 
             Text {
                 anchors.centerIn: parent
                 visible: pfp.status !== Image.Ready
                 text: Icons.logo
-                color: Theme.background
+                horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    Layout.preferredWidth: Theme.iconBox
+                color: Theme.foreground
                 font.family: Theme.font
-                font.pointSize: Theme.popupFontSize + 6
+                font.pointSize: Theme.iconMd
             }
 
             Image {
@@ -225,7 +227,7 @@ Panel {
         RowLayout {
             id: session
             width: parent.width
-            spacing: 8
+            spacing: Theme.gapSm
 
             Repeater {
                 model: [
@@ -252,8 +254,8 @@ Panel {
     GridLayout {
         Layout.fillWidth: true
         columns: 2
-        rowSpacing: 8
-        columnSpacing: 8
+        rowSpacing: Theme.gapSm
+        columnSpacing: Theme.gapSm
 
         Tile {
             Layout.fillWidth: true
@@ -342,10 +344,11 @@ Panel {
     }
 
     // --- wi-fi networks ------------------------------------------------------
+    Divider {}
     Surface {
         Layout.fillWidth: true
         visible: root.wifi !== null && Networking.wifiEnabled
-        spacing: 2
+        spacing: Theme.gapXs
 
         // Click to fold the list open.
         Item {
@@ -380,7 +383,7 @@ Panel {
 
         Text {
             visible: root.networksOpen && root.wifiNetworks.length === 0
-            Layout.topMargin: 4
+            Layout.topMargin: Theme.gapXs
             text: "Scanning…"
             color: Theme.subtext
             font.family: Theme.font
@@ -405,7 +408,7 @@ Panel {
                 readonly property bool asking: root.pskTarget === modelData
 
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Theme.gapXs
 
                 Connections {
                     target: entry.modelData
@@ -418,7 +421,7 @@ Panel {
                     Layout.fillWidth: true
                     implicitHeight: 34
                     radius: Theme.innerRadius - 2
-                    color: row.containsMouse ? Theme.alpha(Theme.surface, 0.85) : "transparent"
+                    color: row.containsMouse ? Theme.hover : "transparent"
 
                     Behavior on color {
                         ColorAnimation { duration: Theme.fast }
@@ -426,21 +429,24 @@ Panel {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        spacing: 10
+                        anchors.leftMargin: Theme.gapSm
+                        anchors.rightMargin: Theme.gapSm
+                        spacing: Theme.padSm
 
                         Text {
                             text: Icons.level(Icons.wifiLevels, entry.modelData.signalStrength * 100)
-                            color: entry.modelData.connected ? Theme.accent : Theme.foreground
+                            horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.preferredWidth: Theme.iconBox
+                            color: entry.modelData.connected ? Theme.activeColor : Theme.foreground
                             font.family: Theme.font
-                            font.pointSize: Theme.popupFontSize + 2
+                            font.pointSize: Theme.iconSm
                         }
                         Text {
                             Layout.fillWidth: true
                             text: entry.modelData.name
                             elide: Text.ElideRight
-                            color: entry.modelData.connected ? Theme.accent : Theme.foreground
+                            color: entry.modelData.connected ? Theme.activeColor : Theme.foreground
                             font.family: Theme.font
                             font.pointSize: Theme.popupFontSize
                             font.bold: entry.modelData.connected
@@ -509,7 +515,7 @@ Panel {
         Text {
             visible: root.wifiError !== ""
             Layout.fillWidth: true
-            Layout.topMargin: 4
+            Layout.topMargin: Theme.gapXs
             text: root.wifiError
             wrapMode: Text.Wrap
             color: Theme.red
@@ -519,10 +525,11 @@ Panel {
     }
 
     // --- bluetooth devices --------------------------------------------------
+    Divider {}
     Surface {
         Layout.fillWidth: true
         visible: root.adapter?.enabled ?? false
-        spacing: 2
+        spacing: Theme.gapXs
 
         Item {
             Layout.fillWidth: true
@@ -556,7 +563,7 @@ Panel {
 
         Text {
             visible: root.btOpen && root.btList.length === 0
-            Layout.topMargin: 4
+            Layout.topMargin: Theme.gapXs
             text: "Searching…"
             color: Theme.subtext
             font.family: Theme.font
@@ -580,7 +587,7 @@ Panel {
                 Layout.fillWidth: true
                 implicitHeight: 34
                 radius: Theme.innerRadius - 2
-                color: btRow.containsMouse ? Theme.alpha(Theme.surface, 0.85) : "transparent"
+                color: btRow.containsMouse ? Theme.hover : "transparent"
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.fast }
@@ -604,21 +611,24 @@ Panel {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 10
+                    anchors.leftMargin: Theme.gapSm
+                    anchors.rightMargin: Theme.gapSm
+                    spacing: Theme.padSm
 
                     Text {
                         text: Icons.btDevice(btEntry.modelData.icon)
-                        color: btEntry.modelData.connected ? Theme.accent : Theme.foreground
+                        horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            Layout.preferredWidth: Theme.iconBox
+                        color: btEntry.modelData.connected ? Theme.activeColor : Theme.foreground
                         font.family: Theme.font
-                        font.pointSize: Theme.popupFontSize + 2
+                        font.pointSize: Theme.iconSm
                     }
                     Text {
                         Layout.fillWidth: true
                         text: btEntry.modelData.name
                         elide: Text.ElideRight
-                        color: btEntry.modelData.connected ? Theme.accent : Theme.foreground
+                        color: btEntry.modelData.connected ? Theme.activeColor : Theme.foreground
                         font.family: Theme.font
                         font.pointSize: Theme.popupFontSize
                         font.bold: btEntry.modelData.connected
@@ -670,7 +680,7 @@ Panel {
         Text {
             visible: root.btError !== ""
             Layout.fillWidth: true
-            Layout.topMargin: 4
+            Layout.topMargin: Theme.gapXs
             text: root.btError
             wrapMode: Text.Wrap
             color: Theme.red
@@ -680,9 +690,10 @@ Panel {
     }
 
     // --- sliders -------------------------------------------------------------
+    Divider {}
     Surface {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: Theme.padXs
 
         Heading { text: "Sound" }
 
@@ -706,7 +717,7 @@ Panel {
 
         Heading {
             visible: Brightness.available
-            Layout.topMargin: 4
+            Layout.topMargin: Theme.gapXs
             text: "Display"
         }
 
@@ -722,7 +733,7 @@ Panel {
     // --- shortcuts -----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Theme.gapSm
 
         IconButton {
             Layout.fillWidth: true

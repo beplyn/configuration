@@ -42,10 +42,10 @@ Rectangle {
                 width: root.width / root.spectrum.length
                 height: root.height * (root.spectrum[index] ?? 0) / 7
                 color: Theme.accent
-                radius: 2
+                radius: Theme.radiusSm
 
                 Behavior on height {
-                    NumberAnimation { duration: 60 }
+                    NumberAnimation { duration: Theme.quick }
                 }
             }
         }
@@ -82,8 +82,8 @@ Rectangle {
     // --- player --------------------------------------------------------------
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 14
+        anchors.margins: Theme.gapMd
+        spacing: Theme.padMd
         visible: root.player !== null
 
         ClippingRectangle {
@@ -95,9 +95,11 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 text: Icons.music
+                horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
                 color: Theme.muted
                 font.family: Theme.font
-                font.pointSize: Theme.popupFontSize + 14
+                font.pointSize: Theme.iconXl
             }
 
             Image {
@@ -111,7 +113,7 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 2
+            spacing: Theme.gapXs
 
             Text {
                 Layout.fillWidth: true
@@ -144,7 +146,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 4
-                    radius: 2
+                    radius: Theme.radiusSm
                     color: Theme.alpha(Theme.surface, 0.9)
 
                     Rectangle {
@@ -154,7 +156,7 @@ Rectangle {
                         color: Theme.accent
 
                         Behavior on width {
-                            NumberAnimation { duration: 1000 }
+                            NumberAnimation { duration: Theme.progress }
                         }
                     }
                 }
@@ -169,7 +171,7 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Theme.padXs
 
                 Text {
                     visible: root.player?.lengthSupported ?? false
