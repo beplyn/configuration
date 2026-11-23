@@ -74,10 +74,10 @@ PanelWindow {
         y: root.shown ? 0 : 12
         width: parent.width
         height: parent.height
-        radius: height / 2
+        radius: Theme.radius
         color: Theme.cardColor
         border.color: Theme.cardBorder
-        border.width: 1
+        border.width: Theme.borderWidth
         opacity: root.shown ? 1 : 0
 
         Behavior on opacity {
@@ -89,33 +89,32 @@ PanelWindow {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
-            spacing: 14
+            anchors.leftMargin: Theme.padLg
+            anchors.rightMargin: Theme.padLg
+            spacing: Theme.padMd
 
             Text {
-                Layout.preferredWidth: 22
+                Layout.preferredWidth: Theme.iconBox
                 horizontalAlignment: Text.AlignHCenter
                 text: root.icon
-                color: Theme.accent
+                verticalAlignment: Text.AlignVCenter
+                color: Theme.foreground
                 font.family: Theme.font
-                font.pointSize: Theme.popupFontSize + 5
+                font.pointSize: Theme.iconMd
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 6
-                radius: 3
-                color: Theme.alpha(Theme.surface, 0.9)
+                implicitHeight: Theme.trackHeight
+                color: Theme.surface
 
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, root.value))
                     height: parent.height
-                    radius: parent.radius
-                    color: Theme.accent
+                    color: Theme.activeColor
 
                     Behavior on width {
-                        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic }
                     }
                 }
             }
@@ -126,8 +125,8 @@ PanelWindow {
                 text: Math.round(root.value * 100) + "%"
                 color: Theme.foreground
                 font.family: Theme.font
+                font.features: Theme.numeric
                 font.pointSize: Theme.popupFontSize
-                font.bold: true
             }
         }
     }
