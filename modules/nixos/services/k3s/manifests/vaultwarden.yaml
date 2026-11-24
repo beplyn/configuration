@@ -42,6 +42,29 @@ spec:
             # nginx puts the Cloudflare client's address here
             - name: IP_HEADER
               value: "X-Real-IP"
+            # Pocket ID as an extra login; the password login stays (SSO_ONLY false)
+            - name: SSO_ENABLED
+              value: "true"
+            - name: SSO_ONLY
+              value: "false"
+            # link the first SSO login to the existing account with the same email
+            - name: SSO_SIGNUPS_MATCH_EMAIL
+              value: "true"
+            # accept SSO logins whose email isn't marked verified (see README)
+            - name: SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION
+              value: "true"
+            - name: SSO_AUTHORITY
+              value: "https://@pocket-id.host@"
+            - name: SSO_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: vaultwarden-oidc
+                  key: CLIENT_ID
+            - name: SSO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: vaultwarden-oidc
+                  key: CLIENT_SECRET
             - name: TZ
               value: "@tz@"
             - name: ADMIN_TOKEN
