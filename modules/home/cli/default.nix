@@ -5,7 +5,6 @@
   [
     ./ssh.nix
     ./atuin.nix
-    ./bash
     ./bat.nix
     ./fzf.nix
     ./fd.nix
@@ -13,6 +12,7 @@
     ./ripgrep.nix
     ./lazyclis.nix
     ./tmux.nix
+    ./zsh
     ./yazi.nix
     ./tools.nix
     ./fastfetch.nix
