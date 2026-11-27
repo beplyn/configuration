@@ -8,6 +8,7 @@
   repo,
   forgejoHost,
   themeName,
+  themes,
   headless,
   staticLan,
   ...
@@ -15,6 +16,8 @@
 
 let
   secrets = config.rebuild.secrets;
+  # fish completes these after `rebuild` and `rebuild --host`
+  hostNames = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ../../../../hosts));
   auto = config.rebuild.auto;
   hostName = config.networking.hostName;
 
@@ -78,6 +81,12 @@ let
       }
       (builtins.readFile ./rebuild.sh);
   };
+  # the lists the fish completion offers, filled into completions.fish
+  completionVars =
+  {
+    themes = lib.concatStringsSep " " themes;
+    hosts = lib.concatStringsSep " " hostNames;
+  };
 in
 {
   # root-only files outside the repo, asked for by rebuild when missing
@@ -133,7 +142,7 @@ in
     branch = lib.mkOption
     {
       type = lib.types.str;
-      default = hostName;
+      default = "master";
       description = "Branch whose newest commit this host switches to; whoever can push to it is root here.";
     };
 
@@ -148,6 +157,8 @@ in
   config =
   {
     environment.systemPackages = [ rebuild ];
+
+    programs.fish.interactiveShellInit = lib.mkAfter (subst completionVars (builtins.readFile ./completions.fish));
 
     # a switch would otherwise stop the unit doing the switch
     systemd.services.auto-rebuild = lib.mkIf auto.enable

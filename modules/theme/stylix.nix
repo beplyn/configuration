@@ -3,25 +3,20 @@
   lib,
   pkgs,
   themeName,
+  themeTable,
   headless,
   ...
 }:
 
 let
-  base16Schemes =
-  {
-    catppuccin = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
-    gruvbox = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
-    nord = "${pkgs.base16-schemes}/share/themes/nord.yaml";
-  };
-
-  # Papirus folder colour per accent
-  folderColors =
-  {
-    catppuccin = "violet";
-    gruvbox = "pink";
-    nord = "nordic";
-  };
+  theme = themeTable.${themeName};
+  scheme = "${pkgs.base16-schemes}/share/themes/${theme.scheme}.yaml";
+  # base0E is the palette's accent; a copy with the primary swapped in
+  withPrimary = pkgs.runCommand "${theme.scheme}-${theme.primary or "base"}" { }
+    ''
+      mkdir $out
+      sed 's/^  base0E: .*/  base0E: "#${theme.primary}" # accent/' ${scheme} > $out/${theme.scheme}.yaml
+    '';
 in
 {
   stylix =
@@ -30,7 +25,7 @@ in
     # all schemes are dark
     polarity = "dark";
     image = lib.mkIf (!headless) (import ./wallpaper.nix { inherit config pkgs; });
-    base16Scheme = base16Schemes.${themeName};
+    base16Scheme = if theme ? primary then "${withPrimary}/${theme.scheme}.yaml" else scheme;
     targets = lib.mkMerge
     [
       # own theme: modules/nixos/base/boot/grub-theme.nix
@@ -73,7 +68,7 @@ in
     icons = lib.mkIf (!headless)
     {
       enable = true;
-      package = pkgs.papirus-icon-theme.override { color = folderColors.${themeName}; };
+      package = pkgs.papirus-icon-theme.override { color = theme.folder; };
       dark = "Papirus-Dark";
       light = "Papirus-Light";
     };
