@@ -1,0 +1,126 @@
+# @x@ placeholders are filled in by apps.nix
+# Smart home hub with hostNetwork for LAN device discovery; own login (for companion apps)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: home-assistant
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+data:
+  # seeded once; Home Assistant edits configuration.yaml afterward
+  configuration.yaml: |
+    default_config:
+
+    http:
+      use_x_forwarded_for: true
+      trusted_proxies:
+        - 127.0.0.1
+        - ::1
+        - 10.42.0.0/16
+        - 10.43.0.0/16
+        - @lanAddress@
+
+    automation: !include automations.yaml
+    script: !include scripts.yaml
+    scene: !include scenes.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+  labels:
+    app: home-assistant
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: home-assistant
+  template:
+    metadata:
+      labels:
+        app: home-assistant
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      initContainers:
+        - name: seed
+          image: docker.io/library/busybox:1.37
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              [ -f /config/configuration.yaml ] || cp /seed/configuration.yaml /config/configuration.yaml
+              for f in automations.yaml scripts.yaml scenes.yaml; do
+                [ -f "/config/$f" ] || echo "[]" > "/config/$f"
+              done
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+            - name: config
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      containers:
+        - name: home-assistant
+          image: ghcr.io/home-assistant/home-assistant:2026.11.3
+          env:
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8123
+          readinessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: seed
+          configMap:
+            name: home-assistant
+        - name: config
+          hostPath:
+            path: "@state@/home-assistant"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+spec:
+  type: NodePort
+  selector:
+    app: home-assistant
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @home-assistant.port@

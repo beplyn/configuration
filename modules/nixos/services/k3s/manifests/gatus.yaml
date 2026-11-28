@@ -159,6 +159,51 @@ data:
         url: http://glance.glance.svc/
         interval: 1m
         conditions: ["[STATUS] == 200"]
+      - name: Home Assistant
+        group: apps
+        url: http://home-assistant.home-assistant.svc/manifest.json
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Komga
+        group: apps
+        url: http://komga.komga.svc/actuator/health
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: IT-Tools
+        group: apps
+        url: http://it-tools.it-tools.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Dozzle
+        group: apps
+        url: http://dozzle.dozzle.svc/healthcheck
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Prowlarr
+        group: apps
+        url: http://prowlarr.prowlarr.svc/ping
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Sonarr
+        group: apps
+        url: http://sonarr.sonarr.svc/ping
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Radarr
+        group: apps
+        url: http://radarr.radarr.svc/ping
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Bazarr
+        group: apps
+        url: http://bazarr.bazarr.svc/
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
+      - name: Seerr
+        group: apps
+        url: http://seerr.seerr.svc/api/v1/status
+        interval: 1m
+        conditions: ["[STATUS] == 200"]
       - name: AdGuard
         group: network
         url: http://adguard.adguard.svc:3000/

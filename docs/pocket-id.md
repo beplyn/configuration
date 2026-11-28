@@ -28,6 +28,7 @@ Lets an app offer "log in with Pocket ID" next to its own login. Every app here 
 | immich      | `https://photos.<domain>/auth/login`, `app.immich:///oauth-callback` (phone) | Login button on the web and in the app |
 | linkding    | `https://links.<domain>/oidc/callback/`                         | Login button; use the same email as your local account |
 | actual      | `https://budget.<domain>/openid/callback`                       | Pocket ID is the only login (`ACTUAL_LOGIN_METHOD=openid`) |
+| komga       | `https://comics.<domain>/login/oauth2/code/pocket-id`           | Auto-creates account on first Pocket ID login          |
 
 Vikunja makes a **second** account if the emails don't match.
 

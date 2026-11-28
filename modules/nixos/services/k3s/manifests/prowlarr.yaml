@@ -1,0 +1,87 @@
+# @x@ placeholders are filled in by apps.nix
+# Indexer manager for Sonarr and Radarr; browser auth via tinyauth, /api/ open to API keys
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prowlarr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+  labels:
+    app: prowlarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: prowlarr
+  template:
+    metadata:
+      labels:
+        app: prowlarr
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: prowlarr
+          image: ghcr.io/home-operations/prowlarr:3.1.0.5799
+          env:
+            - name: PROWLARR__AUTH__METHOD
+              value: External
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 9696
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @useruid@
+            runAsGroup: @usergid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: config
+          hostPath:
+            path: "@state@/prowlarr"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  type: NodePort
+  selector:
+    app: prowlarr
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @prowlarr.port@

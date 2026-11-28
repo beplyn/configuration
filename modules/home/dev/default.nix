@@ -9,6 +9,7 @@
     ./opencode
     ./openclaw.nix
     ./claude.nix
+    ./antigravity.nix
   ]
   # servers: no compilers or editor plugins, plain vim
   ++ lib.optionals (!headless)
