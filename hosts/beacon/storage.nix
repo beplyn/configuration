@@ -57,7 +57,7 @@ in
       {
         snapshot_dir = ".btrbk";
         target = "${backup}/tank";
-        subvolume = lib.genAttrs [ "music" "video" "photos" "documents" "notes" "books" "sync" ] (_: { });
+        subvolume = lib.genAttrs [ "music" "video" "photos" "documents" "notes" "books" "comics" "sync" ] (_: { });
       };
     };
   };
