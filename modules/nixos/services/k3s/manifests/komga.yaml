@@ -26,40 +26,69 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      initContainers:
+        # Spring Boot aborts startup if oauth2 registration has an empty client-id,
+        # so only emit the OIDC block once komga-oidc is sealed
+        - name: oidc-config
+          image: docker.io/library/busybox:1.37
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ -s /oidc/CLIENT_ID ] && [ -s /oidc/CLIENT_SECRET ]; then
+                cid="$(cat /oidc/CLIENT_ID)"
+                csec="$(cat /oidc/CLIENT_SECRET)"
+                cat > /oidc-conf/application-oidc.yml <<EOF
+              komga:
+                oauth2-account-creation: true
+                oidc-email-verification: false
+              spring:
+                security:
+                  oauth2:
+                    client:
+                      provider:
+                        pocketid:
+                          issuer-uri: https://@pocket-id.host@
+                      registration:
+                        pocket-id:
+                          provider: pocketid
+                          client-id: "$cid"
+                          client-secret: "$csec"
+                          client-name: Pocket ID
+                          authorization-grant-type: authorization_code
+                          redirect-uri: "{baseUrl}/login/oauth2/code/pocket-id"
+                          scope:
+                            - openid
+                            - email
+                            - profile
+              EOF
+              else
+                echo "{}" > /oidc-conf/application-oidc.yml
+              fi
+          volumeMounts:
+            - name: oidc-secret
+              mountPath: /oidc
+              readOnly: true
+            - name: oidc-conf
+              mountPath: /oidc-conf
+          securityContext: &security
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
       containers:
         - name: komga
           image: gotson/komga:1.30.2
           env:
             - name: SERVER_FORWARD_HEADERS_STRATEGY
               value: framework
-            - name: KOMGA_OAUTH2_ACCOUNT_CREATION
-              value: "true"
-            - name: KOMGA_OIDC_EMAIL_VERIFICATION
-              value: "false"
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_POCKETID_ISSUER_URI
-              value: "https://@pocket-id.host@"
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_PROVIDER
-              value: pocketid
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_NAME
-              value: "Pocket ID"
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_AUTHORIZATION_GRANT_TYPE
-              value: authorization_code
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_REDIRECT_URI
-              value: "{baseUrl}/login/oauth2/code/pocket-id"
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_SCOPE
-              value: "openid,email,profile"
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: komga-oidc
-                  key: CLIENT_ID
-                  optional: true
-            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: komga-oidc
-                  key: CLIENT_SECRET
-                  optional: true
+            - name: SPRING_CONFIG_IMPORT
+              value: "optional:file:/oidc-conf/application-oidc.yml"
             - name: TZ
               value: "@tz@"
           ports:
@@ -77,18 +106,12 @@ spec:
             - name: comics
               mountPath: /comics
               readOnly: true
+            - name: oidc-conf
+              mountPath: /oidc-conf
+              readOnly: true
             - name: tmp
               mountPath: /tmp
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: @uid@
-            runAsGroup: @uid@
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
-            seccompProfile:
-              type: RuntimeDefault
+          securityContext: *security
           resources:
             requests:
               cpu: 50m
@@ -104,6 +127,12 @@ spec:
           hostPath:
             path: "@bulk@/comics"
             type: Directory
+        - name: oidc-secret
+          secret:
+            secretName: komga-oidc
+            optional: true
+        - name: oidc-conf
+          emptyDir: { }
         - name: tmp
           emptyDir: { }
 ---
