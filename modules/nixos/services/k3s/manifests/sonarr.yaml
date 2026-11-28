@@ -1,0 +1,93 @@
+# @x@ placeholders are filled in by apps.nix
+# TV and anime automation as @username@: root folders /video/series and /video/animes
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sonarr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+  namespace: sonarr
+  labels:
+    app: sonarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sonarr
+  template:
+    metadata:
+      labels:
+        app: sonarr
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: sonarr
+          image: ghcr.io/home-operations/sonarr:5.0.0.3041
+          env:
+            - name: SONARR__AUTH__METHOD
+              value: External
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8989
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: video
+              mountPath: /video
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @useruid@
+            runAsGroup: @usergid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: config
+          hostPath:
+            path: "@state@/sonarr"
+            type: Directory
+        - name: video
+          hostPath:
+            path: "@bulk@/video"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sonarr
+  namespace: sonarr
+spec:
+  type: NodePort
+  selector:
+    app: sonarr
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @sonarr.port@
