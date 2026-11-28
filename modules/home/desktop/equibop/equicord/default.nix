@@ -3,8 +3,9 @@
   [
     ./themes
     ./plugins.nix
+    ./quickcss.nix
   ];
-  programs.equibop.equicord.settings =
+  programs.nixcord.equibopConfig =
   {
     autoUpdate = false;
     autoUpdateNotification = false;
