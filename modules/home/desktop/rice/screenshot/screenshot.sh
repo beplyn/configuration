@@ -5,6 +5,10 @@ mkdir -p "$dir"
 
 case "$mode" in
   area)
+    # freeze the screen so the selection and capture see the same frame
+    wayfreeze & freeze=$!
+    trap 'kill "$freeze" 2>/dev/null' EXIT
+    sleep 0.1
     geometry="$(slurp -d \
       -b '@background@66' \
       -c '@accent@ff' \
@@ -12,6 +16,8 @@ case "$mode" in
       -B '@background@00' \
       -w 2)" || exit 0
     grim -g "$geometry" "$file"
+    # unfreeze now, the notification below blocks until dismissed
+    kill "$freeze"
     ;;
   output)
     output="$(hyprctl -j monitors | jq -r '.[] | select(.focused).name')" || exit 0
