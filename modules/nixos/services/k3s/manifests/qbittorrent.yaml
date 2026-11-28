@@ -27,11 +27,14 @@ data:
     Port=8080
     AuthSubnetWhitelistEnabled=true
     AuthSubnetWhitelist=10.42.0.0/16
-  # categories, seeded with the config
+  # categories, seeded with the config; *arr categories stay on the video subvolume for hardlinks
   categories.json: |
     {
       "movies": { "name": "movies", "savePath": "/video/movies" },
       "series": { "name": "series", "savePath": "/video/series" },
+      "radarr": { "name": "radarr", "savePath": "/video/.downloads/movies" },
+      "tv-sonarr": { "name": "tv-sonarr", "savePath": "/video/.downloads/series" },
+      "animes": { "name": "animes", "savePath": "/video/.downloads/animes" },
       "general": { "name": "general", "savePath": "/torrents" }
     }
 ---

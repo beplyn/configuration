@@ -1,0 +1,93 @@
+# @x@ placeholders are filled in by apps.nix
+# Movie automation as @username@: root folder /video/movies
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: radarr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radarr
+  namespace: radarr
+  labels:
+    app: radarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: radarr
+  template:
+    metadata:
+      labels:
+        app: radarr
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: radarr
+          image: ghcr.io/home-operations/radarr:7.1.0.10948
+          env:
+            - name: RADARR__AUTH__METHOD
+              value: External
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 7878
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: video
+              mountPath: /video
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @useruid@
+            runAsGroup: @usergid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: config
+          hostPath:
+            path: "@state@/radarr"
+            type: Directory
+        - name: video
+          hostPath:
+            path: "@bulk@/video"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: radarr
+  namespace: radarr
+spec:
+  type: NodePort
+  selector:
+    app: radarr
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @radarr.port@
