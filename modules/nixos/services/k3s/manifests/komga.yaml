@@ -1,0 +1,123 @@
+# @x@ placeholders are filled in by apps.nix
+# Comics, manga and ebooks; Pocket ID once komga-oidc is sealed, local auth for OPDS/readers
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: komga
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: komga
+  namespace: komga
+  labels:
+    app: komga
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: komga
+  template:
+    metadata:
+      labels:
+        app: komga
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: komga
+          image: gotson/komga:1.30.2
+          env:
+            - name: SERVER_FORWARD_HEADERS_STRATEGY
+              value: framework
+            - name: KOMGA_OAUTH2_ACCOUNT_CREATION
+              value: "true"
+            - name: KOMGA_OIDC_EMAIL_VERIFICATION
+              value: "false"
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_POCKETID_ISSUER_URI
+              value: "https://@pocket-id.host@"
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_PROVIDER
+              value: pocketid
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_NAME
+              value: "Pocket ID"
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_AUTHORIZATION_GRANT_TYPE
+              value: authorization_code
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_REDIRECT_URI
+              value: "{baseUrl}/login/oauth2/code/pocket-id"
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_SCOPE
+              value: "openid,email,profile"
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: komga-oidc
+                  key: CLIENT_ID
+                  optional: true
+            - name: SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_POCKETID_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: komga-oidc
+                  key: CLIENT_SECRET
+                  optional: true
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 25600
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: comics
+              mountPath: /comics
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: config
+          hostPath:
+            path: "@state@/komga"
+            type: Directory
+        - name: comics
+          hostPath:
+            path: "@bulk@/comics"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: komga
+  namespace: komga
+spec:
+  type: NodePort
+  selector:
+    app: komga
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @komga.port@

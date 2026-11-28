@@ -1,0 +1,122 @@
+# @x@ placeholders are filled in by apps.nix
+# Real-time k3s pod log viewer behind tinyauth; needs read-only cluster RBAC
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dozzle
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dozzle
+  namespace: dozzle
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dozzle-pod-viewer
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "nodes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "daemonsets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dozzle-pod-viewer
+subjects:
+  - kind: ServiceAccount
+    name: dozzle
+    namespace: dozzle
+roleRef:
+  kind: ClusterRole
+  name: dozzle-pod-viewer
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dozzle
+  namespace: dozzle
+  labels:
+    app: dozzle
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dozzle
+  template:
+    metadata:
+      labels:
+        app: dozzle
+    spec:
+      serviceAccountName: dozzle
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      containers:
+        - name: dozzle
+          image: amir20/dozzle:v11.5.0
+          env:
+            - name: DOZZLE_MODE
+              value: k8s
+            - name: DOZZLE_AUTH_PROVIDER
+              value: forward-proxy
+            - name: DOZZLE_AUTH_HEADER_USER
+              value: Remote-User
+            - name: DOZZLE_AUTH_HEADER_EMAIL
+              value: Remote-Email
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dozzle
+  namespace: dozzle
+spec:
+  type: NodePort
+  selector:
+    app: dozzle
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @dozzle.port@

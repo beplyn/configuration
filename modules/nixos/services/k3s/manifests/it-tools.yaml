@@ -1,0 +1,66 @@
+# @x@ placeholders are filled in by apps.nix
+# Stateless developer utilities behind tinyauth
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: it-tools
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: it-tools
+  namespace: it-tools
+  labels:
+    app: it-tools
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: it-tools
+  template:
+    metadata:
+      labels:
+        app: it-tools
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: it-tools
+          image: ghcr.io/sharevb/it-tools:2026.11.22
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: it-tools
+  namespace: it-tools
+spec:
+  type: NodePort
+  selector:
+    app: it-tools
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @it-tools.port@

@@ -434,6 +434,94 @@ let
     {
       dirs = [ (app "${st.state}/asf") ];
     };
+    # hostNetwork for LAN device discovery; companion app logs in directly, so no tinyauth
+    home-assistant =
+    {
+      host = "ha";
+      port = 30112;
+      body = "100m";
+      dirs = [ (root "${st.state}/home-assistant") ];
+    };
+    # comics, manga and ebooks; native Pocket ID OIDC and OPDS/basic auth for reader apps
+    komga =
+    {
+      host = "comics";
+      port = 30113;
+      body = "100m";
+      dirs =
+      [
+        (app "${st.state}/komga")
+        (subvol "${st.bulk}/comics")
+      ];
+      oidc = true;
+    };
+    # stateless developer utilities behind tinyauth
+    it-tools =
+    {
+      host = "tools";
+      port = 30114;
+      auth = true;
+    };
+    # live k3s pod logs in k8s mode; tinyauth passes Remote-User/Email
+    dozzle =
+    {
+      host = "logs";
+      port = 30115;
+      auth = true;
+    };
+    prowlarr =
+    {
+      host = "prowlarr";
+      port = 30116;
+      dirs = [ (mine "${st.state}/prowlarr") ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    # TV & anime: mounts @bulk@/video so .downloads hardlinks to /video/series and /video/animes
+    sonarr =
+    {
+      host = "sonarr";
+      port = 30117;
+      dirs =
+      [
+        (mine "${st.state}/sonarr")
+        (subvol "${st.bulk}/video")
+      ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    # movies: mounts @bulk@/video so .downloads hardlinks to /video/movies
+    radarr =
+    {
+      host = "radarr";
+      port = 30118;
+      dirs =
+      [
+        (mine "${st.state}/radarr")
+        (subvol "${st.bulk}/video")
+      ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    bazarr =
+    {
+      host = "bazarr";
+      port = 30119;
+      dirs =
+      [
+        (mine "${st.state}/bazarr")
+        (subvol "${st.bulk}/video")
+      ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    # media requests; users sign in with Jellyfin or Pocket ID
+    seerr =
+    {
+      host = "requests";
+      port = 30120;
+      dirs = [ (mine "${st.state}/seerr") ];
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
@@ -480,6 +568,7 @@ let
     gpu = cfg.gpuResource;
     # AdGuard's rewrites list, as YAML
     "adguard.rewrites" = lib.concatStrings rewrites;
+    lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
   }
   # every app's, so gatus and glance can list the others

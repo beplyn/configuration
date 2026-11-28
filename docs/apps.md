@@ -35,16 +35,25 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Linkding          | `links`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`. The extension uses an API token                            |
 | Radicale          | `cal`     | Own                         | `<username>` / `ADMIN_PASSWORD`, for CalDAV/CardDAV                                         |
 | MeTube            | `dl`      | Tinyauth                    | Paste a link, pick Audio for Navidrome (`/music`), Video for Jellyfin (`/video`)            |
-| qBittorrent       | `torrent` | Tinyauth                    | Add a `.torrent` or a magnet link; pick a category: `movies` and `series` go to `/video/` for Jellyfin, `general` to `/torrents`. Forward 6881 tcp/udp on the router to seed |
-| Navidrome         | `music`   | Tinyauth                    | `admin` / `ADMIN_PASSWORD`, rename it in the app                                            |
-| Vikunja           | `tasks`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD` (see `manifests/vikunja.yaml`)                              |
-| Immich            | `photos`  | Own, Pocket ID              | The first user you create is admin                                                          |
-| Jellyfin          | `media`   | Own                         | Run the wizard. Libraries: `/media/music`, `/media/video`                                   |
-| Audiobookshelf    | `books`   | Own                         | First visit creates root. Libraries: `/books`, `/podcasts`                                  |
-| Actual            | `budget`  | Pocket ID                   | Set the server password on first visit                                                      |
-| Atuin             | `sh`      | Own                         | Open registration once to `atuin register` (see `manifests/atuin.yaml`). Set `sync_address = "https://sh.<domain>"` |
-| wastebin          | `bin`     | None                        | Public: anyone can paste                                                                    |
-| Pelican Panel     | `mc`      | Pocket ID (once sealed)     | See [minecraft.md](minecraft.md)                                                            |
+| qBittorrent       | `torrent`  | Tinyauth                    | Categories: `radarr` (`/video/.downloads/movies`), `tv-sonarr` (`/video/.downloads/series`), `animes` (`/video/.downloads/animes`), `general` (`/torrents`). Forward 6881 tcp/udp on the router to seed |
+| Navidrome         | `music`    | Tinyauth                    | `admin` / `ADMIN_PASSWORD`, rename it in the app                                            |
+| Vikunja           | `tasks`    | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD` (see `manifests/vikunja.yaml`)                              |
+| Immich            | `photos`   | Own, Pocket ID              | The first user you create is admin                                                          |
+| Jellyfin          | `media`    | Own                         | Run the wizard. Libraries: `/media/music`, `/media/video/movies`, `/media/video/series`, `/media/video/animes` |
+| Audiobookshelf    | `books`    | Own                         | First visit creates root. Libraries: `/books`, `/podcasts`                                  |
+| Komga             | `comics`   | Own, Pocket ID              | First visit creates admin. Library: `/comics` (`/srv/tank/comics`)                          |
+| Home Assistant    | `ha`       | Own                         | First visit runs onboarding (`hostNetwork: true` for LAN discovery)                         |
+| IT-Tools          | `tools`    | Tinyauth                    |                                                                                             |
+| Dozzle            | `logs`     | Tinyauth                    | Live k3s pod logs across all namespaces                                                     |
+| Prowlarr          | `prowlarr` | Tinyauth (`/api/` key)      | Add indexers; sync to `http://sonarr.sonarr.svc` and `http://radarr.radarr.svc`             |
+| Sonarr            | `sonarr`   | Tinyauth (`/api/` key)      | Root folders: `/video/series` and `/video/animes`; qBittorrent at `http://qbittorrent.qbittorrent.svc` |
+| Radarr            | `radarr`   | Tinyauth (`/api/` key)      | Root folder: `/video/movies`; qBittorrent at `http://qbittorrent.qbittorrent.svc`           |
+| Bazarr            | `bazarr`   | Tinyauth (`/api/` key)      | Set Forms auth in UI if exposed externally; connects to Sonarr/Radarr over cluster DNS      |
+| Seerr             | `requests` | Own (Jellyfin / OIDC)       | Sign in with Jellyfin; add Jellyfin (`http://jellyfin.jellyfin.svc`), Radarr, and Sonarr    |
+| Actual            | `budget`   | Pocket ID                   | Set the server password on first visit                                                      |
+| Atuin             | `sh`       | Own                         | Open registration once to `atuin register` (see `manifests/atuin.yaml`). Set `sync_address = "https://sh.<domain>"` |
+| wastebin          | `bin`      | None                        | Public: anyone can paste                                                                    |
+| Pelican Panel     | `mc`       | Pocket ID (once sealed)     | See [minecraft.md](minecraft.md)                                                            |
 
 ## Notes
 

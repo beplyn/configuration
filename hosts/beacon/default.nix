@@ -65,6 +65,15 @@
     "excalidraw"
     "minecraft"
     "asf"
+    "home-assistant"
+    "komga"
+    "it-tools"
+    "dozzle"
+    "prowlarr"
+    "sonarr"
+    "radarr"
+    "bazarr"
+    "seerr"
   ];
   k3s.lanAddress = lan.address;
   # Wings, mc-router and the Minecraft sync; the Panel itself is the minecraft app

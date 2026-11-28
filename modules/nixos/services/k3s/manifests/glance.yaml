@@ -109,10 +109,18 @@ data:
                     url: "https://@audiobookshelf.host@"
                     check-url: http://audiobookshelf.audiobookshelf.svc/healthcheck
                     icon: di:audiobookshelf
+                  - title: Komga
+                    url: "https://@komga.host@"
+                    check-url: http://komga.komga.svc/actuator/health
+                    icon: di:komga
                   - title: Navidrome
                     url: "https://@navidrome.host@"
                     check-url: http://navidrome.navidrome.svc/ping
                     icon: di:navidrome
+                  - title: Seerr
+                    url: "https://@seerr.host@"
+                    check-url: http://seerr.seerr.svc/api/v1/status
+                    icon: di:jellyseerr
                   - title: MeTube
                     url: "https://@metube.host@"
                     check-url: http://metube.metube.svc/
@@ -121,6 +129,26 @@ data:
                     url: "https://@qbittorrent.host@"
                     check-url: http://qbittorrent.qbittorrent.svc/api/v2/app/version
                     icon: di:qbittorrent
+              - type: monitor
+                title: Automation (*arr)
+                cache: 1m
+                sites:
+                  - title: Prowlarr
+                    url: "https://@prowlarr.host@"
+                    check-url: http://prowlarr.prowlarr.svc/ping
+                    icon: di:prowlarr
+                  - title: Sonarr
+                    url: "https://@sonarr.host@"
+                    check-url: http://sonarr.sonarr.svc/ping
+                    icon: di:sonarr
+                  - title: Radarr
+                    url: "https://@radarr.host@"
+                    check-url: http://radarr.radarr.svc/ping
+                    icon: di:radarr
+                  - title: Bazarr
+                    url: "https://@bazarr.host@"
+                    check-url: http://bazarr.bazarr.svc/
+                    icon: di:bazarr
           - size: full
             widgets:
               - type: monitor
@@ -200,6 +228,18 @@ data:
                     url: "https://@radicale.host@"
                     check-url: http://radicale.radicale.svc/
                     icon: di:radicale
+              - type: monitor
+                title: Home & Tools
+                cache: 1m
+                sites:
+                  - title: Home Assistant
+                    url: "https://@home-assistant.host@"
+                    check-url: http://home-assistant.home-assistant.svc/manifest.json
+                    icon: di:home-assistant
+                  - title: IT-Tools
+                    url: "https://@it-tools.host@"
+                    check-url: http://it-tools.it-tools.svc/
+                    icon: di:it-tools
       - name: System
         width: wide
         columns:
@@ -283,6 +323,10 @@ data:
                     url: "https://@gatus.host@"
                     check-url: http://gatus.gatus.svc/health
                     icon: di:gatus
+                  - title: Dozzle
+                    url: "https://@dozzle.host@"
+                    check-url: http://dozzle.dozzle.svc/healthcheck
+                    icon: di:dozzle
           - size: small
             widgets:
               - type: server-stats
