@@ -8,5 +8,5 @@ let
 in
 {
   # midnight-discord for every palette
-  programs.equibop.equicord.extraQuickCss = subst vars (builtins.readFile ./midnight.css);
+  equibop.quickCss = subst vars (builtins.readFile ./midnight.css);
 }
