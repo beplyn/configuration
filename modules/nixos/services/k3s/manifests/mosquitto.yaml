@@ -1,0 +1,140 @@
+# @x@ placeholders are filled in by apps.nix
+# MQTT broker: LAN devices and Home Assistant on 1883 with a password (user mqtt, mosquitto secret);
+# Frigate uses the cluster-only 1884 listener, which has no LAN port and needs no login
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mosquitto
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto
+  namespace: mosquitto
+data:
+  mosquitto.conf: |
+    persistence true
+    persistence_location /mosquitto/data/
+    per_listener_settings true
+    log_dest stdout
+
+    listener 1883
+    allow_anonymous false
+    password_file /run/mosquitto/passwd
+
+    listener 1884
+    allow_anonymous true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: mosquitto
+  labels:
+    app: mosquitto
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      initContainers:
+        # the password file lives in memory, rebuilt from the secret on every start
+        - name: passwd
+          image: eclipse-mosquitto:2.0.22
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              printf 'mqtt:%s\n' "$MQTT_PASSWORD" > /out/passwd
+              mosquitto_passwd -U /out/passwd
+          env:
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mosquitto
+                  key: MQTT_PASSWORD
+          volumeMounts:
+            - name: auth
+              mountPath: /out
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0.22
+          ports:
+            - name: lan
+              containerPort: 1883
+              # the only port the LAN reaches (lan.tcp in apps.nix)
+              hostPort: 1883
+            - name: cluster
+              containerPort: 1884
+          readinessProbe:
+            tcpSocket:
+              port: cluster
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /mosquitto/config
+              readOnly: true
+            - name: auth
+              mountPath: /run/mosquitto
+              readOnly: true
+            - name: data
+              mountPath: /mosquitto/data
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: config
+          configMap:
+            name: mosquitto
+        - name: auth
+          emptyDir:
+            medium: Memory
+        - name: data
+          hostPath:
+            path: "@state@/mosquitto"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: mosquitto
+spec:
+  selector:
+    app: mosquitto
+  ports:
+    - name: cluster
+      port: 1884
+      targetPort: cluster

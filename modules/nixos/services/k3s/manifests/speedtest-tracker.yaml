@@ -1,0 +1,114 @@
+# @x@ placeholders are filled in by apps.nix
+# scheduled internet speed tests, history on sqlite; own login, admin is set on first visit
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: speedtest-tracker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: speedtest-tracker
+  namespace: speedtest-tracker
+  labels:
+    app: speedtest-tracker
+spec:
+  replicas: 1
+  # one writer on the sqlite db
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: speedtest-tracker
+  template:
+    metadata:
+      labels:
+        app: speedtest-tracker
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # laravel refuses to start on a missing sqlite file; make it in the data dir
+      initContainers:
+        - name: database
+          image: busybox:1.37.0
+          command: ["sh", "-c", "touch /config/database.sqlite"]
+          volumeMounts:
+            - name: data
+              mountPath: /config
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      containers:
+        - name: speedtest-tracker
+          image: ghcr.io/alexjustesen/speedtest-tracker:v0.19.0
+          env:
+            # the image starts as root, then fixes /config and drops to these ids
+            - name: PUID
+              value: "@uid@"
+            - name: PGID
+              value: "@uid@"
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: speedtest-tracker
+                  key: APP_KEY
+            - name: APP_URL
+              value: "https://@speedtest-tracker.host@"
+            - name: DB_CONNECTION
+              value: "sqlite"
+            # on the data volume, so it survives restarts
+            - name: DB_DATABASE
+              value: "/config/database.sqlite"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+            # root start-up only: chown /config, then setuid to PUID
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/speedtest-tracker"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: speedtest-tracker
+  namespace: speedtest-tracker
+spec:
+  type: NodePort
+  selector:
+    app: speedtest-tracker
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @speedtest-tracker.port@

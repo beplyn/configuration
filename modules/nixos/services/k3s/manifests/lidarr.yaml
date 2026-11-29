@@ -1,0 +1,95 @@
+# @x@ placeholders are filled in by apps.nix
+# music automation as @username@: root folder /music, the same tree navidrome and jellyfin read
+# LinuxServer image: starts as root to set up /config, then runs as PUID/PGID
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lidarr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lidarr
+  namespace: lidarr
+  labels:
+    app: lidarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lidarr
+  template:
+    metadata:
+      labels:
+        app: lidarr
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: lidarr
+          # TODO: pin a version tag once checked on lscr.io
+          image: lscr.io/linuxserver/lidarr:latest
+          env:
+            - name: PUID
+              value: "@useruid@"
+            - name: PGID
+              value: "@usergid@"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 8686
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: music
+              mountPath: /music
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              # s6 init chowns /config and switches to PUID/PGID
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: config
+          hostPath:
+            path: "@state@/lidarr"
+            type: Directory
+        - name: music
+          hostPath:
+            path: "@bulk@/music"
+            type: Directory
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lidarr
+  namespace: lidarr
+spec:
+  type: NodePort
+  selector:
+    app: lidarr
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @lidarr.port@

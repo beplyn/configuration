@@ -1,0 +1,179 @@
+# @x@ placeholders are filled in by apps.nix
+# NVR with object detection on the Arc GPU (OpenVINO + VAAPI); edit cameras in config.yml after the first start
+# Sends events to mosquitto over the cluster-only listener; the web UI sits behind tinyauth
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: frigate
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frigate
+  namespace: frigate
+data:
+  # seeded once; Frigate edits config.yml afterward, so cameras are changed in there
+  config.yml: |
+    mqtt:
+      enabled: true
+      host: mosquitto.mosquitto.svc
+      port: 1884
+
+    database:
+      path: /config/frigate.db
+
+    detectors:
+      ov:
+        type: openvino
+        device: GPU
+
+    ffmpeg:
+      hwaccel_args: preset-vaapi
+
+    record:
+      enabled: true
+      retain:
+        days: 3
+        mode: motion
+
+    snapshots:
+      enabled: true
+
+    # placeholder camera: replace the URL and credentials, see https://docs.frigate.video/configuration/cameras
+    cameras:
+      front:
+        ffmpeg:
+          inputs:
+            - path: rtsp://user:password@192.0.2.10:554/stream1
+              roles:
+                - detect
+                - record
+        detect:
+          width: 1280
+          height: 720
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frigate
+  namespace: frigate
+  labels:
+    app: frigate
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: frigate
+  template:
+    metadata:
+      labels:
+        app: frigate
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        # owns /dev/dri/renderD*
+        supplementalGroups: [@render@]
+      initContainers:
+        - name: seed
+          image: docker.io/library/busybox:1.37
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ ! -f /config/config.yml ]; then
+                cp /seed/config.yml /config/config.yml
+              fi
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+            - name: config
+              mountPath: /config
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      containers:
+        - name: frigate
+          image: ghcr.io/blakeblackshear/frigate:0.17.0
+          env:
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /api/version
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: media
+              mountPath: /media/frigate
+            # frigate's shared memory frames
+            - name: shm
+              mountPath: /dev/shm
+            - name: cache
+              mountPath: /tmp/cache
+          securityContext:
+            # s6 init starts as root and drops to its own user, so no runAsUser here
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 4Gi
+              @gpu@: 1
+      volumes:
+        - name: seed
+          configMap:
+            name: frigate
+        - name: config
+          hostPath:
+            path: "@state@/frigate"
+            type: Directory
+        # recordings expire in days, so scratch, not the backed-up tank
+        - name: media
+          hostPath:
+            path: "@scratch@/frigate"
+            type: Directory
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+        - name: cache
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frigate
+  namespace: frigate
+spec:
+  type: NodePort
+  selector:
+    app: frigate
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @frigate.port@

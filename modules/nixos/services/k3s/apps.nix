@@ -530,6 +530,93 @@ let
       host = "vue";
       port = 30150;
     };
+    # home inventory: belongings, warranties, receipts
+    homebox =
+    {
+      host = "inventory";
+      port = 30151;
+      secrets = [ "API_KEY_PEPPER" ];
+      dirs = [ (app "${st.state}/homebox") ];
+      auth = true;
+    };
+    # Laravel's APP_KEY is generated as base64 (secrets.sh laravel)
+    speedtest-tracker =
+    {
+      host = "speedtest";
+      port = 30152;
+      secrets = [ "APP_KEY=laravel" ];
+      dirs = [ (app "${st.state}/speedtest-tracker") ];
+      auth = true;
+    };
+    # tracking script and collector must stay public, so no tinyauth; the dashboard has its own login
+    umami =
+    {
+      host = "analytics";
+      port = 30153;
+      secrets = [ "POSTGRES_PASSWORD" "APP_SECRET" ];
+      dirs =
+      [
+        (app "${st.state}/umami")
+        (app "${st.state}/umami/postgres")
+      ];
+      postgres =
+      {
+        deployment = "umami-db";
+        user = "umami";
+      };
+    };
+    # MQTT for LAN devices and Home Assistant on 1883 (password); Frigate uses the cluster-only 1884
+    mosquitto =
+    {
+      secrets = [ "MQTT_PASSWORD" ];
+      dirs = [ (app "${st.state}/mosquitto") ];
+      lan.tcp = [ 1883 ];
+    };
+    # Jellyfin watch stats; point it at http://jellyfin.jellyfin.svc
+    jellystat =
+    {
+      host = "jellystat";
+      port = 30154;
+      secrets = [ "POSTGRES_PASSWORD" "JWT_SECRET" ];
+      dirs =
+      [
+        (app "${st.state}/jellystat")
+        (app "${st.state}/jellystat/postgres")
+        (app "${st.state}/jellystat/backup")
+      ];
+      postgres =
+      {
+        deployment = "jellystat-db";
+        user = "jellystat";
+      };
+      auth = true;
+    };
+    # music automation: mounts @bulk@/music, the library navidrome and jellyfin read
+    lidarr =
+    {
+      host = "lidarr";
+      port = 30155;
+      dirs =
+      [
+        (mine "${st.state}/lidarr")
+        (subvol "${st.bulk}/music")
+      ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    # NVR: detection on the Arc GPU, recordings on scratch; cameras go in config.yml on the state dir
+    frigate =
+    {
+      host = "nvr";
+      port = 30156;
+      dirs =
+      [
+        (app "${st.state}/frigate")
+        (app "${st.scratch}/frigate")
+      ];
+      extra = [ "intel-gpu" ];
+      auth = true;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
