@@ -9,6 +9,7 @@ standard (XEP-0384), is on by default in Dino and needs nothing extra on the ser
 | `<domain>`              | Accounts: `alice@<domain>`                  |
 | `xmpp.<domain>`         | Where clients connect (DNS only)            |
 | `upload.<domain>`       | File uploads, through nginx (proxied)       |
+| `chat.<domain>`         | Browser client ([Converse.js](https://conversejs.org)) |
 | `conference.<domain>`   | Group chats (MUC)                           |
 
 ## First-time setup
@@ -33,6 +34,13 @@ standard (XEP-0384), is on by default in Dino and needs nothing extra on the ser
 At home, AdGuard resolves `xmpp.<domain>` to beacon's LAN address, so the router forward is only
 needed for clients outside.
 
+## Browser
+
+Open `https://chat.<domain>` and log in as `alice@<domain>`. It needs no DNS or router step
+beyond the `chat` name that the `*.<domain>` wildcard already covers. The page is Converse.js 14,
+packaged in `modules/nixos/services/xmpp/default.nix` from the npm release. It reaches Prosody
+over a websocket at `/xmpp-websocket`, through a loopback nginx.
+
 ## Checks
 
 - Uploads: send a file in Dino. The link should be `https://upload.<domain>/...`. If it fails,
@@ -50,7 +58,6 @@ Ideas to add, names unverified, check them on modules.prosody.im first:
 - **Login through Pocket ID** (`mod_http_oauth2`-style OAuth/OIDC), so one login covers the
   apps in [apps.md](apps.md).
 - **Archive for group chats**, so MUC history is stored as well as one-to-one (`muc_mam`-style).
-- **Web client** for the browser, if you want one besides Dino.
 
 ## Mobile
 
