@@ -27,6 +27,24 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # laravel refuses to start on a missing sqlite file; make it in the data dir
+      initContainers:
+        - name: database
+          image: busybox:1.37.0
+          command: ["sh", "-c", "touch /config/database.sqlite"]
+          volumeMounts:
+            - name: data
+              mountPath: /config
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
       containers:
         - name: speedtest-tracker
           image: ghcr.io/alexjustesen/speedtest-tracker:v0.19.0
@@ -45,6 +63,9 @@ spec:
               value: "https://@speedtest-tracker.host@"
             - name: DB_CONNECTION
               value: "sqlite"
+            # on the data volume, so it survives restarts
+            - name: DB_DATABASE
+              value: "/config/database.sqlite"
             - name: TZ
               value: "@tz@"
           ports:
