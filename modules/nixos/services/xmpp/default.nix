@@ -13,6 +13,26 @@ let
   cfg = config.xmpp;
   # the wildcard from proxy.nix covers xmpp.<domain> and upload.<domain>
   certDir = "/var/lib/acme/${domain}";
+
+  # browser client at chat.<domain>; the release from npm, with our page on top
+  indexHtml = pkgs.writeText "index.html" (subst { inherit domain; } (builtins.readFile ./index.html));
+  converse = pkgs.stdenvNoCC.mkDerivation
+  {
+    pname = "converse-js";
+    version = "14.0.1";
+    src = pkgs.fetchurl
+    {
+      url = "https://registry.npmjs.org/converse.js/-/converse.js-14.0.1.tgz";
+      hash = "sha512-9z+cqAxTwvBTFEmomCTsnA+d0drP4sS/NyE6mRPh7+4nVdv6cJMayFdYs54lL6fSJX4jJ9mX2FbyDnNdsApd1A==";
+    };
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out
+      cp -r dist/. $out/
+      cp ${indexHtml} $out/index.html
+      runHook postInstall
+    '';
+  };
 in
 {
   options.xmpp =
@@ -60,6 +80,8 @@ in
         enabled = true;
       };
       muc = [ { domain = "conference.${domain}"; } ];
+      # the browser client connects over a websocket at /xmpp-websocket
+      modules.websocket = true;
       extraConfig = subst { inherit domain; } (builtins.readFile ./prosody.lua);
     };
 
@@ -74,6 +96,27 @@ in
       port = 5280;
       auth = false;
       maxBodySize = "100m";
+    };
+
+    # chat: the public name; a loopback nginx serves the page and passes the websocket on
+    proxy.hosts.chat =
+    {
+      port = 8081;
+      auth = false;
+      websockets = true;
+    };
+    services.nginx.virtualHosts."xmpp-web" =
+    {
+      listen = [ { addr = "127.0.0.1"; port = 8081; } ];
+      root = converse;
+      locations."/xmpp-websocket" =
+      {
+        proxyPass = "http://127.0.0.1:5280";
+        proxyWebsockets = true;
+        # prosody routes by Host, which must be the XMPP domain, not chat.<domain>
+        recommendedProxySettings = false;
+        extraConfig = "proxy_set_header Host ${domain};";
+      };
     };
   };
 }
