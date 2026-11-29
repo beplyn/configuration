@@ -30,6 +30,7 @@ let
       mkdir -p $out
       cp -r dist/. $out/
       cp ${indexHtml} $out/index.html
+      cp ${./theme.css} $out/theme.css
       runHook postInstall
     '';
   };

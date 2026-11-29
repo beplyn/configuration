@@ -1,0 +1,127 @@
+/* Converse.js restyle: Catppuccin Mocha, to match the desktops. Loaded after converse.min.css. */
+
+/* Converse sets its colours on the element itself, so the variables are !important and
+   scoped at least as tight as converse-root#conversejs. */
+:root,
+html body converse-root#conversejs,
+[data-bs-theme=light],
+[data-bs-theme=dark]
+{
+  --converse-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --normal-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --normal_font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --heading-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --branding-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --converse-font-monospace: "JetBrains Mono", ui-monospace, monospace !important;
+  --converse-border-radius: 14px !important;
+  --converse-body-bg: #11111b !important;
+  --converse-body-color: #cdd6f4 !important;
+  --background-color: #1e1e2e !important;
+  --foreground-color: #cdd6f4 !important;
+  --text-color: #cdd6f4 !important;
+  --secondary-color: #a6adc8 !important;
+  --primary-color: #cba6f7 !important;
+  --link-color: #89b4fa !important;
+  --chat-color: #89b4fa !important;
+  --muc-color: #f5c2e7 !important;
+  --info-color: #89dceb !important;
+  --danger-color: #f38ba8 !important;
+  --converse-emphasis-color: #cba6f7 !important;
+  --converse-btn-bg: #cba6f7 !important;
+  --converse-btn-color: #11111b !important;
+  --converse-btn-border-color: #cba6f7 !important;
+  --converse-btn-hover-bg: #b4befe !important;
+  --converse-btn-hover-color: #11111b !important;
+  --converse-btn-hover-border-color: #b4befe !important;
+  --converse-btn-active-bg: #b4befe !important;
+  --converse-btn-active-border-color: #b4befe !important;
+  --converse-list-group-color: #cdd6f4 !important;
+  --converse-list-group-active-color: #cba6f7 !important;
+}
+
+/* surfaces: cards, the login panel and the footer sit one step above the page */
+#conversejs .card,
+#conversejs .modal-content,
+#conversejs .converse-centered-form
+{
+  background-color: #181825 !important;
+  color: #cdd6f4 !important;
+  border: 1px solid #313244 !important;
+  border-radius: 18px !important;
+}
+
+/* the login and roster panes Converse draws its flyouts in */
+#conversejs .flyout,
+#conversejs .box-flyout,
+#conversejs .controlbox-pane,
+#conversejs converse-controlbox,
+#conversejs converse-login-form
+{
+  background-color: #181825 !important;
+  color: #cdd6f4 !important;
+}
+
+#conversejs footer,
+#conversejs .blockquote-footer
+{
+  background-color: #11111b !important;
+  color: #6c7086 !important;
+}
+
+/* sponsor logos are black: lift them off the dark footer */
+#conversejs footer img
+{
+  filter: invert(0.9);
+  opacity: 0.7;
+}
+
+#conversejs label,
+#conversejs .form-label,
+#conversejs .form-check-label
+{
+  color: #a6adc8 !important;
+}
+
+/* message bubbles: rounder, roomier */
+#conversejs .chat-msg__message
+{
+  border-radius: 18px;
+  padding: 0.45rem 0.9rem;
+}
+
+/* the chat list: quieter, with a clear selection */
+#conversejs .list-group-item
+{
+  border: none;
+  border-radius: 12px;
+  margin: 2px 6px;
+  background-color: transparent;
+}
+
+#conversejs .list-group-item.active
+{
+  background-color: #313244;
+}
+
+/* buttons: softer corners */
+#conversejs .btn
+{
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* inputs */
+#conversejs .form-control,
+#conversejs .form-select
+{
+  background-color: #11111b !important;
+  border: 1px solid #313244 !important;
+  color: #cdd6f4 !important;
+  border-radius: 12px;
+}
+
+#conversejs .form-control:focus
+{
+  border-color: #cba6f7 !important;
+  box-shadow: 0 0 0 0.2rem rgba(203, 166, 247, 0.25);
+}
