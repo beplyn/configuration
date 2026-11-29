@@ -578,6 +578,10 @@ let
     "adguard.rewrites" = lib.concatStrings rewrites;
     lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
+    # host services glance lists, behind the same nginx
+    "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
+    "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
+    "chat.host" = "chat.${config.proxy.domain}";
   }
   # every app's, so gatus and glance can list the others
   // lib.concatMapAttrs (n: a: lib.optionalAttrs (a ? host)
