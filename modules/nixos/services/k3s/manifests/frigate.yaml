@@ -127,12 +127,11 @@ spec:
             - name: cache
               mountPath: /tmp/cache
           securityContext:
-            runAsNonRoot: true
-            runAsUser: @uid@
-            runAsGroup: @uid@
+            # s6 init starts as root and drops to its own user, so no runAsUser here
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
             seccompProfile:
               type: RuntimeDefault
           resources:
