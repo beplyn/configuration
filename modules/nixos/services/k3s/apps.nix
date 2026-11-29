@@ -565,6 +565,58 @@ let
         user = "umami";
       };
     };
+    # MQTT for LAN devices and Home Assistant on 1883 (password); Frigate uses the cluster-only 1884
+    mosquitto =
+    {
+      secrets = [ "MQTT_PASSWORD" ];
+      dirs = [ (app "${st.state}/mosquitto") ];
+      lan.tcp = [ 1883 ];
+    };
+    # Jellyfin watch stats; point it at http://jellyfin.jellyfin.svc
+    jellystat =
+    {
+      host = "jellystat";
+      port = 30154;
+      secrets = [ "POSTGRES_PASSWORD" "JWT_SECRET" ];
+      dirs =
+      [
+        (app "${st.state}/jellystat")
+        (app "${st.state}/jellystat/postgres")
+        (app "${st.state}/jellystat/backup")
+      ];
+      postgres =
+      {
+        deployment = "jellystat-db";
+        user = "jellystat";
+      };
+      auth = true;
+    };
+    # music automation: mounts @bulk@/music, the library navidrome and jellyfin read
+    lidarr =
+    {
+      host = "lidarr";
+      port = 30155;
+      dirs =
+      [
+        (mine "${st.state}/lidarr")
+        (subvol "${st.bulk}/music")
+      ];
+      auth = true;
+      authSkip = [ "^~ /api/" ];
+    };
+    # NVR: detection on the Arc GPU, recordings on scratch; cameras go in config.yml on the state dir
+    frigate =
+    {
+      host = "nvr";
+      port = 30156;
+      dirs =
+      [
+        (app "${st.state}/frigate")
+        (app "${st.scratch}/frigate")
+      ];
+      extra = [ "intel-gpu" ];
+      auth = true;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
