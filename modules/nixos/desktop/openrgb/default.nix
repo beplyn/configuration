@@ -42,6 +42,8 @@ in
       wantedBy = [ "openrgb.service" ];
       after = [ "openrgb.service" ];
       bindsTo = [ "openrgb.service" ];
+      # a server restart resets the LEDs, so repaint after it too
+      partOf = [ "openrgb.service" ];
       restartTriggers = [ main keyboard ];
       serviceConfig =
       {
