@@ -530,11 +530,6 @@ let
       host = "vue";
       port = 30150;
     };
-    jellix =
-    {
-      host = "jellix";
-      port = 30151;
-    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
