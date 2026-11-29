@@ -22,6 +22,8 @@ in
   stylix =
   {
     enable = true;
+    # stylix has no 27.05 release yet; nixpkgs is 27.05
+    enableReleaseChecks = false;
     # all schemes are dark
     polarity = "dark";
     image = lib.mkIf (!headless) (import ./wallpaper.nix { inherit config pkgs; });
