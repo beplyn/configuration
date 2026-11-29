@@ -658,7 +658,7 @@ in
     {
       type = lib.types.listOf lib.types.str;
       readOnly = true;
-      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled));
+      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled)) ++ config.xmpp.dnsOnly;
       description = "Subdomains of the enabled apps that ddns points here without Cloudflare's proxy.";
     };
 
