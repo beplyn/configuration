@@ -1,0 +1,176 @@
+# @x@ placeholders are filled in by apps.nix
+# Jellyfin watch statistics on postgres; tinyauth in front, then its own login (first visit sets the admin)
+# Point it at Jellyfin with http://jellyfin.jellyfin.svc (in-cluster), not the public URL
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jellystat
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellystat-db
+  namespace: jellystat
+  labels:
+    app: jellystat-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: jellystat-db
+  template:
+    metadata:
+      labels:
+        app: jellystat-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          env:
+            - name: POSTGRES_USER
+              value: jellystat
+            - name: POSTGRES_DB
+              value: jellystat
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jellystat
+                  key: POSTGRES_PASSWORD
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "jellystat"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/jellystat/postgres"
+            type: Directory
+        - name: run
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellystat-db
+  namespace: jellystat
+spec:
+  selector:
+    app: jellystat-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellystat
+  namespace: jellystat
+  labels:
+    app: jellystat
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: jellystat
+  template:
+    metadata:
+      labels:
+        app: jellystat
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: jellystat
+          # TODO: pin a version tag once checked on Docker Hub
+          image: cyfershepard/jellystat:latest
+          env:
+            - name: POSTGRES_USER
+              value: jellystat
+            - name: POSTGRES_DB
+              value: jellystat
+            - name: POSTGRES_IP
+              value: jellystat-db
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jellystat
+                  key: POSTGRES_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jellystat
+                  key: JWT_SECRET
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 3000
+          volumeMounts:
+            - name: backup
+              mountPath: /app/backend/backup-data
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: backup
+          hostPath:
+            path: "@state@/jellystat/backup"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellystat
+  namespace: jellystat
+spec:
+  type: NodePort
+  selector:
+    app: jellystat
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @jellystat.port@
