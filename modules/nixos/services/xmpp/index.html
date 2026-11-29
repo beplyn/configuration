@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="converse.min.css">
 </head>
 <body>
-  <script src="converse.min.js"></script>
-  <script>
+  <!-- an ES module: a classic script can't load it -->
+  <script type="module" src="converse.min.js"></script>
+  <script type="module">
     // placeholders are filled in by lib/subst.nix
     converse.initialize({
       websocket_url: 'wss://chat.@domain@/xmpp-websocket',
