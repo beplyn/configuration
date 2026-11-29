@@ -123,7 +123,7 @@
       attemptToPreventCrashes = true;
     };
     DisableDeepLinks.enabled = true;
-    EquicordHelper =
+    equiTweaks =
     {
       enabled = true;
       accountStandingButton = false;
