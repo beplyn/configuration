@@ -109,6 +109,10 @@ data:
                     url: "https://@jellyfin-vue.host@"
                     check-url: http://jellyfin-vue.jellyfin-vue.svc/
                     icon: di:jellyfin
+                  - title: Jellystat
+                    url: "https://@jellystat.host@"
+                    check-url: http://jellystat.jellystat.svc/
+                    icon: mdi:chart-bar
                   - title: Audiobookshelf
                     url: "https://@audiobookshelf.host@"
                     check-url: http://audiobookshelf.audiobookshelf.svc/healthcheck
@@ -153,6 +157,10 @@ data:
                     url: "https://@bazarr.host@"
                     check-url: http://bazarr.bazarr.svc/
                     icon: di:bazarr
+                  - title: Lidarr
+                    url: "https://@lidarr.host@"
+                    check-url: http://lidarr.lidarr.svc/ping
+                    icon: di:lidarr
           - size: full
             widgets:
               - type: monitor
@@ -244,6 +252,10 @@ data:
                     url: "https://@home-assistant.host@"
                     check-url: http://home-assistant.home-assistant.svc/manifest.json
                     icon: di:home-assistant
+                  - title: Frigate
+                    url: "https://@frigate.host@"
+                    check-url: http://frigate.frigate.svc/api/version
+                    icon: di:frigate
                   - title: IT-Tools
                     url: "https://@it-tools.host@"
                     check-url: http://it-tools.it-tools.svc/
