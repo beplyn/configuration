@@ -1,0 +1,82 @@
+# @x@ placeholders are filled in by apps.nix
+# home inventory; own login, the first visit creates the account
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: homebox
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homebox
+  namespace: homebox
+  labels:
+    app: homebox
+spec:
+  replicas: 1
+  # one writer on the sqlite db
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: homebox
+  template:
+    metadata:
+      labels:
+        app: homebox
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: homebox
+          image: ghcr.io/sysadminsmedia/homebox:0.27.1
+          env:
+            - name: HBOX_STORAGE_DATA
+              value: "/data"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 7745
+          readinessProbe:
+            httpGet:
+              path: /api/v1/status
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: @uid@
+            runAsGroup: @uid@
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/homebox"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homebox
+  namespace: homebox
+spec:
+  type: NodePort
+  selector:
+    app: homebox
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @homebox.port@

@@ -1,0 +1,86 @@
+# @x@ placeholders are filled in by apps.nix
+# scheduled internet speed tests, history on sqlite; own login, admin is set on first visit
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: speedtest-tracker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: speedtest-tracker
+  namespace: speedtest-tracker
+  labels:
+    app: speedtest-tracker
+spec:
+  replicas: 1
+  # one writer on the sqlite db
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: speedtest-tracker
+  template:
+    metadata:
+      labels:
+        app: speedtest-tracker
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: speedtest-tracker
+          image: ghcr.io/alexjustesen/speedtest-tracker:v1.15.1
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: speedtest-tracker
+                  key: APP_KEY
+            - name: APP_URL
+              value: "https://@speedtest-tracker.host@"
+            - name: DB_CONNECTION
+              value: "sqlite"
+            - name: TZ
+              value: "@tz@"
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          hostPath:
+            path: "@state@/speedtest-tracker"
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: speedtest-tracker
+  namespace: speedtest-tracker
+spec:
+  type: NodePort
+  selector:
+    app: speedtest-tracker
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @speedtest-tracker.port@

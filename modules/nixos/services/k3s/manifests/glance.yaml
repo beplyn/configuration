@@ -252,6 +252,14 @@ data:
                     url: "https://@chhoto.host@"
                     check-url: http://chhoto.chhoto.svc/
                     icon: mdi:link-variant
+                  - title: Homebox
+                    url: "https://@homebox.host@"
+                    check-url: http://homebox.homebox.svc/api/v1/status
+                    icon: mdi:package-variant-closed
+                  - title: Speedtest Tracker
+                    url: "https://@speedtest-tracker.host@"
+                    check-url: http://speedtest-tracker.speedtest-tracker.svc/
+                    icon: mdi:speedometer
       - name: System
         width: wide
         columns:

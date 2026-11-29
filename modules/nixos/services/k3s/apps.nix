@@ -530,6 +530,23 @@ let
       host = "vue";
       port = 30150;
     };
+    # home inventory: belongings, warranties, receipts
+    homebox =
+    {
+      host = "inventory";
+      port = 30151;
+      dirs = [ (app "${st.state}/homebox") ];
+      auth = true;
+    };
+    # Laravel's APP_KEY is generated as base64 (secrets.sh laravel)
+    speedtest-tracker =
+    {
+      host = "speedtest";
+      port = 30152;
+      secrets = [ "APP_KEY=laravel" ];
+      dirs = [ (app "${st.state}/speedtest-tracker") ];
+      auth = true;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;

@@ -55,6 +55,8 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Atuin             | `sh`       | Own                         | Open registration once to `atuin register` (see `manifests/atuin.yaml`). Set `sync_address = "https://sh.<domain>"` |
 | wastebin          | `bin`      | None                        | Public: anyone can paste                                                                    |
 | Pelican Panel     | `mc`       | Pocket ID (once sealed)     | See [minecraft.md](minecraft.md)                                                            |
+| Homebox           | `inventory` | Own                        | First visit creates the account                                                             |
+| Speedtest Tracker | `speedtest` | Own                        | First visit creates the admin; tests run on a schedule                                      |
 
 ## Notes
 
