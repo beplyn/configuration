@@ -535,6 +535,7 @@ let
     {
       host = "inventory";
       port = 30151;
+      secrets = [ "API_KEY_PEPPER" ];
       dirs = [ (app "${st.state}/homebox") ];
       auth = true;
     };

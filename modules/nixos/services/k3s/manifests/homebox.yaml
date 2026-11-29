@@ -33,6 +33,12 @@ spec:
           env:
             - name: HBOX_STORAGE_DATA
               value: "/data"
+            # at least 32 bytes; changing it invalidates issued API keys
+            - name: HBOX_AUTH_API_KEY_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: homebox
+                  key: API_KEY_PEPPER
             - name: TZ
               value: "@tz@"
           ports:
