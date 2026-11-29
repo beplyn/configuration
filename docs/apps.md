@@ -40,6 +40,7 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Vikunja           | `tasks`    | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD` (see `manifests/vikunja.yaml`)                              |
 | Immich            | `photos`   | Own, Pocket ID              | The first user you create is admin                                                          |
 | Jellyfin          | `media`    | Own                         | Run the wizard. Libraries: `/media/music`, `/media/video/movies`, `/media/video/series`, `/media/video/animes` |
+| Jellyfin Vue      | `vue`      | None                        | Alternative frontend; enter `https://media.<domain>` as the server                          |
 | Audiobookshelf    | `books`    | Own                         | First visit creates root. Libraries: `/books`, `/podcasts`                                  |
 | Komga             | `comics`   | Own, Pocket ID              | First visit creates admin. Library: `/comics` (`/srv/tank/comics`)                          |
 | Home Assistant    | `ha`       | Own                         | First visit runs onboarding (`hostNetwork: true` for LAN discovery)                         |

@@ -20,9 +20,9 @@ data:
       trusted_proxies:
         - 127.0.0.1
         - ::1
-        - 10.42.0.0/16
-        - 10.43.0.0/16
-        - @lanAddress@
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
 
     automation: !include automations.yaml
     script: !include scripts.yaml
@@ -58,7 +58,11 @@ spec:
             - /bin/sh
             - -ec
             - |
-              [ -f /config/configuration.yaml ] || cp /seed/configuration.yaml /config/configuration.yaml
+              if [ ! -f /config/configuration.yaml ]; then
+                cp /seed/configuration.yaml /config/configuration.yaml
+              elif ! grep -q '172\.16\.0\.0/12' /config/configuration.yaml; then
+                sed -i '/trusted_proxies:/a\    - 10.0.0.0/8\n    - 172.16.0.0/12\n    - 192.168.0.0/16' /config/configuration.yaml
+              fi
               for f in automations.yaml scripts.yaml scenes.yaml; do
                 [ -f "/config/$f" ] || echo "[]" > "/config/$f"
               done

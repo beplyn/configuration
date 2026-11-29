@@ -435,11 +435,13 @@ let
       dirs = [ (app "${st.state}/asf") ];
     };
     # hostNetwork for LAN device discovery; companion app logs in directly, so no tinyauth
+    # HA 400s on X-Forwarded-For from its own host, so nginx doesn't send it
     home-assistant =
     {
       host = "ha";
       port = 30112;
       body = "100m";
+      forwardedFor = false;
       dirs = [ (root "${st.state}/home-assistant") ];
     };
     # comics, manga and ebooks; native Pocket ID OIDC and OPDS/basic auth for reader apps
@@ -522,6 +524,12 @@ let
       port = 30120;
       dirs = [ (mine "${st.state}/seerr") ];
     };
+    # alternative browser frontends for jellyfin; stateless, point them at jellyfin's URL
+    jellyfin-vue =
+    {
+      host = "vue";
+      port = 30150;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
@@ -570,6 +578,10 @@ let
     "adguard.rewrites" = lib.concatStrings rewrites;
     lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
+    # host services glance lists, behind the same nginx
+    "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
+    "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
+    "chat.host" = "chat.${config.proxy.domain}";
   }
   # every app's, so gatus and glance can list the others
   // lib.concatMapAttrs (n: a: lib.optionalAttrs (a ? host)
@@ -650,7 +662,7 @@ in
     {
       type = lib.types.listOf lib.types.str;
       readOnly = true;
-      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled));
+      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled)) ++ config.xmpp.dnsOnly;
       description = "Subdomains of the enabled apps that ddns points here without Cloudflare's proxy.";
     };
 
@@ -748,6 +760,7 @@ in
       inherit (a) port;
       maxBodySize = a.body or null;
       readTimeout = a.timeout or null;
+      forwardedFor = a.forwardedFor or true;
       auth = a.auth or false;
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
