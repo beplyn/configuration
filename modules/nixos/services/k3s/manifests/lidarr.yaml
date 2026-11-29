@@ -1,5 +1,6 @@
 # @x@ placeholders are filled in by apps.nix
 # music automation as @username@: root folder /music, the same tree navidrome and jellyfin read
+# LinuxServer image: starts as root to set up /config, then runs as PUID/PGID
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -28,11 +29,13 @@ spec:
       enableServiceLinks: false
       containers:
         - name: lidarr
-          # TODO: pin a version tag once checked on ghcr.io
-          image: ghcr.io/home-operations/lidarr:latest
+          # TODO: pin a version tag once checked on lscr.io
+          image: lscr.io/linuxserver/lidarr:latest
           env:
-            - name: LIDARR__AUTH__METHOD
-              value: External
+            - name: PUID
+              value: "@useruid@"
+            - name: PGID
+              value: "@usergid@"
             - name: TZ
               value: "@tz@"
           ports:
@@ -51,13 +54,11 @@ spec:
             - name: tmp
               mountPath: /tmp
           securityContext:
-            runAsNonRoot: true
-            runAsUser: @useruid@
-            runAsGroup: @usergid@
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+              # s6 init chowns /config and switches to PUID/PGID
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
             seccompProfile:
               type: RuntimeDefault
           resources:
