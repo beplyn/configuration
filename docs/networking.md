@@ -41,6 +41,7 @@ Add a peer with `scripts/wireguard/peer.sh` (see its usage line) and rebuild bea
 | 51820        | UDP      | WireGuard                                        | `modules/nixos/services/wireguard.nix` |
 | 25565        | TCP, UDP | Minecraft (mc-router)                            | `modules/nixos/services/pelican`       |
 | 22           | TCP      | Forgejo over SSH, LAN only                       | `lan.tcp` in `apps.nix`                |
+| 5222, 5269   | TCP      | XMPP clients and federation (forward on the router) | `modules/nixos/services/xmpp`       |
 | 6881         | TCP, UDP | qBittorrent peers (forward on the router)        | `lan.*` / router                       |
 
 Anything else the k3s apps need on the LAN is declared per app with `lan.tcp` or `lan.udp` in

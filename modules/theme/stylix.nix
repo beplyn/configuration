@@ -11,17 +11,21 @@
 let
   theme = themeTable.${themeName};
   scheme = "${pkgs.base16-schemes}/share/themes/${theme.scheme}.yaml";
-  # base0E is the palette's accent; a copy with the primary swapped in
+  # base0D (blue) and base0E (accent) both take the primary, so highlights show it
   withPrimary = pkgs.runCommand "${theme.scheme}-${theme.primary or "base"}" { }
     ''
       mkdir $out
-      sed 's/^  base0E: .*/  base0E: "#${theme.primary}" # accent/' ${scheme} > $out/${theme.scheme}.yaml
+      sed -e 's/^  base0D: .*/  base0D: "#${theme.primary}" # primary/' \
+          -e 's/^  base0E: .*/  base0E: "#${theme.primary}" # accent/' \
+          ${scheme} > $out/${theme.scheme}.yaml
     '';
 in
 {
   stylix =
   {
     enable = true;
+    # stylix has no 27.05 release yet; nixpkgs is 27.05
+    enableReleaseChecks = false;
     # all schemes are dark
     polarity = "dark";
     image = lib.mkIf (!headless) (import ./wallpaper.nix { inherit config pkgs; });

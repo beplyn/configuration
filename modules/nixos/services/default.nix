@@ -9,5 +9,6 @@
     ./monitoring
     ./pelican
     ./wireguard.nix
+    ./xmpp
   ];
 }

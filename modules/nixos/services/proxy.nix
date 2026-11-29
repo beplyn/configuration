@@ -75,7 +75,8 @@ let
       {
         # logged out: redirect to login. Remote-* are overwritten, so clients can't fake them
         # fake them (cleared without auth)
-        "/" = upstream host (if !host.auth then noRemoteUser else ''
+        # no forwardedFor: the recommended headers add X-Forwarded-For back, so set the rest by hand
+        "/" = (upstream host ((if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
           auth_request_set $auth_user $upstream_http_remote_user;
@@ -83,7 +84,13 @@ let
           error_page 401 403 =302 $auth_location;
           proxy_set_header Remote-User $auth_user;
           proxy_set_header Remote-Email $auth_email;
-        '');
+        '') + lib.optionalString (!host.forwardedFor) ''
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header X-Forwarded-Host $host;
+        ''))
+        // lib.optionalAttrs (!host.forwardedFor) { recommendedProxySettings = false; };
         # tinyauth rejects X-Forwarded-Host/-Uri, so no recommendedProxySettings
         "= /tinyauth" = lib.mkIf host.auth
         {
@@ -249,6 +256,12 @@ in
             default = null;
             example = "100m";
             description = "Largest request body (uploads); null keeps nginx's 1m.";
+          };
+          forwardedFor = lib.mkOption
+          {
+            type = lib.types.bool;
+            default = true;
+            description = "Send X-Forwarded-For upstream; off for apps that reject it (Home Assistant).";
           };
           auth = lib.mkOption
           {

@@ -23,5 +23,6 @@ Start with [docs/install.md](docs/install.md) for a fresh machine, or [docs/layo
 | [drive.md](docs/drive.md)                  | Self-hosted files (ownCloud oCIS), logins through Pocket ID |
 | [networking.md](docs/networking.md)          | Public names, LAN DNS (AdGuard Home), WireGuard, ports         |
 | [minecraft.md](docs/minecraft.md)            | Pelican Panel, Wings, mc-router, wake-on-join, idle stop |
+| [xmpp.md](docs/xmpp.md)                      | Prosody chat server on beacon, Dino client, OMEMO        |
 
 Licence: see [LICENSE](LICENSE).
