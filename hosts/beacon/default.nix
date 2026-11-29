@@ -42,6 +42,7 @@
     "miniflux"
     "paperless"
     "jellyfin"
+    "jellyfin-vue"
     "immich"
     "silverbullet"
     "linkding"
@@ -78,6 +79,8 @@
   k3s.lanAddress = lan.address;
   # Wings, mc-router and the Minecraft sync; the Panel itself is the minecraft app
   pelican.enable = true;
+  # XMPP chat (OMEMO), see docs/xmpp.md
+  xmpp.enable = true;
   # app state and the cluster to the backup disk, daily
   k3s.backup.enable = true;
   # Beszel and Scrutiny on the host, at metrics. and disks.
@@ -107,5 +110,5 @@
 
   environment.systemPackages = [ pkgs.kitty.terminfo pkgs.rsync ];
 
-  system.stateVersion = "26.11";
+  system.stateVersion = "27.05";
 }

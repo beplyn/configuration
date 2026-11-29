@@ -15,6 +15,7 @@
     ./media-upload
     ./cliamp.nix
     ./serein.nix
+    ./dino.nix
     ./kdeconnect.nix
     ./hyprland
     ./rice

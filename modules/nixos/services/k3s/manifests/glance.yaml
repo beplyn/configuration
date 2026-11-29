@@ -105,6 +105,10 @@ data:
                     url: "https://@immich.host@"
                     check-url: http://immich-server.immich.svc/api/server/ping
                     icon: di:immich
+                  - title: Jellyfin Vue
+                    url: "https://@jellyfin-vue.host@"
+                    check-url: http://jellyfin-vue.jellyfin-vue.svc/
+                    icon: di:jellyfin
                   - title: Audiobookshelf
                     url: "https://@audiobookshelf.host@"
                     check-url: http://audiobookshelf.audiobookshelf.svc/healthcheck
@@ -228,6 +232,10 @@ data:
                     url: "https://@radicale.host@"
                     check-url: http://radicale.radicale.svc/
                     icon: di:radicale
+                  - title: ownCloud
+                    url: "https://@ocis.host@"
+                    check-url: http://ocis.ocis.svc/healthz
+                    icon: di:owncloud
               - type: monitor
                 title: Home & Tools
                 cache: 1m
@@ -240,6 +248,10 @@ data:
                     url: "https://@it-tools.host@"
                     check-url: http://it-tools.it-tools.svc/
                     icon: di:it-tools
+                  - title: Chhoto URL
+                    url: "https://@chhoto.host@"
+                    check-url: http://chhoto.chhoto.svc/
+                    icon: mdi:link-variant
       - name: System
         width: wide
         columns:
@@ -327,6 +339,22 @@ data:
                     url: "https://@dozzle.host@"
                     check-url: http://dozzle.dozzle.svc/healthcheck
                     icon: di:dozzle
+                  - title: AdGuard Home
+                    url: "https://@adguard.host@"
+                    check-url: http://adguard.adguard.svc/
+                    icon: di:adguard-home
+                  - title: Beszel
+                    url: "https://@metrics.host@"
+                    check-url: https://@metrics.host@/
+                    icon: di:beszel
+                  - title: Scrutiny
+                    url: "https://@disks.host@"
+                    check-url: https://@disks.host@/
+                    icon: di:scrutiny
+                  - title: XMPP chat
+                    url: "https://@chat.host@"
+                    check-url: https://@chat.host@/
+                    icon: mdi:chat
           - size: small
             widgets:
               - type: server-stats

@@ -4,7 +4,7 @@
 # scheme: base16-schemes file name, also the lutgen preset name
 # folder: Papirus folder colour
 # leds:   OpenRGB colours, dark enough to avoid washing out to white
-# primary: hex replacing base0E (the palette's accent); unset keeps the scheme's
+# primary: hex replacing base0D (blue) and base0E (accent); unset keeps the scheme's
 # contrast: optional Glance contrast-multiplier
 {
   catppuccin =
@@ -15,7 +15,7 @@
     leds = { main = "1a0033"; keyboard = "8000ff"; };
   };
 
-  # Mocha with another primary colour (base0E); the rest stays Mocha
+  # Mocha with another primary colour (base0D and base0E); the rest stays Mocha
   catppuccin-rosewater =
   {
     scheme = "catppuccin-mocha";

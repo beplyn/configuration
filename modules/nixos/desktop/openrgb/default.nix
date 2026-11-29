@@ -42,6 +42,8 @@ in
       wantedBy = [ "openrgb.service" ];
       after = [ "openrgb.service" ];
       bindsTo = [ "openrgb.service" ];
+      # a server restart resets the LEDs, so repaint after it too
+      partOf = [ "openrgb.service" ];
       restartTriggers = [ main keyboard ];
       serviceConfig =
       {
@@ -55,8 +57,7 @@ in
       };
     };
 
-    # the GUI in the tray at login, a client of the server with the Stylix
-    # profile the oneshot above saved
+    # the GUI in the tray at login, a client of the server
     systemd.user.services.openrgb-gui =
     {
       description = "OpenRGB GUI in the tray";
@@ -65,7 +66,8 @@ in
       after = [ "graphical-session.target" ];
       serviceConfig =
       {
-        ExecStart = "${lib.getExe cfg.package} --startminimized --profile stylix";
+        # only a client of the server, which holds the colours
+        ExecStart = "${lib.getExe cfg.package} --startminimized --nodetect";
         Restart = "on-failure";
       };
     };
