@@ -524,6 +524,17 @@ let
       port = 30120;
       dirs = [ (mine "${st.state}/seerr") ];
     };
+    # alternative browser frontends for jellyfin; stateless, point them at jellyfin's URL
+    jellyfin-vue =
+    {
+      host = "vue";
+      port = 30150;
+    };
+    jellix =
+    {
+      host = "jellix";
+      port = 30151;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;

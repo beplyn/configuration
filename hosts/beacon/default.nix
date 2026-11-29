@@ -42,6 +42,8 @@
     "miniflux"
     "paperless"
     "jellyfin"
+    "jellyfin-vue"
+    "jellix"
     "immich"
     "silverbullet"
     "linkding"
