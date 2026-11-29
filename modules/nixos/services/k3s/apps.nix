@@ -435,11 +435,13 @@ let
       dirs = [ (app "${st.state}/asf") ];
     };
     # hostNetwork for LAN device discovery; companion app logs in directly, so no tinyauth
+    # HA 400s on X-Forwarded-For from its own host, so nginx doesn't send it
     home-assistant =
     {
       host = "ha";
       port = 30112;
       body = "100m";
+      forwardedFor = false;
       dirs = [ (root "${st.state}/home-assistant") ];
     };
     # comics, manga and ebooks; native Pocket ID OIDC and OPDS/basic auth for reader apps
@@ -748,6 +750,7 @@ in
       inherit (a) port;
       maxBodySize = a.body or null;
       readTimeout = a.timeout or null;
+      forwardedFor = a.forwardedFor or true;
       auth = a.auth or false;
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
