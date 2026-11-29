@@ -547,6 +547,23 @@ let
       dirs = [ (app "${st.state}/speedtest-tracker") ];
       auth = true;
     };
+    # tracking script and collector must stay public, so no tinyauth; the dashboard has its own login
+    umami =
+    {
+      host = "analytics";
+      port = 30153;
+      secrets = [ "POSTGRES_PASSWORD" "APP_SECRET" ];
+      dirs =
+      [
+        (app "${st.state}/umami")
+        (app "${st.state}/umami/postgres")
+      ];
+      postgres =
+      {
+        deployment = "umami-db";
+        user = "umami";
+      };
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;

@@ -260,6 +260,10 @@ data:
                     url: "https://@speedtest-tracker.host@"
                     check-url: http://speedtest-tracker.speedtest-tracker.svc/
                     icon: mdi:speedometer
+                  - title: Umami
+                    url: "https://@umami.host@"
+                    check-url: http://umami.umami.svc/api/heartbeat
+                    icon: mdi:chart-line
       - name: System
         width: wide
         columns:

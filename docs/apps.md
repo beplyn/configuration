@@ -57,6 +57,7 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Pelican Panel     | `mc`       | Pocket ID (once sealed)     | See [minecraft.md](minecraft.md)                                                            |
 | Homebox           | `inventory` | Own                        | First visit creates the account                                                             |
 | Speedtest Tracker | `speedtest` | Own                        | First visit creates the admin; tests run on a schedule                                      |
+| Umami             | `analytics` | Own                        | Log in as `admin` / `umami` and change it at once. Tracking is public, so no tinyauth     |
 
 ## Notes
 
