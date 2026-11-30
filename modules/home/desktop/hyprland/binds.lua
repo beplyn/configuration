@@ -140,7 +140,7 @@ end
 -- the focused window to the monitor at direction ("l", "r", "u", "d")
 function haku.move_window_to_monitor(direction)
     return function()
-        hl.dispatch(hl.dsp.exec_cmd("hyprctl dispatch movewindow mon:" .. direction))
+        hl.dispatch(hl.dsp.window.move({ monitor = direction }))
     end
 end
 

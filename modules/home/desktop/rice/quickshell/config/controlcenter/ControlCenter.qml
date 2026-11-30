@@ -126,6 +126,29 @@ Panel {
         font.letterSpacing: Theme.tracking
     }
 
+    // One label / value line of the VPN details.
+    component Info: RowLayout {
+        property string label
+        property string value
+        Layout.fillWidth: true
+
+        Text {
+            text: parent.label
+            color: Theme.subtext
+            font.family: Theme.font
+            font.pointSize: Theme.popupFontSize - 1
+        }
+        Text {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            text: parent.value || "…"
+            color: Theme.foreground
+            font.family: Theme.font
+            font.pointSize: Theme.popupFontSize - 1
+        }
+    }
+
     // One line of the wi-fi credential prompt.
     component Field: Rectangle {
         property alias input: field
@@ -359,6 +382,22 @@ Panel {
             active: profile !== PowerProfile.Balanced
             onClicked: PowerProfiles.profile = root.profiles[(root.profiles.indexOf(profile) + 1) % root.profiles.length]
         }
+    }
+
+    // --- vpn details, while wg0 is up ----------------------------------------
+    Surface {
+        Layout.fillWidth: true
+        visible: VPN.active
+        spacing: Theme.gapXs
+
+        Heading { text: "VPN" }
+        Info { label: "Tunnel"; value: VPN.address }
+        Info { label: "Public IP"; value: VPN.exit?.ip ?? "" }
+        Info {
+            label: "Location"
+            value: VPN.exit ? [VPN.exit.city, VPN.exit.region, VPN.exit.country].filter(s => s).join(", ") : ""
+        }
+        Info { label: "Provider"; value: VPN.exit?.org ?? "" }
     }
 
     // --- wi-fi networks ------------------------------------------------------

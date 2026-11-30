@@ -24,7 +24,7 @@ let
   regreet = pkgs.regreet.overrideAttrs (old:
   {
     # monitors follow outputs as they come and go, no freezing on a vanished one
-    patches = (old.patches or [ ]) ++ [ ./regreet-layout.patch ./regreet-monitors.patch ];
+    patches = (old.patches or [ ]) ++ [ ./regreet-layout.patch ];
   });
 
   # primary at its mode, the rest off; no monitors (VMs): Hyprland's default
