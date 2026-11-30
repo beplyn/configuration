@@ -35,8 +35,11 @@
     };
     generateCompletions = true;
 
+    # fish overrides the inherited EDITOR (nano, from before the rebuild)
     shellInit = ''
       set -gx GPG_TTY (tty)
+      set -gx EDITOR ${if headless then "vim" else "nvim"}
+      set -gx VISUAL $EDITOR
     '';
     interactiveShellInit = builtins.readFile ./init.fish;
   };
