@@ -40,6 +40,13 @@
     '';
     interactiveShellInit = builtins.readFile ./init.fish;
   };
+  # system-wide, fish skips the home session vars; beats nano's mkDefault
+  environment.variables =
+  {
+    EDITOR = if headless then "vim" else "nvim";
+    VISUAL = if headless then "vim" else "nvim";
+  };
+
   programs.zoxide =
   {
     enable = true;
