@@ -1,0 +1,128 @@
+# @x@ placeholders are filled in by apps.nix
+# lutgen-style recolor: photos, GIFs and SVGs mapped onto a palette pasted into the page.
+# recolor/recolor.py is inlined into the ConfigMap; an init container pip-installs Pillow and numpy.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: recolor
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recolor
+  namespace: recolor
+data:
+  recolor.py: |
+    @recolor.py@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recolor
+  namespace: recolor
+  labels:
+    app: recolor
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: recolor
+  template:
+    metadata:
+      labels:
+        app: recolor
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: @uid@
+        runAsGroup: @uid@
+      initContainers:
+        - name: deps
+          image: python:3.13-slim
+          command:
+            - pip
+            - install
+            - --no-cache-dir
+            - --target
+            - /deps
+            - "pillow>=11,<13"
+            - "numpy>=2,<3"
+          env:
+            - name: HOME
+              value: /tmp
+          volumeMounts:
+            - name: deps
+              mountPath: /deps
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: recolor
+          image: python:3.13-slim
+          command: ["python", "/app/recolor.py"]
+          env:
+            - name: PYTHONPATH
+              value: /deps
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: HOME
+              value: /tmp
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: script
+              mountPath: /app
+              readOnly: true
+            - name: deps
+              mountPath: /deps
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: script
+          configMap:
+            name: recolor
+        - name: deps
+          emptyDir: { }
+        - name: tmp
+          emptyDir: { }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: recolor
+  namespace: recolor
+spec:
+  type: NodePort
+  selector:
+    app: recolor
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: @recolor.port@
