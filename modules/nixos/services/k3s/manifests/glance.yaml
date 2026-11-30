@@ -236,6 +236,14 @@ data:
                     url: "https://@filebrowser.host@"
                     check-url: http://filebrowser.filebrowser.svc/health
                     icon: di:filebrowser
+                  - title: ConvertX
+                    url: "https://@convertx.host@"
+                    check-url: http://convertx.convertx.svc/
+                    icon: mdi:file-swap-outline
+                  - title: Recolor
+                    url: "https://@recolor.host@"
+                    check-url: http://recolor.recolor.svc/
+                    icon: mdi:palette-swatch-outline
                   - title: Radicale
                     url: "https://@radicale.host@"
                     check-url: http://radicale.radicale.svc/
