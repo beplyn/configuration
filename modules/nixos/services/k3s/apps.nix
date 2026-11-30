@@ -617,6 +617,16 @@ let
       extra = [ "intel-gpu" ];
       auth = true;
     };
+    # Convertio alternative: any-to-any file conversion, accounts in the app
+    convertx =
+    {
+      host = "convert";
+      port = 30157;
+      body = "100m";
+      secrets = [ "JWT_SECRET" ];
+      dirs = [ (mine "${st.state}/convertx") ];
+      auth = true;
+    };
     # lutgen-style palette recolor for photos, GIFs and SVGs
     recolor =
     {
