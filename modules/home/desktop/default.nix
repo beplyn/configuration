@@ -16,6 +16,7 @@
     ./cliamp.nix
     ./serein.nix
     ./dino.nix
+    ./telegram.nix
     ./kdeconnect.nix
     ./hyprland
     ./rice

@@ -63,9 +63,21 @@ let
     "application/vnd.ms-powerpoint"
     "application/vnd.oasis.opendocument.presentation"
   ];
+  archives =
+  [
+    "application/zip"
+    "application/x-7z-compressed"
+    "application/x-tar"
+    "application/x-compressed-tar"
+    "application/x-bzip-compressed-tar"
+    "application/x-xz-compressed-tar"
+  ];
 in
 {
-  home.packages = [ pkgs.loupe ];
+  home.packages = [
+    pkgs.loupe
+    pkgs.file-roller
+  ];
 
   programs.zathura =
   {
@@ -100,6 +112,7 @@ in
       // defaults "writer.desktop" documents
       // defaults "calc.desktop" spreadsheets
       // defaults "impress.desktop" presentations
+      // defaults "org.gnome.FileRoller.desktop" archives
       // defaults "org.gnome.Nautilus.desktop" [ "inode/directory" ];
   };
 }

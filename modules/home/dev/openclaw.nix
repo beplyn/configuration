@@ -44,12 +44,11 @@ lib.mkIf llm.enable
       ExecStart = "${openclaw}/bin/openclaw gateway --port 18789";
       Restart = "always";
       RestartSec = 5;
+      # 78: config/state migration needed, retrying cannot fix it
+      RestartPreventExitStatus = 78;
     };
     Install.WantedBy = [ "default.target" ];
   };
-
-  # searxng ships in the package but not as a bundled plugin
-  home.file.".openclaw/extensions/searxng".source = "${pkgs.openclaw}/lib/openclaw/extensions/searxng";
 
   home.file.".openclaw/openclaw.json".text = builtins.toJSON
   {

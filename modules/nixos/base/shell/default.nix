@@ -35,11 +35,21 @@
     };
     generateCompletions = true;
 
+    # fish overrides the inherited EDITOR (nano, from before the rebuild)
     shellInit = ''
       set -gx GPG_TTY (tty)
+      set -gx EDITOR ${if headless then "vim" else "nvim"}
+      set -gx VISUAL $EDITOR
     '';
     interactiveShellInit = builtins.readFile ./init.fish;
   };
+  # system-wide, fish skips the home session vars; beats nano's mkDefault
+  environment.variables =
+  {
+    EDITOR = if headless then "vim" else "nvim";
+    VISUAL = if headless then "vim" else "nvim";
+  };
+
   programs.zoxide =
   {
     enable = true;
