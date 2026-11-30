@@ -617,6 +617,14 @@ let
       extra = [ "intel-gpu" ];
       auth = true;
     };
+    # lutgen-style palette recolor for photos, GIFs and SVGs
+    recolor =
+    {
+      host = "recolor";
+      port = 30158;
+      body = "100m";
+      auth = true;
+    };
   };
 
   enabled = lib.filterAttrs (n: _: lib.elem n cfg.apps) apps;
@@ -665,6 +673,8 @@ let
     "adguard.rewrites" = lib.concatStrings rewrites;
     lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
+    # the recolor pod's ConfigMap, indented for the block scalar in manifests/recolor.yaml
+    "recolor.py" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile ./recolor/recolor.py));
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
