@@ -58,6 +58,8 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Homebox           | `inventory` | Own                        | First visit creates the account                                                             |
 | Speedtest Tracker | `speedtest` | Own                        | First visit creates the admin; tests run on a schedule                                      |
 | Umami             | `analytics` | Own                        | Log in as `admin` / `umami` and change it at once. Tracking is public, so no tinyauth     |
+| ConvertX          | `convert`   | Tinyauth, own              | Create the account on first visit. Any-to-any conversion, e.g. md to pdf, jpg to webp     |
+| Recolor           | `recolor`   | Tinyauth                   | Paste hex colors, one per line. `blend` mixes the palette like lutgen, `nearest` snaps to it. Photos, GIFs and SVGs |
 
 ## Notes
 
