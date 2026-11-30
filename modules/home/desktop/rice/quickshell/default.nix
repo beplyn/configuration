@@ -137,6 +137,8 @@ let
     hyprctl = lib.getExe' osConfig.programs.hyprland.package "hyprctl";
     # the wg0 profile toggle (services/VPN.qml)
     nmcli = lib.getExe' osConfig.networking.networkmanager.package "nmcli";
+    # the public address behind the tunnel (services/VPN.qml)
+    curl = lib.getExe pkgs.curl;
     # the hypr audio mixer, as on Mod+Alt+A
     mixer = lib.getExe pkgs.hyprpwcenter;
     # set, random, current (wallpaper.nix)
