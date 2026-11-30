@@ -11,8 +11,19 @@ Singleton {
     readonly property string profile: "wg0"
     property bool available: false
     property bool active: false
+    // wg0's own address, and the public IP and place seen through the tunnel
+    property string address: ""
+    property var exit: null
 
     Component.onCompleted: query.running = true
+
+    onActiveChanged: {
+        if (active) infoSoon.restart()
+        else {
+            address = ""
+            exit = null
+        }
+    }
 
     function toggle() {
         if (!available) return
@@ -41,6 +52,46 @@ Singleton {
         id: recheck
         interval: 2000
         onTriggered: query.running = true
+    }
+
+    Process {
+        id: local
+        command: [Theme.bin.nmcli, "-g", "IP4.ADDRESS", "connection", "show", root.profile]
+        stdout: StdioCollector {
+            onStreamFinished: root.address = text.trim()
+        }
+    }
+
+    // ipinfo.io sees the address the tunnel exits with
+    Process {
+        id: geo
+        command: [Theme.bin.curl, "-fsS", "--max-time", "8", "https://ipinfo.io/json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.exit = JSON.parse(text)
+                } catch (e) {
+                    root.exit = null
+                }
+            }
+        }
+    }
+
+    // the tunnel needs a moment before the exit address is the VPN's
+    Timer {
+        id: infoSoon
+        interval: 3000
+        onTriggered: {
+            local.running = true
+            geo.running = true
+        }
+    }
+
+    Timer {
+        interval: 120000
+        repeat: true
+        running: root.active
+        onTriggered: geo.running = true
     }
 
     Timer {
