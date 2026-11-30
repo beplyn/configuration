@@ -5,6 +5,8 @@
   subst,
   username,
   email,
+  themeName,
+  themeTable,
   ...
 }:
 
@@ -685,6 +687,7 @@ let
     inherit (st) state cache scratch bulk;
     # the recolor pod's ConfigMap, indented for the block scalar in manifests/recolor.yaml
     "recolor.py" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile ./recolor/recolor.py));
+    "recolor.presets" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile recolorPresets));
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
@@ -709,6 +712,23 @@ let
     ([ (root st.state) ] ++ lib.concatLists (lib.mapAttrsToList (_: a: a.dirs or [ ]) enabled))));
 
   lanPorts = proto: lib.concatLists (lib.mapAttrsToList (_: a: a.lan.${proto} or [ ]) enabled);
+
+  # one preset per theme in lib/themes.nix: its base16 palette, primary applied as in modules/theme/stylix.nix
+  recolorPresets = pkgs.runCommand "recolor-presets.json"
+  {
+    nativeBuildInputs = [ pkgs.yq-go pkgs.jq ];
+  }
+  ''
+    mkdir parts
+    ${lib.concatStrings (lib.mapAttrsToList (name: t: ''
+      yq -o json '.palette' ${pkgs.base16-schemes}/share/themes/${t.scheme}.yaml \
+        | jq -c --arg primary "${t.primary or ""}" '
+            (if $primary != "" then .base0D = $primary | .base0E = $primary else . end)
+            | {(${builtins.toJSON name}): [.base00, .base01, .base02, .base03, .base04, .base05, .base06, .base07, .base08, .base09, .base0A, .base0B, .base0C, .base0D, .base0E, .base0F]}' \
+        > parts/${name}.json
+    '') themeTable)}
+    jq -s --arg default ${lib.escapeShellArg themeName} '{ default: $default, presets: add }' parts/*.json > $out
+  '';
 
   sealOidc = pkgs.writeShellApplication
   {

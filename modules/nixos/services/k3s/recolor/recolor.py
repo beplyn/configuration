@@ -2,7 +2,9 @@
 import email.parser
 import email.policy
 import io
+import json
 import re
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from os import environ
 from pathlib import PurePosixPath
@@ -11,6 +13,11 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageSequence
 
 PORT = int(environ.get("RECOLOR_PORT", "8080"))
+# generated from lib/themes.nix: {"default": host theme, "presets": {name: [16 hex colors]}}
+with open(environ.get("RECOLOR_PRESETS", "/app/presets.json")) as f:
+    _presets = json.load(f)
+DEFAULT_PRESET = _presets["default"]
+PRESETS = _presets["presets"]
 MAX_BYTES = 100 * 1024 * 1024
 LUT_SIZE = 33  # grid points per channel, lutgen's HALD-style lookup
 OUT_FORMATS = ("PNG", "JPEG", "WEBP", "GIF", "BMP", "TIFF")
@@ -192,12 +199,14 @@ PAGE = """<!doctype html>
   p { color: #666; }
 </style>
 <h1>recolor</h1>
-<p>Photos, GIFs and SVGs mapped onto your palette. One hex color per line, or separated by spaces.</p>
+<p>Photos, GIFs and SVGs mapped onto a color scheme. Pick a preset, or paste your own hex colors (one per line).</p>
 <form method="post" action="/" enctype="multipart/form-data">
   <label for="file">Image</label>
   <input id="file" name="file" type="file" accept="image/*,.svg" required>
-  <label for="palette">Palette</label>
-  <textarea id="palette" name="palette" rows="8" required placeholder="#1e1e2e&#10;#cdd6f4&#10;#f38ba8&#10;#a6e3a1"></textarea>
+  <label for="preset">Preset</label>
+  <select id="preset" name="preset">__PRESETS__</select>
+  <label for="palette">Your own palette (overrides the preset)</label>
+  <textarea id="palette" name="palette" rows="6" placeholder="#1e1e2e&#10;#cdd6f4&#10;#f38ba8&#10;#a6e3a1"></textarea>
   <label for="mode">Mode</label>
   <select id="mode" name="mode">
     <option value="blend" selected>blend: smooth mix of the palette (lutgen-like)</option>
@@ -208,6 +217,14 @@ PAGE = """<!doctype html>
 """
 
 
+def render_page():
+    options = []
+    for name in PRESETS:
+        selected = " selected" if name == DEFAULT_PRESET else ""
+        options.append(f'<option value="{escape(name)}"{selected}>{escape(name)}</option>')
+    return PAGE.replace("__PRESETS__", "".join(options)).encode()
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "recolor"
     sys_version = ""
@@ -215,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path not in ("/", "/index.html"):
             return self.reply(404, "text/plain; charset=utf-8", b"not found")
-        self.reply(200, "text/html; charset=utf-8", PAGE.encode())
+        self.reply(200, "text/html; charset=utf-8", render_page())
 
     def do_POST(self):
         if self.path != "/":
@@ -233,7 +250,14 @@ class Handler(BaseHTTPRequestHandler):
             mode = fields.get("mode", "blend")
             if mode not in ("blend", "nearest"):
                 raise ValueError("mode must be blend or nearest")
-            palette_lab = parse_palette(str(fields.get("palette", "")))
+            typed = str(fields.get("palette", "")).strip()
+            if typed:
+                palette_lab = parse_palette(typed)
+            else:
+                preset_name = str(fields.get("preset", DEFAULT_PRESET))
+                if preset_name not in PRESETS:
+                    raise ValueError(f"unknown preset: {preset_name}")
+                palette_lab = parse_palette(" ".join(PRESETS[preset_name]))
             filename, data = upload
             name = PurePosixPath(filename).name
             stem, ext = PurePosixPath(name).stem, PurePosixPath(name).suffix.lower()
