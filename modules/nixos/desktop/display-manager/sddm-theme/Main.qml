@@ -1,11 +1,14 @@
-// SDDM greeter in the shell's flat look: one hairline card over the wallpaper.
-// Colours and fonts are filled in by default.nix.
+// Minimal SDDM greeter, keyboard first. Colours and fonts come from Theme.qml,
+// which default.nix generates from the Stylix palette.
 import QtQuick 2.15
+import SddmComponents 2.0
 
 Rectangle
 {
     id: root
-    color: "@background@"
+    color: theme.background
+
+    Theme { id: theme }
 
     Image
     {
@@ -17,7 +20,7 @@ Rectangle
     Rectangle
     {
         anchors.fill: parent
-        color: "@scrim@"
+        color: theme.scrim
     }
 
     Timer
@@ -35,220 +38,225 @@ Rectangle
 
     function doLogin()
     {
-        sddm.login(user.text, pass.text, sessionModel.lastIndex);
+        sddm.login(user.text, pass.text, session.index);
     }
 
     Connections
     {
         target: sddm
-        onLoginFailed:
+        function onLoginFailed()
         {
-            status.text = "Wrong password";
             pass.text = "";
+            status.text = "Wrong password";
+            shake.restart();
         }
     }
 
-    Rectangle
+    Column
     {
-        id: card
+        id: column
         anchors.centerIn: parent
-        width: 360
-        height: column.height + 64
-        color: "@card@"
-        border.color: "@surface@"
-        border.width: 1
-        radius: @radius@
+        spacing: 18
+        transform: Translate { id: shift }
 
-        Column
+        Text
         {
-            id: column
-            anchors.top: parent.top
-            anchors.topMargin: 32
+            id: clock
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 296
-            spacing: 14
+            color: theme.bright
+            font.family: theme.mono
+            font.pixelSize: 80
+            font.bold: true
+        }
 
-            Text
+        Text
+        {
+            id: date
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: theme.subtext
+            font.family: theme.sans
+            font.pixelSize: 18
+        }
+
+        Item { width: 1; height: 16 }
+
+        // avatar from the rebuild's copy, else a plain head-and-shoulders mark
+        Rectangle
+        {
+            id: avatar
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 96
+            height: 96
+            radius: width / 2
+            color: theme.mantle
+            border.color: theme.primary
+            border.width: 2
+            clip: true
+
+            Image
             {
-                id: clock
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: "@foreground@"
-                font.family: "@mono@"
-                font.bold: true
-                font.pixelSize: 56
+                id: face
+                anchors.fill: parent
+                source: "file:///var/lib/AccountsService/icons/" + user.text
+                fillMode: Image.PreserveAspectCrop
             }
 
-            Text
-            {
-                id: date
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: "@foreground@"
-                font.family: "@sans@"
-                font.pixelSize: 18
-            }
-
-            Text
-            {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: "@foreground@"
-                font.family: "@sans@"
-                font.pixelSize: 18
-                font.bold: true
-                text: "⚞^. .^⚟"
-            }
-
-            // the avatar rebuild installs for the user; blank until then
             Rectangle
             {
+                visible: face.status !== Image.Ready
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 80
-                height: 80
-                radius: 2
-                color: "@background@"
-                border.color: "@surface@"
-                border.width: 1
-                clip: true
-
-                Image
-                {
-                    anchors.fill: parent
-                    source: "file:///var/lib/AccountsService/icons/" + user.text
-                    fillMode: Image.PreserveAspectCrop
-                }
+                y: 16
+                width: 36
+                height: 36
+                radius: 18
+                color: theme.surface
             }
 
             Rectangle
             {
-                width: parent.width
-                height: 40
-                radius: 2
-                color: "transparent"
-                border.color: user.activeFocus ? "@blue@" : "@surface@"
-                border.width: 1
-
-                TextInput
-                {
-                    id: user
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    color: "@foreground@"
-                    font.family: "@sans@"
-                    font.pixelSize: 16
-                    text: userModel.lastUser
-                    KeyNavigation.tab: pass
-                    KeyNavigation.down: pass
-                }
+                visible: face.status !== Image.Ready
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 60
+                width: 64
+                height: 56
+                radius: 28
+                color: theme.surface
             }
+        }
 
-            Rectangle
+        TextInput
+        {
+            id: user
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: theme.foreground
+            font.family: theme.sans
+            font.pixelSize: 18
+            horizontalAlignment: TextInput.AlignHCenter
+            text: userModel.lastUser
+            KeyNavigation.tab: pass
+            KeyNavigation.down: pass
+        }
+
+        Rectangle
+        {
+            id: field
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 280
+            height: 44
+            radius: 2
+            color: theme.mantle
+            border.width: 1
+            border.color: pass.activeFocus ? theme.primary : theme.surface
+
+            Behavior on border.color { ColorAnimation { duration: 150 } }
+
+            TextInput
             {
-                width: parent.width
-                height: 40
-                radius: 2
-                color: "transparent"
-                border.color: pass.activeFocus ? "@blue@" : "@surface@"
-                border.width: 1
-
-                TextInput
-                {
-                    id: pass
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    color: "@foreground@"
-                    font.family: "@sans@"
-                    font.pixelSize: 16
-                    echoMode: TextInput.Password
-                    focus: true
-                    Keys.onReturnPressed: root.doLogin()
-                    Keys.onEnterPressed: root.doLogin()
-                    KeyNavigation.tab: user
-                    KeyNavigation.up: user
-                }
+                id: pass
+                anchors.fill: parent
+                anchors.margins: 12
+                color: theme.foreground
+                font.family: theme.sans
+                font.pixelSize: 16
+                echoMode: TextInput.Password
+                focus: true
+                Keys.onReturnPressed: root.doLogin()
+                Keys.onEnterPressed: root.doLogin()
+                KeyNavigation.tab: user
+                KeyNavigation.up: user
             }
+        }
 
-            Rectangle
-            {
-                width: parent.width
-                height: 40
-                radius: 2
-                color: loginArea.containsMouse ? "@hover@" : "transparent"
-                border.color: "@blue@"
-                border.width: 1
+        Text
+        {
+            id: caps
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: keyboard.capsLock
+            color: theme.subtext
+            font.family: theme.sans
+            font.pixelSize: 13
+            text: "Caps Lock is on"
+        }
 
-                Text
-                {
-                    anchors.centerIn: parent
-                    color: "@blue@"
-                    font.family: "@sans@"
-                    font.pixelSize: 16
-                    font.bold: true
-                    text: "Log in"
-                }
-
-                MouseArea
-                {
-                    id: loginArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: root.doLogin()
-                }
-            }
-
-            Text
-            {
-                id: status
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: "@red@"
-                font.family: "@sans@"
-                font.pixelSize: 14
-                text: ""
-            }
+        Text
+        {
+            id: status
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: theme.red
+            font.family: theme.sans
+            font.pixelSize: 13
+            text: ""
         }
     }
 
-    // power, bottom-right like the shell's corner buttons
+    SequentialAnimation
+    {
+        id: shake
+        NumberAnimation { target: shift; property: "x"; to: 12; duration: 50 }
+        NumberAnimation { target: shift; property: "x"; to: -12; duration: 50 }
+        NumberAnimation { target: shift; property: "x"; to: 8; duration: 50 }
+        NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
+    }
+
+    // session pill, bottom-left, out of the way of the focus
+    ComboBox
+    {
+        id: session
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: 32
+        width: 200
+        height: 36
+        model: sessionModel
+        index: sessionModel.lastIndex
+        color: theme.mantle
+        borderColor: theme.surface
+        focusColor: theme.primary
+        hoverColor: theme.hover
+        textColor: theme.subtext
+        menuColor: theme.mantle
+        font.family: theme.sans
+        font.pixelSize: 14
+        arrowColor: theme.subtext
+    }
+
+    // power, bottom-right, text only until hovered
     Row
     {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 32
-        spacing: 12
+        spacing: 20
 
         Repeater
         {
             model: [
-                { label: "Reboot", action: 0 },
-                { label: "Power off", action: 1 }
+                { label: "Suspend", action: "suspend" },
+                { label: "Reboot", action: "reboot" },
+                { label: "Shut down", action: "powerOff" }
             ]
 
-            Rectangle
+            Text
             {
-                width: 110
-                height: 40
-                radius: 2
-                color: powerArea.containsMouse ? "@hover@" : "transparent"
-                border.color: powerArea.containsMouse ? "@blue@" : "@surface@"
-                border.width: 1
+                id: power
+                color: powerArea.containsMouse ? theme.primary : theme.subtext
+                font.family: theme.sans
+                font.pixelSize: 14
+                text: modelData.label
 
-                Text
-                {
-                    anchors.centerIn: parent
-                    color: powerArea.containsMouse ? "@blue@" : "@subtext@"
-                    font.family: "@sans@"
-                    font.pixelSize: 14
-                    text: modelData.label
-                }
+                Behavior on color { ColorAnimation { duration: 150 } }
 
                 MouseArea
                 {
                     id: powerArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: modelData.action === 0 ? sddm.reboot() : sddm.powerOff()
+                    onClicked:
+                    {
+                        if (modelData.action === "suspend") sddm.suspend();
+                        else if (modelData.action === "reboot") sddm.reboot();
+                        else sddm.powerOff();
+                    }
                 }
             }
         }
