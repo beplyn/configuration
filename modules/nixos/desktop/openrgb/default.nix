@@ -64,6 +64,8 @@ in
       wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
+      # skip the greeter's session, its home is /var/empty
+      unitConfig.ConditionPathIsReadWrite = "%h";
       serviceConfig =
       {
         # only a client of the server, which holds the colours
