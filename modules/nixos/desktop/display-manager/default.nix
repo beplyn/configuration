@@ -3,17 +3,11 @@
   config,
   lib,
   pkgs,
-  username,
   ...
 }:
 
 let
   p = config.themes.palette;
-  # same blur rebuild applies to wallpaper-pick's result
-  fallback = pkgs.runCommand "greeter-wallpaper.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-    magick ${config.stylix.image} -resize 1920x1080^ -filter Gaussian -blur 0x20 -level 0%,100%,0.85 "png24:$out"
-  '';
-  snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/256x256/apps/nix-snowflake.png";
 
   # #AARRGGBB, the alpha goes in front of the hex
   withAlpha = alpha: colour: "#${alpha}${lib.removePrefix "#" colour}";
@@ -58,9 +52,7 @@ in
   systemd.tmpfiles.rules =
   [
     "d /var/lib/wallpaper 0755 root root -"
-    "C /var/lib/wallpaper/current.png 0644 root root - ${fallback}"
-    "d /var/lib/AccountsService/icons 0775 root root -"
-    "C /var/lib/AccountsService/icons/${username} 0644 root root - ${snowflake}"
+    "C /var/lib/wallpaper/current.jpg 0644 root root - ${config.stylix.image}"
   ];
 
   # weston reads the cursor from its environment, not from sddm's config

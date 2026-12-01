@@ -13,7 +13,7 @@ Rectangle
     Image
     {
         anchors.fill: parent
-        source: "file:///var/lib/wallpaper/current.png"
+        source: "file:///var/lib/wallpaper/current.jpg"
         fillMode: Image.PreserveAspectCrop
     }
 
@@ -80,47 +80,24 @@ Rectangle
 
         Item { width: 1; height: 16 }
 
-        // avatar from the rebuild's copy, else a plain head-and-shoulders mark
+        // the avatar is the current wallpaper, cropped square with a hairline accent ring
         Rectangle
         {
             id: avatar
             anchors.horizontalCenter: parent.horizontalCenter
             width: 96
             height: 96
-            radius: width / 2
+            radius: 2
             color: theme.mantle
             border.color: theme.primary
-            border.width: 2
+            border.width: 1
             clip: true
 
             Image
             {
-                id: face
                 anchors.fill: parent
-                source: "file:///var/lib/AccountsService/icons/" + user.text
+                source: "file:///var/lib/wallpaper/current.jpg"
                 fillMode: Image.PreserveAspectCrop
-            }
-
-            Rectangle
-            {
-                visible: face.status !== Image.Ready
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 16
-                width: 36
-                height: 36
-                radius: 18
-                color: theme.surface
-            }
-
-            Rectangle
-            {
-                visible: face.status !== Image.Ready
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 60
-                width: 64
-                height: 56
-                radius: 28
-                color: theme.surface
             }
         }
 
@@ -135,6 +112,20 @@ Rectangle
             text: userModel.lastUser
             KeyNavigation.tab: pass
             KeyNavigation.down: pass
+        }
+
+        // no last user yet (first boot, or the test mode): take the first one listed
+        Repeater
+        {
+            model: userModel
+            delegate: Item
+            {
+                Component.onCompleted:
+                {
+                    if (index === 0 && user.text === "")
+                        user.text = model.name;
+                }
+            }
         }
 
         Rectangle
