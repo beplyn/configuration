@@ -16,9 +16,8 @@
       tree = "eza --icons --tree --color=auto";
       trel = "eza --icons --tree -a -I \".git\" --color=auto --level=2";
       icat = "wezterm imgcat";
-      # manual gc, also cleans the boot menu
       gc = "sudo nix-collect-garbage ${config.nix.gc.options} && sudo /run/current-system/bin/switch-to-configuration boot";
-
+      ll = "eza -la --icons";
       ".." = "cd ..";
       "..." = "cd ../..";
     }
@@ -30,8 +29,8 @@
       lg = "lazygit";
       repo-update = "git fetch && git pull --rebase && git push";
       v = if headless then "vim" else "nvim";
-      ls = "eza --icons --color=auto -a";
-      grep = "rg --color=auto";
+      ls = "eza";
+      grp = "rg --color=auto";
     };
     generateCompletions = true;
 
