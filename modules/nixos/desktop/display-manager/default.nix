@@ -78,10 +78,19 @@ in
       enable = true;
       wayland.enable = true;
       theme = "rice";
-      settings.Theme =
+      settings =
       {
-        CursorTheme = config.stylix.cursor.name;
-        CursorSize = config.stylix.cursor.size;
+        Theme =
+        {
+          CursorTheme = config.stylix.cursor.name;
+          CursorSize = config.stylix.cursor.size;
+        };
+        # the greeter client draws its own cursor, from its own environment
+        General.GreeterEnvironment = lib.concatStringsSep "," [
+          "XCURSOR_THEME=${config.stylix.cursor.name}"
+          "XCURSOR_SIZE=${toString config.stylix.cursor.size}"
+          "XCURSOR_PATH=${config.stylix.cursor.package}/share/icons"
+        ];
       };
       # the cursor is set on weston's own command line, sddm's helper doesn't pass the env on
       wayland.compositorCommand = lib.concatStringsSep " " [
