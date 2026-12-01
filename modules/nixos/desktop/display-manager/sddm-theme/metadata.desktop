@@ -1,0 +1,6 @@
+[SddmGreeterTheme]
+Name=rice
+Description=Flat hairline card over the wallpaper, the shell's look
+Type=sddm-theme
+Theme-API=2.0
+MainScript=Main.qml
