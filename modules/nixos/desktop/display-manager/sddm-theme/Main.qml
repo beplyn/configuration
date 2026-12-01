@@ -80,7 +80,7 @@ Rectangle
 
         Item { width: 1; height: 16 }
 
-        // the avatar is the current wallpaper, cropped square with a hairline accent ring
+        // ~/.pfp, copied to the AccountsService icons by the rebuild; empty until then
         Rectangle
         {
             id: avatar
@@ -96,7 +96,7 @@ Rectangle
             Image
             {
                 anchors.fill: parent
-                source: "file:///var/lib/wallpaper/current.jpg"
+                source: "file:///var/lib/AccountsService/icons/" + user.text
                 fillMode: Image.PreserveAspectCrop
             }
         }
