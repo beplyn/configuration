@@ -8,6 +8,14 @@
 
 let
   p = config.themes.palette;
+  # what sddm's weston gets by default, with the keyboard from the host
+  westonIni = pkgs.writeText "weston.ini" ''
+    [keyboard]
+    keymap_layout=${config.services.xserver.xkb.layout}
+
+    [libinput]
+    enable-tap=true
+  '';
 
   # #AARRGGBB, the alpha goes in front of the hex
   withAlpha = alpha: colour: "#${alpha}${lib.removePrefix "#" colour}";
@@ -75,6 +83,14 @@ in
         CursorTheme = config.stylix.cursor.name;
         CursorSize = config.stylix.cursor.size;
       };
+      # the cursor is set on weston's own command line, sddm's helper doesn't pass the env on
+      wayland.compositorCommand = lib.concatStringsSep " " [
+        "${pkgs.coreutils}/bin/env"
+        "XCURSOR_THEME=${config.stylix.cursor.name}"
+        "XCURSOR_SIZE=${toString config.stylix.cursor.size}"
+        "XCURSOR_PATH=${config.stylix.cursor.package}/share/icons"
+        "${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}"
+      ];
     };
     defaultSession = "hyprland";
   };
