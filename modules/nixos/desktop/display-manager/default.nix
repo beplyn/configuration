@@ -56,6 +56,14 @@ in
     "C /var/lib/AccountsService/icons/${username} 0644 root root - ${snowflake}"
   ];
 
+  # weston reads the cursor from its environment, not from sddm's config
+  systemd.services.display-manager.environment =
+  {
+    XCURSOR_THEME = config.stylix.cursor.name;
+    XCURSOR_SIZE = toString config.stylix.cursor.size;
+    XCURSOR_PATH = "${config.stylix.cursor.package}/share/icons";
+  };
+
   services.displayManager =
   {
     sddm =
