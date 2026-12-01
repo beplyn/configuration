@@ -66,6 +66,8 @@ in
       after = [ "graphical-session.target" ];
       serviceConfig =
       {
+        # skip the greeter, whose home is read-only /var/empty
+        ExecCondition = "${pkgs.coreutils}/bin/test -w %h";
         # only a client of the server, which holds the colours
         ExecStart = "${lib.getExe cfg.package} --startminimized --nodetect";
         Restart = "on-failure";
