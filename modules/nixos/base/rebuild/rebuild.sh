@@ -177,6 +177,11 @@ if command -v wallpaper >/dev/null; then
   fi
 fi
 
+# the greeter's avatar is ~/.pfp; it can't read homes, so the rebuild copies it
+if [ -r "$HOME/.pfp" ]; then
+  sudo install -Dm644 "$HOME/.pfp" "/var/lib/AccountsService/icons/@username@"
+fi
+
 # rendered ~/.pfp (or the snowflake) for the greeter, which can't read homes
 if command -v pfp >/dev/null && pfp; then
   sudo install -Dm644 "$cache/pfp.png" /var/lib/AccountsService/icons/@username@
