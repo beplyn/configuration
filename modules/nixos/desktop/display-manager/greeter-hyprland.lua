@@ -27,5 +27,6 @@ hl.config({
 })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("@regreet@; @hyprctl@ dispatch 'hl.dsp.exit()'")
+    -- exit status lands in the greetd journal, to tell a regreet quit from a compositor crash
+    hl.exec_cmd("@regreet@; echo regreet-exit=$? >&2; @hyprctl@ dispatch 'hl.dsp.exit()'")
 end)
