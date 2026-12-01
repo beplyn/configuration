@@ -64,10 +64,10 @@ in
       wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
-      # skip the greeter's session, its home is /var/empty
-      unitConfig.ConditionPathIsReadWrite = "%h";
       serviceConfig =
       {
+        # skip the greeter, whose home is read-only /var/empty
+        ExecCondition = "${pkgs.coreutils}/bin/test -w %h";
         # only a client of the server, which holds the colours
         ExecStart = "${lib.getExe cfg.package} --startminimized --nodetect";
         Restart = "on-failure";
