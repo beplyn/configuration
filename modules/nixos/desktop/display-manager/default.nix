@@ -3,13 +3,11 @@
   config,
   lib,
   pkgs,
-  username,
   ...
 }:
 
 let
   p = config.themes.palette;
-  snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/256x256/apps/nix-snowflake.png";
 
   # #AARRGGBB, the alpha goes in front of the hex
   withAlpha = alpha: colour: "#${alpha}${lib.removePrefix "#" colour}";
@@ -55,8 +53,6 @@ in
   [
     "d /var/lib/wallpaper 0755 root root -"
     "C /var/lib/wallpaper/current.jpg 0644 root root - ${config.stylix.image}"
-    "d /var/lib/AccountsService/icons 0775 root root -"
-    "C /var/lib/AccountsService/icons/${username} 0644 root root - ${snowflake}"
   ];
 
   # weston reads the cursor from its environment, not from sddm's config
