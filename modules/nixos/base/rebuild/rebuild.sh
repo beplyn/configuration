@@ -170,9 +170,8 @@ fi
 # new random wallpaper in the theme's colours (desktop hosts only)
 if command -v wallpaper >/dev/null; then
   if wallpaper random; then
-    # blurred copy for the greeter (can't read homes, no blur)
-    magick "$cache/wallpapers/current.jpg" -resize 1920x1080^ -filter Gaussian -blur 0x20 -level 0%,100%,0.85 png24:- \
-      | sudo install -Dm644 /dev/stdin /var/lib/wallpaper/current.png
+    # copy for the greeter, which can't read homes
+    sudo install -Dm644 "$(readlink -f "$cache/wallpapers/current.jpg")" /var/lib/wallpaper/current.jpg
   else
     warn "wallpaper random failed, keeping the current wallpaper"
   fi
