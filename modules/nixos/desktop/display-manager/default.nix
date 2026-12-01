@@ -40,6 +40,7 @@ let
     mkdir -p $dir
     cp ${main} $dir/Main.qml
     cp ${./sddm-theme/metadata.desktop} $dir/metadata.desktop
+    cp ${./sddm-theme/theme.conf} $dir/theme.conf
   '';
 in
 {
