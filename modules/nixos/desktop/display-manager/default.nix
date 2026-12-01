@@ -44,7 +44,8 @@ let
   '';
 in
 {
-  environment.systemPackages = [ theme ];
+  # the greeter's cursor theme has to be installed system-wide, the same as the shell's
+  environment.systemPackages = [ theme config.stylix.cursor.package ];
 
   # rebuild fills these (the greeter can't read homes); Stylix art until then
   systemd.tmpfiles.rules =
@@ -62,6 +63,11 @@ in
       enable = true;
       wayland.enable = true;
       theme = "rice";
+      settings.Theme =
+      {
+        CursorTheme = config.stylix.cursor.name;
+        CursorSize = config.stylix.cursor.size;
+      };
     };
     defaultSession = "hyprland";
   };
