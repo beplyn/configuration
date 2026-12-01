@@ -13,7 +13,7 @@ Rectangle
     Image
     {
         anchors.fill: parent
-        source: "file:///var/lib/wallpaper/current.png"
+        source: "file:///var/lib/wallpaper/current.jpg"
         fillMode: Image.PreserveAspectCrop
     }
 
