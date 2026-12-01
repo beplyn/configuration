@@ -41,6 +41,22 @@ let
     regreet = lib.getExe regreet;
     hyprctl = lib.getExe' hyprland "hyprctl";
   } (builtins.readFile ./greeter-hyprland.lua));
+
+  # Hyprland's log lives in the runtime dir, which logind removes at exit: copy it out
+  greeterHyprland = pkgs.writeShellScript "greeter-hyprland" ''
+    ${lib.getExe' hyprland "Hyprland"} --config "$1" &
+    pid=$!
+    while ! ls "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log >/dev/null 2>&1 && kill -0 "$pid" 2>/dev/null; do
+      sleep 0.2
+    done
+    ${pkgs.coreutils}/bin/tail -F "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log >> /var/log/regreet/hyprland.log 2>&1 &
+    tail=$!
+    wait "$pid"
+    status=$?
+    sleep 1
+    kill "$tail"
+    exit "$status"
+  '';
 in
 {
   # rebuild fills these (the greeter can't read homes); Stylix art until then
@@ -99,7 +115,7 @@ in
   services.greetd.settings.default_session.command = lib.concatStringsSep " " (
     [ "${pkgs.dbus}/bin/dbus-run-session" ]
     ++ lib.optional (config.displayGpu != null) "${pkgs.coreutils}/bin/env AQ_DRM_DEVICES=/dev/dri/display"
-    ++ [ "${lib.getExe' hyprland "Hyprland"} --config ${greeterConfig}" ]);
+    ++ [ "${greeterHyprland} ${greeterConfig}" ]);
 
   # shell's flat look: one hairline card, sharp corners, blue only when active.
   # 2px matches Theme.innerRadius in quickshell/config/services/Theme.qml
