@@ -25,10 +25,10 @@ Singleton {
     readonly property real fontSize: Stylix.fontSize
     readonly property real popupFontSize: Stylix.popupFontSize
 
+    // cards and panels; buttons, inputs and tiles use innerRadius (theme/shell.nix)
     readonly property int radius: Stylix.radius
-    // sharp, architectural: controls and bars are barely rounded
-    readonly property int innerRadius: 2
-    readonly property int radiusSm: 2
+    readonly property int innerRadius: Stylix.innerRadius
+    readonly property int radiusSm: Stylix.innerRadius
     readonly property real glass: Stylix.opacity
     // Panels float this far from the screen edges and from waybar,
     // matching Hyprland's window gaps.
@@ -82,11 +82,11 @@ Singleton {
     // tabular figures for clocks, percentages and counters
     readonly property var numeric: ({ "tnum": 1 })
 
-    // One flat surface for every panel, popup and the OSD: base00 nearly
-    // opaque, an accent hairline, no nested boxes.
-    readonly property real surfaceOpacity: 0.94
-    readonly property color cardColor: alpha(background, surfaceOpacity)
-    readonly property color cardBorder: alpha(accent, 0.55)
+    // One card for every panel, popup and desktop widget, the same as the
+    // greeter's: mantle at 85%, a surface-coloured hairline.
+    readonly property real surfaceOpacity: 0.85
+    readonly property color cardColor: alpha(mantle, surfaceOpacity)
+    readonly property color cardBorder: surface
     // no recessed wells; sections are separated by dividers, not boxes
     readonly property color well: "transparent"
     readonly property color idleBorder: surface

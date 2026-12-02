@@ -9,6 +9,7 @@
 # hyprlock over the picked wallpaper; colours from the palette.
 let
   p = config.themes.palette;
+  innerRadius = config.themes.shell.innerRadius;
   rgb = color: "rgb(${lib.removePrefix "#" color})";
   # the shell's panels: 94% base00
   panel = "rgba(${lib.removePrefix "#" p.background}ee)";
@@ -98,7 +99,7 @@ in
         {
           path = avatar;
           size = 120;
-          rounding = 2;
+          rounding = innerRadius;
           border_size = 1;
           border_color = rgb p.surface;
           position = "0, 10";
@@ -112,7 +113,7 @@ in
       {
         size = "340, 56";
         outline_thickness = 1;
-        rounding = 2;
+        rounding = innerRadius;
         inner_color = lib.mkForce (panel);
         outer_color = lib.mkForce (rgb p.surface);
         font_color = lib.mkForce (rgb p.foreground);

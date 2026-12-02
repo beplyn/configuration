@@ -186,6 +186,8 @@ let
         (num "fontSize" fonts.sizes.desktop)
         (num "popupFontSize" fonts.sizes.popups)
         (num "radius" t.radius)
+        (num "innerRadius" t.innerRadius)
+        (num "border" t.border)
         (num "opacity" t.glass)
         (num "gap" t.gaps)
         (prop "bool" "laptop" (lib.boolToString laptop))

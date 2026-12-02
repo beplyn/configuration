@@ -1,5 +1,5 @@
-// Minimal SDDM greeter, keyboard first. Colours and fonts come from Theme.qml,
-// which default.nix generates from the Stylix palette.
+// Keyboard-first SDDM greeter: a hairline card over a slow wallpaper.
+// Colours and fonts come from Theme.qml, which default.nix generates from the Stylix palette.
 import QtQuick 2.15
 import SddmComponents 2.0
 
@@ -7,20 +7,84 @@ Rectangle
 {
     id: root
     color: theme.background
+    focus: true
 
     Theme { id: theme }
 
+    // 0 to 1, eased in on start; everything fades and rises with it
+    property real intro: 0
+    Behavior on intro { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    Component.onCompleted: intro = 1
+
+    property int current: Math.max(0, userModel.lastIndex)
+    property bool busy: false
+    property bool failed: false
+
+    readonly property string userName: nameAt(current)
+
+    function nameAt(i)
+    {
+        if (userModel.count === 0) return sddm.lastUser;
+        return String(userModel.data(userModel.index(i, 0), Qt.UserRole + 1) || "");
+    }
+
+    function labelAt(i)
+    {
+        if (userModel.count === 0) return "";
+        var real = userModel.data(userModel.index(i, 0), Qt.UserRole + 2);
+        return real ? String(real) : nameAt(i);
+    }
+
+    function cycle(step)
+    {
+        if (userModel.count < 2) return;
+        current = (current + step + userModel.count) % userModel.count;
+        root.failed = false;
+        pass.forceActiveFocus();
+    }
+
+    function doLogin()
+    {
+        if (root.busy) return;
+        root.busy = true;
+        sddm.login(root.userName, pass.text, session.index);
+    }
+
+    Connections
+    {
+        target: sddm
+        function onLoginFailed()
+        {
+            root.busy = false;
+            pass.text = "";
+            root.failed = true;
+            pass.forceActiveFocus();
+            shake.restart();
+        }
+    }
+
+    // wallpaper, slowly settling from a slight zoom
     Image
     {
+        id: wallpaper
         anchors.fill: parent
         source: "file:///var/lib/wallpaper/current.jpg"
         fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        opacity: root.intro
+        NumberAnimation on scale { from: 1.08; to: 1.0; duration: 20000; easing.type: Easing.OutQuad; running: true }
     }
 
+    // darker towards the bottom, where the session and power controls sit
     Rectangle
     {
         anchors.fill: parent
-        color: theme.scrim
+        opacity: root.intro
+        gradient: Gradient
+        {
+            GradientStop { position: 0.0; color: theme.scrimTop }
+            GradientStop { position: 1.0; color: theme.scrimBottom }
+        }
     }
 
     Timer
@@ -36,28 +100,13 @@ Rectangle
         }
     }
 
-    function doLogin()
-    {
-        sddm.login(user.text, pass.text, session.index);
-    }
-
-    Connections
-    {
-        target: sddm
-        function onLoginFailed()
-        {
-            pass.text = "";
-            status.text = "Wrong password";
-            shake.restart();
-        }
-    }
-
     Column
     {
-        id: column
-        anchors.centerIn: parent
-        spacing: 18
-        transform: Translate { id: shift }
+        id: header
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.13 - (1 - root.intro) * 16
+        spacing: 2
+        opacity: root.intro
 
         Text
         {
@@ -65,8 +114,9 @@ Rectangle
             anchors.horizontalCenter: parent.horizontalCenter
             color: theme.bright
             font.family: theme.mono
-            font.pixelSize: 80
+            font.pixelSize: 96
             font.bold: true
+            font.letterSpacing: -2
         }
 
         Text
@@ -77,116 +127,230 @@ Rectangle
             font.family: theme.sans
             font.pixelSize: 18
         }
-
-        Item { width: 1; height: 16 }
-
-        // ~/.pfp, copied to the AccountsService icons by the rebuild; empty until then
-        Rectangle
-        {
-            id: avatar
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 96
-            height: 96
-            radius: 2
-            color: theme.mantle
-            border.color: theme.primary
-            border.width: 1
-            clip: true
-
-            Image
-            {
-                anchors.fill: parent
-                source: "file:///var/lib/AccountsService/icons/" + user.text
-                fillMode: Image.PreserveAspectCrop
-            }
-        }
-
-        TextInput
-        {
-            id: user
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.foreground
-            font.family: theme.sans
-            font.pixelSize: 18
-            horizontalAlignment: TextInput.AlignHCenter
-            text: userModel.lastUser
-            KeyNavigation.tab: pass
-            KeyNavigation.down: pass
-        }
-
-        // no last user yet (first boot, or the test mode): take the first one listed
-        Repeater
-        {
-            model: userModel
-            delegate: Item
-            {
-                Component.onCompleted:
-                {
-                    if (index === 0 && user.text === "")
-                        user.text = model.name;
-                }
-            }
-        }
-
-        Rectangle
-        {
-            id: field
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 280
-            height: 44
-            radius: 2
-            color: theme.mantle
-            border.width: 1
-            border.color: pass.activeFocus ? theme.primary : theme.surface
-
-            Behavior on border.color { ColorAnimation { duration: 150 } }
-
-            TextInput
-            {
-                id: pass
-                anchors.fill: parent
-                anchors.margins: 12
-                color: theme.foreground
-                font.family: theme.sans
-                font.pixelSize: 16
-                echoMode: TextInput.Password
-                focus: true
-                Keys.onReturnPressed: root.doLogin()
-                Keys.onEnterPressed: root.doLogin()
-                KeyNavigation.tab: user
-                KeyNavigation.up: user
-            }
-        }
-
-        Text
-        {
-            id: caps
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: keyboard.capsLock
-            color: theme.subtext
-            font.family: theme.sans
-            font.pixelSize: 13
-            text: "Caps Lock is on"
-        }
-
-        Text
-        {
-            id: status
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.red
-            font.family: theme.sans
-            font.pixelSize: 13
-            text: ""
-        }
     }
 
-    SequentialAnimation
+    Rectangle
     {
-        id: shake
-        NumberAnimation { target: shift; property: "x"; to: 12; duration: 50 }
-        NumberAnimation { target: shift; property: "x"; to: -12; duration: 50 }
-        NumberAnimation { target: shift; property: "x"; to: 8; duration: 50 }
-        NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
+        id: card
+        width: 340
+        height: content.height + 72
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.5 - height / 2 + parent.height * 0.1 + (1 - root.intro) * 24
+        radius: theme.radius
+        color: theme.card
+        border.width: 1
+        border.color: theme.surface
+        opacity: root.intro
+        transform: Translate { id: shift }
+
+        SequentialAnimation
+        {
+            id: shake
+            NumberAnimation { target: shift; property: "x"; to: 12; duration: 50 }
+            NumberAnimation { target: shift; property: "x"; to: -12; duration: 50 }
+            NumberAnimation { target: shift; property: "x"; to: 8; duration: 50 }
+            NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
+        }
+
+        Column
+        {
+            id: content
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 36
+            width: 276
+            spacing: 18
+
+            // the avatar comes from ~/.pfp via the rebuild; initials until then
+            Rectangle
+            {
+                id: avatar
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 96
+                height: 96
+                radius: 48
+                color: theme.mantle
+                border.width: 2
+                border.color: theme.primary
+                clip: true
+
+                Text
+                {
+                    anchors.centerIn: parent
+                    visible: picture.status !== Image.Ready
+                    color: theme.primary
+                    font.family: theme.sans
+                    font.pixelSize: 36
+                    font.bold: true
+                    text: root.userName.charAt(0).toUpperCase()
+                }
+
+                Image
+                {
+                    id: picture
+                    anchors.fill: parent
+                    source: "file:///var/lib/AccountsService/icons/" + root.userName
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+            }
+
+            // user switcher: arrows, or Up/Down from the password field
+            Row
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 8
+
+                Text
+                {
+                    id: prev
+                    width: 28
+                    visible: userModel.count > 1
+                    horizontalAlignment: Text.AlignHCenter
+                    color: prevArea.containsMouse ? theme.primary : theme.subtext
+                    font.family: theme.sans
+                    font.pixelSize: 26
+                    text: "‹"
+
+                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                    MouseArea
+                    {
+                        id: prevArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.cycle(-1)
+                    }
+                }
+
+                Text
+                {
+                    id: userLabel
+                    width: 200
+                    horizontalAlignment: Text.AlignHCenter
+                    color: theme.foreground
+                    font.family: theme.sans
+                    font.pixelSize: 18
+                    font.bold: true
+                    elide: Text.ElideRight
+                    text: root.labelAt(root.current)
+                }
+
+                Text
+                {
+                    id: next
+                    width: 28
+                    visible: userModel.count > 1
+                    horizontalAlignment: Text.AlignHCenter
+                    color: nextArea.containsMouse ? theme.primary : theme.subtext
+                    font.family: theme.sans
+                    font.pixelSize: 26
+                    text: "›"
+
+                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                    MouseArea
+                    {
+                        id: nextArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.cycle(1)
+                    }
+                }
+            }
+
+            // password pill with its submit button inside
+            Rectangle
+            {
+                id: field
+                width: parent.width
+                height: 46
+                radius: 23
+                color: theme.mantle
+                border.width: 1
+                border.color: pass.activeFocus ? theme.primary : theme.surface
+
+                Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                Text
+                {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 18
+                    visible: pass.text.length === 0
+                    color: theme.muted
+                    font.family: theme.sans
+                    font.pixelSize: 15
+                    text: "Password"
+                }
+
+                TextInput
+                {
+                    id: pass
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 18
+                    anchors.right: submit.left
+                    anchors.rightMargin: 8
+                    color: theme.foreground
+                    font.family: theme.sans
+                    font.pixelSize: 15
+                    echoMode: TextInput.Password
+                    passwordCharacter: "•"
+                    enabled: !root.busy
+                    focus: true
+                    onTextChanged: root.failed = false
+                    Keys.onReturnPressed: root.doLogin()
+                    Keys.onEnterPressed: root.doLogin()
+                    Keys.onEscapePressed: pass.text = ""
+                    Keys.onUpPressed: root.cycle(-1)
+                    Keys.onDownPressed: root.cycle(1)
+                }
+
+                Rectangle
+                {
+                    id: submit
+                    width: 34
+                    height: 34
+                    radius: 17
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: 5
+                    color: (submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
+
+                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                    Text
+                    {
+                        anchors.centerIn: parent
+                        color: (submitArea.containsMouse || root.busy) ? theme.background : theme.subtext
+                        font.family: theme.sans
+                        font.pixelSize: 18
+                        text: root.busy ? "…" : "→"
+                    }
+
+                    MouseArea
+                    {
+                        id: submitArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.doLogin()
+                    }
+                }
+            }
+
+            // one line for every state: busy, wrong password, caps lock
+            Text
+            {
+                id: status
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: 14
+                color: root.failed ? theme.red : (root.busy ? theme.subtext : theme.yellow)
+                font.family: theme.sans
+                font.pixelSize: 13
+                text: root.busy ? "Logging in" : root.failed ? "Wrong password" : keyboard.capsLock ? "Caps Lock is on" : ""
+            }
+        }
     }
 
     // session pill, bottom-left, out of the way of the focus

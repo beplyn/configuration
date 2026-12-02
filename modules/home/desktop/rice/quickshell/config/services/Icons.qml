@@ -51,6 +51,7 @@ Singleton {
     readonly property string micOff: g(0xF036D)
     readonly property string noSound: g(0xF050A)
     readonly property string mixer: g(0xF062E)
+    readonly property string dashboard: g(0xF0548)
 
     // notifications
     readonly property string bell: g(0xF009A)
