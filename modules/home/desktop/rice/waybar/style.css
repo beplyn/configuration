@@ -1,4 +1,4 @@
-/* a floating capsule: one rounded surface, each module a pill inside it.
+/* three glass islands: left, centre and right, each a rounded block.
    colors, fonts and radii come from default.nix (@radius@, @innerRadius@) */
 
 *
@@ -15,20 +15,29 @@ window#waybar
   color: @foreground;
 }
 
+/* the islands sit on the screen, nothing behind them */
 window#waybar > box
 {
-  background: alpha(@background, 0.92);
-  border: 1px solid alpha(@accent, 0.35);
-  border-radius: @radius@px;
-  padding: 0 4px;
+  background: transparent;
+  padding: 0;
 }
 
-/* --- modules: pills that tint on hover ----------------------------------- */
+.modules-left,
+.modules-center,
+.modules-right
+{
+  margin: 0 4px;
+  padding: 0 6px;
+  background: alpha(@background, 0.80);
+  border: 1px solid alpha(@accent, 0.30);
+  border-radius: @radius@px;
+}
+
+/* --- modules: plain glyphs and text inside the islands -------------------- */
 
 #custom-launcher,
 #workspaces,
 #window,
-#mpris,
 #clock,
 #custom-recorder,
 #privacy,
@@ -43,39 +52,19 @@ window#waybar > box
 #bluetooth,
 #battery
 {
-  margin: 4px 2px;
-  padding: 0 10px;
+  margin: 0;
+  padding: 0 8px;
   background: transparent;
-  border-radius: @innerRadius@px;
-  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), background 150ms cubic-bezier(0, 0.5, 0.35, 1);
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
-#custom-launcher:hover,
-#window:hover,
-#mpris:hover,
-#custom-recorder:hover,
-#privacy:hover,
-#tray > .passive:hover,
-#custom-notifications:hover,
-#custom-control:hover,
-#cpu:hover,
-#memory:hover,
-#temperature:hover,
-#disk:hover,
-#network:hover,
-#bluetooth:hover,
-#battery:hover
-{
-  background: alpha(@foreground, 0.07);
-}
-
-/* --- left ---------------------------------------------------------------- */
+/* --- left island ----------------------------------------------------------- */
 
 #custom-launcher
 {
   color: @subtext;
   font-size: 1.25em;
-  padding: 0 12px;
+  padding: 0 10px;
 }
 
 #workspaces
@@ -112,26 +101,16 @@ window#waybar > box
   color: @subtext;
 }
 
-/* --- center ---------------------------------------------------------------- */
-
-#mpris
-{
-  color: @green;
-}
-
-#mpris.paused
-{
-  color: @subtext;
-}
+/* --- centre island ------------------------------------------------------------ */
 
 #clock
 {
   color: @foreground;
   font-weight: 600;
-  padding: 0 16px;
-  border-bottom: 2px solid alpha(@accent, 0.6);
-  border-radius: 0;
+  padding: 0 14px;
 }
+
+/* --- right island ----------------------------------------------------------- */
 
 #custom-recorder
 {
@@ -146,8 +125,6 @@ window#waybar > box
     opacity: 0.4;
   }
 }
-
-/* --- right ------------------------------------------------------------- */
 
 #cpu
 {

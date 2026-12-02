@@ -9,7 +9,6 @@
 let
   t = config.themes.shell;
   signals = config.lib.haku.waybarSignals;
-  cava = lib.getExe config.lib.haku.cava.cavaVisualizer;
   laptop = osConfig.laptop.enable;
 
   # qs ipc call as an on-click string
@@ -88,8 +87,6 @@ in
         "custom/launcher"
         "ext/workspaces"
         "hyprland/window"
-        "mpris"
-        "custom/cava"
       ];
       modules-center = [ "clock" ];
       modules-right =
@@ -124,24 +121,6 @@ in
         max-length = 48;
         separate-outputs = true;
         icon = false;
-      };
-
-      mpris =
-      {
-        format = "{player_icon} {title}";
-        format-paused = "{status_icon} <i>{title}</i>";
-        title-len = 28;
-        player-icons.default = glyph 984922; # music
-        status-icons.paused = glyph 61516; # pause
-        tooltip-format = "{artist} — {album}";
-      };
-
-      "custom/cava" =
-      {
-        exec = cava;
-        format = "{}";
-        tooltip = false;
-        return-type = "text";
       };
 
       clock =
@@ -354,12 +333,6 @@ in
         border-radius: ${toString t.radius}px;
       }
 
-      #custom-cava
-      {
-        min-width: 196px;
-        color: @foreground;
-        letter-spacing: 1px;
-      }
     ''
     + workspaceColours
     # @radius@ and @innerRadius@ in style.css take the shell's radii (theme/shell.nix)
