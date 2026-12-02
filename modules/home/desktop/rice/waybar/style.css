@@ -38,6 +38,7 @@ window#waybar > box
 #cpu,
 #memory,
 #temperature,
+#disk,
 #network,
 #bluetooth,
 #battery
@@ -45,7 +46,7 @@ window#waybar > box
   margin: 0;
   padding: 0 9px;
   background: transparent;
-  border-radius: 2px;
+  border-radius: @innerRadius@px;
   transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
@@ -53,6 +54,7 @@ window#waybar > box
 #cpu,
 #memory,
 #temperature,
+#disk,
 #network,
 #bluetooth,
 #battery,
@@ -77,6 +79,11 @@ window#waybar > box
 #temperature
 {
   border-left-color: alpha(@orange, 0.8);
+}
+
+#disk
+{
+  border-left-color: alpha(@green, 0.8);
 }
 
 #network,
@@ -192,15 +199,22 @@ window#waybar > box
   color: @orange;
 }
 
+#disk
+{
+  color: @green;
+}
+
 #cpu.warning,
-#memory.warning
+#memory.warning,
+#disk.warning
 {
   color: @yellow;
 }
 
 #cpu.critical,
 #memory.critical,
-#temperature.critical
+#temperature.critical,
+#disk.critical
 {
   color: @red;
 }
@@ -247,7 +261,7 @@ window#waybar > box
 #tray > .needs-attention
 {
   background: alpha(@red, 0.3);
-  border-radius: 2px;
+  border-radius: @innerRadius@px;
 }
 
 #custom-notifications
@@ -300,7 +314,7 @@ menu
 menuitem
 {
   padding: 4px 8px;
-  border-radius: 2px;
+  border-radius: @innerRadius@px;
   color: @foreground;
 }
 

@@ -170,7 +170,21 @@ in
           "cpu"
           "memory"
           "temperature"
+          "disk"
         ];
+      };
+      # the root filesystem; the glyph is nf-md-harddisk
+      disk =
+      {
+        path = "/";
+        format = "${glyph 62154} {percentage_used}%";
+        interval = 60;
+        tooltip-format = "{used} / {total} used on {path}";
+        states =
+        {
+          warning = 80;
+          critical = 95;
+        };
       };
       cpu =
       {
@@ -348,6 +362,8 @@ in
       }
     ''
     + workspaceColours
-    + builtins.readFile ./style.css;
+    # @innerRadius@ in style.css takes the shell's control radius (theme/shell.nix)
+    + lib.replaceStrings [ "@innerRadius@" ] [ (toString t.innerRadius) ]
+      (builtins.readFile ./style.css);
   };
 }
