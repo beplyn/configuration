@@ -20,6 +20,8 @@ Panel {
     cardWidth: 420
 
     property bool sessionOpen: false
+    // which view is showing: "quick", "audio" or "network"
+    property string tab: "quick"
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
@@ -89,6 +91,7 @@ Panel {
 
     onOpenChanged: {
         sessionOpen = false
+        tab = "quick"
         networksOpen = false
         pskTarget = null
         btOpen = false
@@ -119,12 +122,12 @@ Panel {
 
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
 
+    // section title: sentence case, like the greeter's labels
     component Heading: Text {
-        color: Theme.muted
+        color: Theme.subtext
         font.family: Theme.font
-        font.pointSize: Theme.micro
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: Theme.tracking
+        font.pointSize: Theme.popupFontSize
+        font.bold: true
     }
 
     // One label / value line of the VPN details.
@@ -299,10 +302,64 @@ Panel {
         }
     }
 
+    // --- tabs: one view at a time -------------------------------------------
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.gapMd
+
+        Repeater {
+            model: [
+                { key: "quick", label: "Quick" },
+                { key: "audio", label: "Audio" },
+                { key: "network", label: "Network" }
+            ]
+
+            Item {
+                id: tabItem
+                required property var modelData
+                readonly property bool current: root.tab === modelData.key
+
+                Layout.fillWidth: true
+                implicitHeight: tabLabel.implicitHeight + Theme.gapSm
+
+                Text {
+                    id: tabLabel
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    text: tabItem.modelData.label
+                    color: tabItem.current ? Theme.foreground : Theme.muted
+                    font.family: Theme.font
+                    font.pointSize: Theme.popupFontSize
+                    font.bold: tabItem.current
+
+                    Behavior on color { ColorAnimation { duration: Theme.fast } }
+                }
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width * 0.4
+                    height: Theme.trackHeight
+                    radius: 1
+                    color: Theme.accent
+                    opacity: tabItem.current ? 1 : 0
+
+                    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.tab = tabItem.modelData.key
+                }
+            }
+        }
+    }
+
     // --- now playing: moved here from the bar -------------------------------
     MediaPlayer {
         Layout.fillWidth: true
-        visible: Session.player !== null
+        visible: root.tab === "quick" && Session.player !== null
         active: root.open
     }
 
@@ -310,6 +367,7 @@ Panel {
     GridLayout {
         Layout.fillWidth: true
         columns: 3
+        visible: root.tab === "quick"
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
 
@@ -395,7 +453,7 @@ Panel {
     // --- vpn details, while wg0 is up ----------------------------------------
     Surface {
         Layout.fillWidth: true
-        visible: VPN.active
+        visible: root.tab === "network" && VPN.active
         spacing: Theme.gapXs
 
         Heading { text: "VPN" }
@@ -409,10 +467,9 @@ Panel {
     }
 
     // --- wi-fi networks ------------------------------------------------------
-    Divider {}
     Surface {
         Layout.fillWidth: true
-        visible: root.wifi !== null && Networking.wifiEnabled
+        visible: root.tab === "network" && root.wifi !== null && Networking.wifiEnabled
         spacing: Theme.gapXs
 
         // Click to fold the list open.
@@ -590,10 +647,9 @@ Panel {
     }
 
     // --- bluetooth devices --------------------------------------------------
-    Divider {}
     Surface {
         Layout.fillWidth: true
-        visible: root.adapter?.enabled ?? false
+        visible: root.tab === "network" && (root.adapter?.enabled ?? false)
         spacing: Theme.gapXs
 
         Item {
@@ -755,9 +811,9 @@ Panel {
     }
 
     // --- sliders -------------------------------------------------------------
-    Divider {}
     Surface {
         Layout.fillWidth: true
+        visible: root.tab === "audio"
         spacing: Theme.padXs
 
         Heading { text: "Sound" }
@@ -798,6 +854,7 @@ Panel {
     // --- shortcuts -----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
+        visible: root.tab === "quick"
         spacing: Theme.gapSm
 
         IconButton {
