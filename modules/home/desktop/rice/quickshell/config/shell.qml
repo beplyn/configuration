@@ -4,6 +4,7 @@ import qs.battery
 import qs.clipboard
 import qs.controlcenter
 import qs.dashboard
+import qs.desktop
 import qs.hotkeys
 import qs.launcher
 import qs.monitor
@@ -16,10 +17,11 @@ import qs.services
 import qs.sharepicker
 import qs.wallpapers
 
-// The interactive layer over waybar. Every surface here is hidden until
-// waybar, a Hyprland bind or an event opens it.
+// The interactive layer over waybar. Surfaces here are hidden until
+// waybar, a Hyprland bind or an event opens it, except the desktop widgets.
 ShellRoot {
     ControlCenter {}
+    Desktop {}
     Dashboard {}
     Center {}
     Popups {}
