@@ -8,6 +8,7 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import qs.services
 import qs.widgets
+import qs.dashboard
 
 // Quick settings, dropped from waybar's cog and status pills: session
 // header, toggle tiles, sliders and launch shortcuts.
@@ -16,7 +17,7 @@ Panel {
 
     name: "control"
     align: Qt.AlignRight
-    cardWidth: 400
+    cardWidth: 420
 
     property bool sessionOpen: false
 
@@ -298,10 +299,17 @@ Panel {
         }
     }
 
+    // --- now playing: moved here from the bar -------------------------------
+    MediaPlayer {
+        Layout.fillWidth: true
+        visible: Session.player !== null
+        active: root.open
+    }
+
     // --- toggles -------------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
-        columns: 2
+        columns: 3
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
 
@@ -813,6 +821,12 @@ Panel {
                 Panels.close()
                 Session.mixer()
             }
+        }
+        IconButton {
+            Layout.fillWidth: true
+            icon: Icons.dashboard
+            label: "Dashboard"
+            onClicked: Panels.open("dashboard")
         }
     }
 }
