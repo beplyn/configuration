@@ -127,7 +127,7 @@ in
       {
         format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
         tooltip = false;
-        on-click = panel "dashboard";
+        on-click = panel "calendar";
       };
 
       "custom/recorder" =

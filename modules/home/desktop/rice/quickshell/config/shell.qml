@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import Quickshell
 import qs.battery
+import qs.calendar
 import qs.clipboard
 import qs.controlcenter
 import qs.dashboard
@@ -23,6 +24,7 @@ ShellRoot {
     ControlCenter {}
     Desktop {}
     Dashboard {}
+    CalendarPanel {}
     Center {}
     Popups {}
     Osd {}
