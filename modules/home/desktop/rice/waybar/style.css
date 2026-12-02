@@ -1,4 +1,5 @@
-/* one flat strip, no pills; colors and fonts come from default.nix */
+/* three glass islands: left, centre and right, each a rounded block.
+   colors, fonts and radii come from default.nix (@radius@, @innerRadius@) */
 
 *
 {
@@ -14,21 +15,29 @@ window#waybar
   color: @foreground;
 }
 
-/* The strip: nearly opaque base00, a hairline underneath in the accents. */
+/* the islands sit on the screen, nothing behind them */
 window#waybar > box
 {
-  background: alpha(@background, 0.94);
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(to right, @red, @orange, @yellow, @green, @cyan, @blue, @purple) 1 stretch;
-  padding: 0 6px;
+  background: transparent;
+  padding: 0;
 }
 
-/* --- shared module look: glyphs on whitespace, no backgrounds ---------- */
+.modules-left,
+.modules-center,
+.modules-right
+{
+  margin: 0 4px;
+  padding: 0 6px;
+  background: alpha(@background, 0.80);
+  border: 1px solid alpha(@accent, 0.30);
+  border-radius: @radius@px;
+}
+
+/* --- modules: plain glyphs and text inside the islands -------------------- */
 
 #custom-launcher,
 #workspaces,
 #window,
-#mpris,
 #clock,
 #custom-recorder,
 #privacy,
@@ -38,80 +47,24 @@ window#waybar > box
 #cpu,
 #memory,
 #temperature,
+#disk,
 #network,
 #bluetooth,
 #battery
 {
   margin: 0;
-  padding: 0 9px;
+  padding: 0 8px;
   background: transparent;
-  border-radius: 2px;
   transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
-/* a 1px hairline between the right-hand modules, in the module's colour */
-#cpu,
-#memory,
-#temperature,
-#network,
-#bluetooth,
-#battery,
-#tray,
-#custom-notifications,
-#custom-control
-{
-  margin: 5px 0;
-  border-left: 1px solid alpha(@surface, 0.9);
-}
-
-#cpu
-{
-  border-left-color: alpha(@blue, 0.8);
-}
-
-#memory
-{
-  border-left-color: alpha(@cyan, 0.8);
-}
-
-#temperature
-{
-  border-left-color: alpha(@orange, 0.8);
-}
-
-#network,
-#bluetooth
-{
-  border-left-color: alpha(@purple, 0.8);
-}
-
-#battery
-{
-  border-left-color: alpha(@green, 0.8);
-}
-
-#tray
-{
-  border-left-color: alpha(@yellow, 0.8);
-}
-
-#custom-notifications
-{
-  border-left-color: alpha(@red, 0.8);
-}
-
-#custom-control
-{
-  border-left-color: alpha(@accent, 0.8);
-}
-
-/* --- left ---------------------------------------------------------------- */
+/* --- left island ----------------------------------------------------------- */
 
 #custom-launcher
 {
   color: @subtext;
   font-size: 1.25em;
-  padding: 0 12px 0 10px;
+  padding: 0 10px;
 }
 
 #workspaces
@@ -122,21 +75,25 @@ window#waybar > box
 #workspaces button
 {
   min-width: 18px;
-  padding: 0 5px;
-  margin: 0;
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
+  margin: 4px 1px;
+  padding: 0 6px;
+  border-radius: @innerRadius@px;
   color: alpha(@foreground, 0.4);
   background: transparent;
-  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), border-color 150ms cubic-bezier(0, 0.5, 0.35, 1);
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), background 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
 /* each workspace's colour, active/empty/hover: generated in default.nix */
 
+#workspaces button.active
+{
+  background: alpha(@foreground, 0.08);
+}
+
 #workspaces button.urgent
 {
   color: @red;
-  border-bottom-color: @red;
+  background: alpha(@red, 0.15);
 }
 
 #window
@@ -144,22 +101,16 @@ window#waybar > box
   color: @subtext;
 }
 
-/* --- center ---------------------------------------------------------------- */
-
-#mpris
-{
-  color: @green;
-}
-
-#mpris.paused
-{
-  color: @subtext;
-}
+/* --- centre island ------------------------------------------------------------ */
 
 #clock
 {
   color: @foreground;
+  font-weight: 600;
+  padding: 0 14px;
 }
+
+/* --- right island ----------------------------------------------------------- */
 
 #custom-recorder
 {
@@ -174,8 +125,6 @@ window#waybar > box
     opacity: 0.4;
   }
 }
-
-/* --- right ------------------------------------------------------------- */
 
 #cpu
 {
@@ -192,15 +141,22 @@ window#waybar > box
   color: @orange;
 }
 
+#disk
+{
+  color: @green;
+}
+
 #cpu.warning,
-#memory.warning
+#memory.warning,
+#disk.warning
 {
   color: @yellow;
 }
 
 #cpu.critical,
 #memory.critical,
-#temperature.critical
+#temperature.critical,
+#disk.critical
 {
   color: @red;
 }
@@ -241,13 +197,13 @@ window#waybar > box
 
 #tray
 {
-  padding: 0 8px;
+  padding: 0 6px;
 }
 
 #tray > .needs-attention
 {
   background: alpha(@red, 0.3);
-  border-radius: 2px;
+  border-radius: @innerRadius@px;
 }
 
 #custom-notifications
@@ -300,12 +256,6 @@ menu
 menuitem
 {
   padding: 4px 8px;
-  border-radius: 2px;
+  border-radius: @innerRadius@px;
   color: @foreground;
-}
-
-menuitem:hover
-{
-  background: alpha(@blue, 0.14);
-  color: @blue;
 }

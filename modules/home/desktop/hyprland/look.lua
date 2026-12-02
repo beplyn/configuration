@@ -14,7 +14,7 @@ hl.config({
     general = {
         -- tiling; niri's columns (scrolling) on Mod+T
         layout = "dwindle",
-        gaps_in = t.gaps,
+        gaps_in = t.window_gaps,
         gaps_out = t.gaps,
         gaps_workspaces = 50,
         border_size = t.border,
@@ -27,7 +27,7 @@ hl.config({
         no_focus_fallback = true,
         snap = {
             enabled = true,
-            window_gap = t.gaps,
+            window_gap = t.window_gaps,
             monitor_gap = t.gaps,
             respect_gaps = true,
         },

@@ -9,7 +9,6 @@
 let
   t = config.themes.shell;
   signals = config.lib.haku.waybarSignals;
-  cava = lib.getExe config.lib.haku.cava.cavaVisualizer;
   laptop = osConfig.laptop.enable;
 
   # qs ipc call as an on-click string
@@ -74,12 +73,12 @@ in
     {
       layer = "top";
       position = "top";
-      # flush to the top edge and the sides; the strip is one hairline
-      height = 26;
-      margin-top = 0;
-      margin-left = 0;
-      margin-right = 0;
-      spacing = 4;
+      # floats on the window gap, from the top and the sides; 34 clears the modules' minimum
+      height = 34;
+      margin-top = t.gaps;
+      margin-left = t.gaps;
+      margin-right = t.gaps;
+      spacing = 2;
 
       # the clock alone in the middle, so music starting or a recording
       # can't push it off centre
@@ -88,8 +87,6 @@ in
         "custom/launcher"
         "ext/workspaces"
         "hyprland/window"
-        "mpris"
-        "custom/cava"
       ];
       modules-center = [ "clock" ];
       modules-right =
@@ -126,29 +123,11 @@ in
         icon = false;
       };
 
-      mpris =
-      {
-        format = "{player_icon} {title}";
-        format-paused = "{status_icon} <i>{title}</i>";
-        title-len = 28;
-        player-icons.default = glyph 984922; # music
-        status-icons.paused = glyph 61516; # pause
-        tooltip-format = "{artist} — {album}";
-      };
-
-      "custom/cava" =
-      {
-        exec = cava;
-        format = "{}";
-        tooltip = false;
-        return-type = "text";
-      };
-
       clock =
       {
         format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
         tooltip = false;
-        on-click = panel "dashboard";
+        on-click = panel "calendar";
       };
 
       "custom/recorder" =
@@ -170,7 +149,21 @@ in
           "cpu"
           "memory"
           "temperature"
+          "disk"
         ];
+      };
+      # the root filesystem; the glyph is nf-md-harddisk
+      disk =
+      {
+        path = "/";
+        format = "${glyph 62154} {percentage_used}%";
+        interval = 60;
+        tooltip-format = "{used} / {total} used on {path}";
+        states =
+        {
+          warning = 80;
+          critical = 95;
+        };
       };
       cpu =
       {
@@ -340,14 +333,10 @@ in
         border-radius: ${toString t.radius}px;
       }
 
-      #custom-cava
-      {
-        min-width: 196px;
-        color: @foreground;
-        letter-spacing: 1px;
-      }
     ''
     + workspaceColours
-    + builtins.readFile ./style.css;
+    # @radius@ and @innerRadius@ in style.css take the shell's radii (theme/shell.nix)
+    + lib.replaceStrings [ "@radius@" "@innerRadius@" ] [ (toString t.radius) (toString t.innerRadius) ]
+      (builtins.readFile ./style.css);
   };
 }
