@@ -17,7 +17,8 @@ in
     radius = readOnly lib.types.int "Corner radius of cards and panels, in pixels.";
     innerRadius = readOnly lib.types.int "Corner radius of buttons, inputs and tiles, in pixels.";
     glass = readOnly lib.types.float "Panel and bar opacity; Hyprland blurs what shows through.";
-    gaps = readOnly lib.types.int "Gap between windows, and between the bar, panels and screen edges, in pixels.";
+    windowGaps = readOnly lib.types.int "Gap between tiled windows, in pixels.";
+    gaps = readOnly lib.types.int "Gap between windows and screen edges, and around the bar and panels, in pixels.";
     border = readOnly lib.types.int "Window border width, in pixels.";
     font = readOnly lib.types.str "CSS font-family list for shell surfaces.";
     fontSize = readOnly lib.types.number "Font size of bars and panels, in points.";
@@ -31,6 +32,7 @@ in
     radius = 12;
     innerRadius = 8;
     glass = config.stylix.opacity.desktop;
+    windowGaps = 2;
     gaps = 8;
     border = 2;
 

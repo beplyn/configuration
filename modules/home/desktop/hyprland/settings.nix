@@ -16,6 +16,7 @@ in
   wayland.windowManager.hyprland.extraLuaFiles = config.lib.haku.hyprlandData "theme"
   {
     inherit (t) gaps border radius;
+    window_gaps = t.windowGaps;
     # focused windows: the accents in a gradient; the rest sit on base03
     border_colors = map (n: c.${n}) [ "base08" "base0A" "base0B" "base0C" "base0D" "base0E" ];
     inactive_border = c.base03;
