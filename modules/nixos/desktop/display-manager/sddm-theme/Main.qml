@@ -136,7 +136,7 @@ Rectangle
         height: content.height + 72
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.5 - height / 2 + parent.height * 0.1 + (1 - root.intro) * 24
-        radius: 14
+        radius: theme.radius
         color: theme.card
         border.width: 1
         border.color: theme.surface

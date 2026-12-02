@@ -25,10 +25,10 @@ Singleton {
     readonly property real fontSize: Stylix.fontSize
     readonly property real popupFontSize: Stylix.popupFontSize
 
+    // cards and panels; buttons, inputs and tiles use innerRadius (theme/shell.nix)
     readonly property int radius: Stylix.radius
-    // sharp, architectural: controls and bars are barely rounded
-    readonly property int innerRadius: 2
-    readonly property int radiusSm: 2
+    readonly property int innerRadius: Stylix.innerRadius
+    readonly property int radiusSm: Stylix.innerRadius
     readonly property real glass: Stylix.opacity
     // Panels float this far from the screen edges and from waybar,
     // matching Hyprland's window gaps.
