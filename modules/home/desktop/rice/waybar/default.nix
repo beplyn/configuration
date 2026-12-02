@@ -74,12 +74,12 @@ in
     {
       layer = "top";
       position = "top";
-      # flush to the top edge and the sides; the strip is one hairline
-      height = 26;
-      margin-top = 0;
-      margin-left = 0;
-      margin-right = 0;
-      spacing = 4;
+      # floats on the window gap, from the top and the sides; 34 clears the modules' minimum
+      height = 34;
+      margin-top = t.gaps;
+      margin-left = t.gaps;
+      margin-right = t.gaps;
+      spacing = 2;
 
       # the clock alone in the middle, so music starting or a recording
       # can't push it off centre
@@ -362,8 +362,8 @@ in
       }
     ''
     + workspaceColours
-    # @innerRadius@ in style.css takes the shell's control radius (theme/shell.nix)
-    + lib.replaceStrings [ "@innerRadius@" ] [ (toString t.innerRadius) ]
+    # @radius@ and @innerRadius@ in style.css take the shell's radii (theme/shell.nix)
+    + lib.replaceStrings [ "@radius@" "@innerRadius@" ] [ (toString t.radius) (toString t.innerRadius) ]
       (builtins.readFile ./style.css);
   };
 }

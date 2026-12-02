@@ -1,4 +1,5 @@
-/* one flat strip, no pills; colors and fonts come from default.nix */
+/* a floating capsule: one rounded surface, each module a pill inside it.
+   colors, fonts and radii come from default.nix (@radius@, @innerRadius@) */
 
 *
 {
@@ -14,16 +15,15 @@ window#waybar
   color: @foreground;
 }
 
-/* The strip: nearly opaque base00, a hairline underneath in the accents. */
 window#waybar > box
 {
-  background: alpha(@background, 0.94);
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(to right, @red, @orange, @yellow, @green, @cyan, @blue, @purple) 1 stretch;
-  padding: 0 6px;
+  background: alpha(@background, 0.92);
+  border: 1px solid alpha(@accent, 0.35);
+  border-radius: @radius@px;
+  padding: 0 4px;
 }
 
-/* --- shared module look: glyphs on whitespace, no backgrounds ---------- */
+/* --- modules: pills that tint on hover ----------------------------------- */
 
 #custom-launcher,
 #workspaces,
@@ -43,73 +43,30 @@ window#waybar > box
 #bluetooth,
 #battery
 {
-  margin: 0;
-  padding: 0 9px;
+  margin: 4px 2px;
+  padding: 0 10px;
   background: transparent;
   border-radius: @innerRadius@px;
-  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1);
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), background 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
-/* a 1px hairline between the right-hand modules, in the module's colour */
-#cpu,
-#memory,
-#temperature,
-#disk,
-#network,
-#bluetooth,
-#battery,
-#tray,
-#custom-notifications,
-#custom-control
+#custom-launcher:hover,
+#window:hover,
+#mpris:hover,
+#custom-recorder:hover,
+#privacy:hover,
+#tray > .passive:hover,
+#custom-notifications:hover,
+#custom-control:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#disk:hover,
+#network:hover,
+#bluetooth:hover,
+#battery:hover
 {
-  margin: 5px 0;
-  border-left: 1px solid alpha(@surface, 0.9);
-}
-
-#cpu
-{
-  border-left-color: alpha(@blue, 0.8);
-}
-
-#memory
-{
-  border-left-color: alpha(@cyan, 0.8);
-}
-
-#temperature
-{
-  border-left-color: alpha(@orange, 0.8);
-}
-
-#disk
-{
-  border-left-color: alpha(@green, 0.8);
-}
-
-#network,
-#bluetooth
-{
-  border-left-color: alpha(@purple, 0.8);
-}
-
-#battery
-{
-  border-left-color: alpha(@green, 0.8);
-}
-
-#tray
-{
-  border-left-color: alpha(@yellow, 0.8);
-}
-
-#custom-notifications
-{
-  border-left-color: alpha(@red, 0.8);
-}
-
-#custom-control
-{
-  border-left-color: alpha(@accent, 0.8);
+  background: alpha(@foreground, 0.07);
 }
 
 /* --- left ---------------------------------------------------------------- */
@@ -118,7 +75,7 @@ window#waybar > box
 {
   color: @subtext;
   font-size: 1.25em;
-  padding: 0 12px 0 10px;
+  padding: 0 12px;
 }
 
 #workspaces
@@ -129,21 +86,25 @@ window#waybar > box
 #workspaces button
 {
   min-width: 18px;
-  padding: 0 5px;
-  margin: 0;
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
+  margin: 4px 1px;
+  padding: 0 6px;
+  border-radius: @innerRadius@px;
   color: alpha(@foreground, 0.4);
   background: transparent;
-  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), border-color 150ms cubic-bezier(0, 0.5, 0.35, 1);
+  transition: color 150ms cubic-bezier(0, 0.5, 0.35, 1), background 150ms cubic-bezier(0, 0.5, 0.35, 1);
 }
 
 /* each workspace's colour, active/empty/hover: generated in default.nix */
 
+#workspaces button.active
+{
+  background: alpha(@foreground, 0.08);
+}
+
 #workspaces button.urgent
 {
   color: @red;
-  border-bottom-color: @red;
+  background: alpha(@red, 0.15);
 }
 
 #window
@@ -166,6 +127,10 @@ window#waybar > box
 #clock
 {
   color: @foreground;
+  font-weight: 600;
+  padding: 0 16px;
+  border-bottom: 2px solid alpha(@accent, 0.6);
+  border-radius: 0;
 }
 
 #custom-recorder
@@ -255,7 +220,7 @@ window#waybar > box
 
 #tray
 {
-  padding: 0 8px;
+  padding: 0 6px;
 }
 
 #tray > .needs-attention
@@ -316,10 +281,4 @@ menuitem
   padding: 4px 8px;
   border-radius: @innerRadius@px;
   color: @foreground;
-}
-
-menuitem:hover
-{
-  background: alpha(@blue, 0.14);
-  color: @blue;
 }
