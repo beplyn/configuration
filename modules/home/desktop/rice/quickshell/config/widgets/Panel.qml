@@ -15,7 +15,8 @@ PanelWindow {
     property int align: Qt.AlignRight
     property int cardWidth: 400
     // the pill's width before it opens
-    property int compactWidth: 140
+    // the bar's centre island is about this wide; the pill matches it
+    property int compactWidth: 180
     property alias spacing: body.spacing
     default property alias content: body.data
 
@@ -43,7 +44,7 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Region {
         item: root.open ? card : null
-        radius: Theme.islandRadius
+        radius: Theme.radius
     }
 
     MouseArea {
@@ -65,8 +66,8 @@ PanelWindow {
             ? Math.min(body.implicitHeight + Theme.pad * 2, parent.height - y - Theme.gap)
             : Theme.barHeight
 
-        // a pill when closed, a card when open
-        radius: root.open ? Theme.islandRadius : Theme.barHeight / 2
+        // the bar island's own corners, so the card reads as the island grown out
+        radius: Theme.radius
         color: Theme.cardColor
         border.color: Theme.cardBorder
         border.width: Theme.borderWidth
@@ -80,11 +81,9 @@ PanelWindow {
         Behavior on height {
             NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
         }
-        Behavior on radius {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
-        }
+        // appears at once over the bar's island, and folds away after it shrinks
         Behavior on opacity {
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: root.open ? 0 : Theme.slow; easing.type: Easing.OutCubic }
         }
 
         focus: root.open
