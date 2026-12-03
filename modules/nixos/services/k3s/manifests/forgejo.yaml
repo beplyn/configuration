@@ -142,6 +142,12 @@ spec:
                 secretKeyRef:
                   name: forgejo
                   key: INTERNAL_TOKEN
+            # one theme per colour scheme in lib/themes.nix, see forgejo-themes.nix
+            - name: FORGEJO__ui__THEMES
+              value: "@forgejo.uiThemes@"
+            # the host's own scheme, so beacon's theme is the default
+            - name: FORGEJO__ui__DEFAULT_THEME
+              value: "@forgejo.defaultTheme@"
             - name: TZ
               value: "@tz@"
             - name: ADMIN_USERNAME
@@ -182,7 +188,16 @@ spec:
             httpGet:
               path: /api/healthz
               port: http
-          volumeMounts: *mounts
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/gitea
+            - name: passwd
+              mountPath: /etc/passwd
+              subPath: passwd
+            # the generated theme CSS, read-only over Forgejo's custom assets dir
+            - name: themes
+              mountPath: /var/lib/gitea/custom/public/assets/css
+              readOnly: true
           securityContext: *security
           resources:
             requests:
@@ -197,6 +212,10 @@ spec:
             type: Directory
         - name: passwd
           emptyDir: {}
+        - name: themes
+          hostPath:
+            path: "@forgejo.themes@"
+            type: Directory
 ---
 apiVersion: v1
 kind: Service

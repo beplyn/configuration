@@ -14,6 +14,19 @@ let
   # the wildcard from proxy.nix covers xmpp.<domain> and upload.<domain>
   certDir = "/var/lib/acme/${domain}";
 
+  # theme.css filled from the palette; the shades the palette has no name for are mixed
+  colour = import ../../../../lib/colour.nix { inherit lib; };
+  pal = config.themes.palette;
+  themeCss = pkgs.writeText "theme.css" (subst
+  {
+    inherit (pal) background mantle muted subtext foreground brightest red blue accent;
+    crust = colour.mix 57 pal.background "#000000";
+    shade = colour.mix 80 pal.background "#000000";
+    sky = colour.mix 50 pal.cyan pal.blue;
+    pink = colour.mix 50 pal.red pal.purple;
+    sansFont = config.stylix.fonts.sansSerif.name;
+  } (builtins.readFile ./theme.css));
+
   # browser client at chat.<domain>; the release from npm, with our page on top
   indexHtml = pkgs.writeText "index.html" (subst { inherit domain; } (builtins.readFile ./index.html));
   converse = pkgs.stdenvNoCC.mkDerivation
@@ -30,7 +43,7 @@ let
       mkdir -p $out
       cp -r dist/. $out/
       cp ${indexHtml} $out/index.html
-      cp ${./theme.css} $out/theme.css
+      cp ${themeCss} $out/theme.css
       runHook postInstall
     '';
   };

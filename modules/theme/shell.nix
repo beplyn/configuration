@@ -21,6 +21,9 @@ in
     windowGaps = readOnly lib.types.int "Gap between tiled windows, in pixels.";
     gaps = readOnly lib.types.int "Gap between windows and screen edges, and around the bar and panels, in pixels.";
     border = readOnly lib.types.int "Window border width, in pixels.";
+    blurSize = readOnly lib.types.int "Hyprland blur radius behind windows and the shell.";
+    blurPasses = readOnly lib.types.int "Hyprland blur passes; more is smoother and costs more GPU.";
+    shadowRange = readOnly lib.types.int "Hyprland window shadow spread, in pixels.";
     font = readOnly lib.types.str "CSS font-family list for shell surfaces.";
     fontSize = readOnly lib.types.number "Font size of bars and panels, in points.";
     popupFontSize = readOnly lib.types.number "Font size of popups and launchers, in points.";
@@ -37,6 +40,9 @@ in
     windowGaps = 2;
     gaps = 8;
     border = 2;
+    blurSize = 6;
+    blurPasses = 3;
+    shadowRange = 30;
 
     font = ''"${fonts.monospace.name}", monospace'';
     fontSize = fonts.sizes.desktop;
