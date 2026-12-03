@@ -28,7 +28,9 @@ PanelWindow {
         : compactWidth
 
     screen: Panels.screen
-    visible: open || card.opacity > 0
+    // always mapped, so the grow and the shrink both animate; clicks pass
+    // through it while closed (see mask)
+    visible: true
     anchors {
         top: true
         bottom: true
@@ -46,8 +48,14 @@ PanelWindow {
     // not exclusive, or waybar goes dead while a panel is open
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
+    // open: the whole screen takes clicks, to close; closed: none do
     mask: Region {
-        item: root.open ? catcher : null
+        item: root.open ? catcher : noClicks
+    }
+    Item {
+        id: noClicks
+        width: 0
+        height: 0
     }
     BackgroundEffect.blurRegion: Region {
         item: root.open ? card : null
