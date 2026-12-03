@@ -35,6 +35,7 @@ let
         readonly property color foreground: "${p.foreground}"
         readonly property color bright: "${p.bright}"
         readonly property int radius: ${toString config.themes.shell.radius}
+        readonly property int innerRadius: ${toString config.themes.shell.innerRadius}
         readonly property color muted: "${p.muted}"
         readonly property color red: "${p.red}"
         readonly property color yellow: "${p.warning}"
