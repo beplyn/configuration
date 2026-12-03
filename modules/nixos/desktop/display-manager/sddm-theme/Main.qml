@@ -25,7 +25,7 @@ Rectangle
     {
         id: arrive
         PauseAnimation { duration: 450 }
-        NumberAnimation { targets: [avatar]; property: "opacity"; to: 1; duration: 380; easing.type: Easing.OutCubic }
+        NumberAnimation { targets: [carousel]; property: "opacity"; to: 1; duration: 380; easing.type: Easing.OutCubic }
         PauseAnimation { duration: 90 }
         NumberAnimation { targets: [nameRow]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
         PauseAnimation { duration: 90 }
@@ -35,9 +35,10 @@ Rectangle
     }
 
     property int current: Math.max(0, userModel.lastIndex)
-    property int pendingStep: 0
     property bool busy: false
     property bool failed: false
+    // a short red flash on the field after a wrong password
+    property bool flashing: false
 
     readonly property string userName: nameAt(current)
 
@@ -54,19 +55,27 @@ Rectangle
         return real ? String(real) : nameAt(i);
     }
 
-    // the switch plays out: the avatar and name shrink away, the next user comes in
+    // the carousel slides to the next or previous user; the new one is in the middle
     function cycle(step)
     {
         if (userModel.count < 2) return;
-        pendingStep = step;
-        switchAnim.restart();
-    }
-
-    function applyStep()
-    {
-        current = (current + pendingStep + userModel.count) % userModel.count;
+        current = (current + step + userModel.count) % userModel.count;
         root.failed = false;
         pass.forceActiveFocus();
+    }
+
+    // the keyboard layout's short name, when there is more than one layout
+    function layoutName()
+    {
+        try
+        {
+            var l = keyboard.layouts;
+            return (l && l.length > 1) ? String(l[keyboard.layout].shortName) : "";
+        }
+        catch (e)
+        {
+            return "";
+        }
     }
 
     function doLogin()
@@ -93,6 +102,13 @@ Rectangle
         }
     }
 
+    Timer
+    {
+        id: flashTimer
+        interval: 700
+        onTriggered: root.flashing = false
+    }
+
     Connections
     {
         target: sddm
@@ -101,6 +117,8 @@ Rectangle
             root.busy = false;
             pass.text = "";
             root.failed = true;
+            root.flashing = true;
+            flashTimer.restart();
             pass.forceActiveFocus();
             shake.restart();
         }
@@ -183,6 +201,25 @@ Rectangle
         }
     }
 
+    // the keyboard layout, and num lock when it is off, at the foot of the column
+    Text
+    {
+        id: keyInfo
+        x: parent.width * 0.06
+        y: parent.height - 64
+        opacity: root.intro
+        color: theme.muted
+        font.family: theme.sans
+        font.pixelSize: 14
+        text: {
+            var layout = root.layoutName();
+            var numOff = !keyboard.numLock;
+            if (layout !== "" && numOff) return layout + "   ·   Num Lock off";
+            if (numOff) return "Num Lock off";
+            return layout;
+        }
+    }
+
     Rectangle
     {
         id: card
@@ -208,22 +245,16 @@ Rectangle
             NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
         }
 
-        // the user switch: the avatar and name shrink and fade, the next user springs in
-        SequentialAnimation
+        // a faint light line along the top edge: the card reads as slightly raised
+        Rectangle
         {
-            id: switchAnim
-
-            ParallelAnimation
-            {
-                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InCubic }
-                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 0.9; duration: 110; easing.type: Easing.InCubic }
-            }
-            ScriptAction { script: root.applyStep() }
-            ParallelAnimation
-            {
-                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 1; duration: 240; easing.type: Easing.OutCubic }
-                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
-            }
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: theme.radius
+            anchors.rightMargin: theme.radius
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.08)
         }
 
         Column
@@ -235,46 +266,114 @@ Rectangle
             width: 336
             spacing: 16
 
-            // the avatar comes from ~/.pfp via the rebuild; initials until then
-            Rectangle
+            // the users, as a carousel: the selected one in the middle, the others faded
+            // to either side and cut off at the edges; the wheel or the arrows move it
+            Item
             {
-                id: avatar
+                id: carousel
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 144
-                height: 144
-                radius: 72
-                color: theme.mantle
-                border.width: 3
-                border.color: theme.primary
+                width: 336
+                height: 168
                 clip: true
                 opacity: 0
 
-                // the ring breathes, slowly
-                SequentialAnimation on border.width
+                WheelHandler
                 {
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 6; duration: 1800; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 3; duration: 1800; easing.type: Easing.InOutSine }
+                    onWheel: (event) => root.cycle(event.angleDelta.y > 0 ? -1 : 1)
                 }
 
-                Text
+                Repeater
                 {
-                    anchors.centerIn: parent
-                    visible: picture.status !== Image.Ready
-                    color: theme.primary
-                    font.family: theme.sans
-                    font.pixelSize: 52
-                    font.bold: true
-                    text: root.userName.charAt(0).toUpperCase()
+                    model: userModel
+
+                    Rectangle
+                    {
+                        id: bubble
+                        required property int index
+                        readonly property int offset: index - root.current
+                        readonly property bool selected: offset === 0
+
+                        width: 144
+                        height: 144
+                        y: 12
+                        x: (carousel.width - width) / 2 + offset * 160
+                        scale: selected ? 1 : Math.max(0.6, 0.8 - 0.1 * Math.abs(offset))
+                        opacity: selected ? 1 : (Math.abs(offset) <= 1 ? 0.35 : 0)
+                        radius: 72
+                        color: theme.mantle
+                        border.width: 3
+                        border.color: theme.primary
+                        clip: true
+
+                        Behavior on x { NumberAnimation { duration: 380; easing.type: Easing.OutBack; easing.overshoot: 0.5 } }
+                        Behavior on scale { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+                        // the selected ring breathes, slowly
+                        SequentialAnimation
+                        {
+                            running: bubble.selected
+                            loops: Animation.Infinite
+                            NumberAnimation { target: bubble; property: "border.width"; to: 6; duration: 1800; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: bubble; property: "border.width"; to: 3; duration: 1800; easing.type: Easing.InOutSine }
+                        }
+
+                        // the avatar comes from ~/.pfp via the rebuild; initials until then
+                        Text
+                        {
+                            anchors.centerIn: parent
+                            visible: picture.status !== Image.Ready
+                            color: theme.primary
+                            font.family: theme.sans
+                            font.pixelSize: 52
+                            font.bold: true
+                            text: root.nameAt(bubble.index).charAt(0).toUpperCase()
+                        }
+
+                        Image
+                        {
+                            id: picture
+                            anchors.fill: parent
+                            source: "file:///var/lib/AccountsService/icons/" + root.nameAt(bubble.index)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                    }
                 }
 
-                Image
+                // while logging in, a thin accent arc turns around the selected user
+                Canvas
                 {
-                    id: picture
-                    anchors.fill: parent
-                    source: "file:///var/lib/AccountsService/icons/" + root.userName
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                    id: busyArc
+                    x: carousel.width / 2 - 84
+                    y: 0
+                    width: 168
+                    height: 168
+                    visible: root.busy
+                    property real angle: 0
+
+                    NumberAnimation on angle
+                    {
+                        running: busyArc.visible
+                        from: 0
+                        to: 2 * Math.PI
+                        duration: 900
+                        loops: Animation.Infinite
+                    }
+
+                    onAngleChanged: requestPaint()
+
+                    onPaint:
+                    {
+                        var ctx = getContext("2d");
+                        ctx.reset();
+                        ctx.lineWidth = 3;
+                        ctx.lineCap = "round";
+                        ctx.strokeStyle = String(theme.primary);
+                        ctx.beginPath();
+                        ctx.arc(width / 2, height / 2, 80, angle, angle + 1.4);
+                        ctx.stroke();
+                    }
                 }
             }
 
@@ -354,7 +453,7 @@ Rectangle
                 radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
-                border.color: pass.activeFocus ? theme.primary : theme.surface
+                border.color: root.flashing ? theme.red : (pass.activeFocus ? theme.primary : theme.surface)
 
                 Behavior on border.color { ColorAnimation { duration: 150 } }
 
