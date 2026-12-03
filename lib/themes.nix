@@ -198,13 +198,6 @@
     leds = { main = "0b2440"; keyboard = "3a8ee6"; };
   };
 
-  solarized-dark =
-  {
-    scheme = "solarized-dark";
-    folder = "teal";
-    leds = { main = "04243a"; keyboard = "1f7cc0"; };
-  };
-
   oxocarbon-dark =
   {
     scheme = "oxocarbon-dark";
@@ -217,5 +210,26 @@
     scheme = "monokai";
     folder = "yellow";
     leds = { main = "1f2f0a"; keyboard = "8fd11a"; };
+  };
+
+  ayu-dark =
+  {
+    scheme = "ayu-dark";
+    folder = "orange";
+    leds = { main = "1b3a4c"; keyboard = "59c2ff"; };
+  };
+
+  tomorrow-night =
+  {
+    scheme = "tomorrow-night";
+    folder = "cyan";
+    leds = { main = "293937"; keyboard = "8abeb7"; };
+  };
+
+  material =
+  {
+    scheme = "material";
+    folder = "blue";
+    leds = { main = "273348"; keyboard = "82aaff"; };
   };
 }
