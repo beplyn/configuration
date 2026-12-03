@@ -17,6 +17,7 @@ let
   # every workload runs as this uid where its image allows it
   uid = 3000;
   alertTopic = "alerts";
+  forgejoThemes = import ./forgejo-themes.nix { inherit pkgs themeTable; };
 
   # tmpfiles entries; "v" is a btrfs subvolume (a plain dir elsewhere)
   own = type: mode: user: group: path: "${type} ${path} ${mode} ${user} ${group} -";
@@ -692,6 +693,10 @@ let
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
     "chat.host" = "chat.${config.proxy.domain}";
+    # one theme CSS per scheme in lib/themes.nix, the only ones offered; the host's own scheme is the default
+    "forgejo.themes" = forgejoThemes;
+    "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
+    "forgejo.defaultTheme" = themeName;
   }
   # every app's, so gatus and glance can list the others
   // lib.concatMapAttrs (n: a: lib.optionalAttrs (a ? host)
