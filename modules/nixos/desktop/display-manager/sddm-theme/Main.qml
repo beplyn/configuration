@@ -1,4 +1,4 @@
-// Keyboard-first SDDM greeter: a hairline card over a slow wallpaper.
+// Keyboard-first SDDM greeter: a left column with the date, clock and card over a slow wallpaper.
 // Colours and fonts come from Theme.qml, which default.nix generates from the Stylix palette.
 import QtQuick 2.15
 import SddmComponents 2.0
@@ -92,7 +92,7 @@ Rectangle
         NumberAnimation on scale { from: 1.08; to: 1.0; duration: 20000; easing.type: Easing.OutQuad; running: true }
     }
 
-    // darker towards the bottom, where the session and power controls sit
+    // darker towards the bottom
     Rectangle
     {
         anchors.fill: parent
@@ -104,14 +104,14 @@ Rectangle
         }
     }
 
-    // the column's half of the screen is a little darker, so the card reads on any wallpaper
+    // the column's half of the screen: solid, so the card reads on any wallpaper
     Rectangle
     {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: parent.width * 0.5
-        color: theme.scrimTop
+        width: parent.width * 0.46
+        color: theme.scrimBottom
         opacity: root.intro
     }
 
@@ -128,7 +128,7 @@ Rectangle
         }
     }
 
-    // the left column: the date and clock, then the card; the wallpaper shows on the right
+    // the left column: the date and clock, then the card
     Column
     {
         id: header
@@ -189,18 +189,18 @@ Rectangle
             anchors.top: parent.top
             anchors.topMargin: 36
             width: 276
-            spacing: 18
+            spacing: 14
 
             // the avatar comes from ~/.pfp via the rebuild; initials until then
             Rectangle
             {
                 id: avatar
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 96
-                height: 96
-                radius: 48
+                width: 120
+                height: 120
+                radius: 60
                 color: theme.mantle
-                border.width: 2
+                border.width: 3
                 border.color: theme.primary
                 clip: true
 
@@ -210,7 +210,7 @@ Rectangle
                     visible: picture.status !== Image.Ready
                     color: theme.primary
                     font.family: theme.sans
-                    font.pixelSize: 36
+                    font.pixelSize: 44
                     font.bold: true
                     text: root.userName.charAt(0).toUpperCase()
                 }
@@ -225,7 +225,7 @@ Rectangle
                 }
             }
 
-            // user switcher: arrows, or Up/Down from the password field
+            // the name, large, with the switcher arrows either side; Up/Down from the field too
             Row
             {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -260,7 +260,7 @@ Rectangle
                     horizontalAlignment: Text.AlignHCenter
                     color: theme.foreground
                     font.family: theme.sans
-                    font.pixelSize: 18
+                    font.pixelSize: 22
                     font.bold: true
                     elide: Text.ElideRight
                     text: root.labelAt(root.current)
@@ -289,13 +289,13 @@ Rectangle
                 }
             }
 
-            // password pill with its submit button inside
+            // the password field: taller, with the card's own corner radius, submit inside
             Rectangle
             {
                 id: field
                 width: parent.width
-                height: 46
-                radius: 23
+                height: 52
+                radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
                 border.color: pass.activeFocus ? theme.primary : theme.surface
@@ -324,7 +324,7 @@ Rectangle
                     anchors.rightMargin: 8
                     color: theme.foreground
                     font.family: theme.sans
-                    font.pixelSize: 15
+                    font.pixelSize: 16
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     enabled: !root.busy
@@ -340,12 +340,12 @@ Rectangle
                 Rectangle
                 {
                     id: submit
-                    width: 34
-                    height: 34
-                    radius: 17
+                    width: 38
+                    height: 38
+                    radius: theme.innerRadius
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
-                    anchors.rightMargin: 5
+                    anchors.rightMargin: 7
                     color: (submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -369,91 +369,87 @@ Rectangle
                 }
             }
 
-            // one line for every state: busy, wrong password, caps lock
+            // one line for every state, always the same height so the card doesn't jump
             Text
             {
                 id: status
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 14
+                height: 16
+                verticalAlignment: Text.AlignVCenter
                 color: root.failed ? theme.red : (root.busy ? theme.subtext : theme.yellow)
                 font.family: theme.sans
                 font.pixelSize: 13
                 text: root.busy ? "Logging in" : root.failed ? "Wrong password" : keyboard.capsLock ? "Caps Lock is on" : ""
             }
-        }
-    }
 
-    // session pill, bottom-left, out of the way of the focus
-    ComboBox
-    {
-        id: session
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 32
-        width: 200
-        height: 36
-        model: sessionModel
-        index: sessionModel.lastIndex
-        color: theme.mantle
-        borderColor: theme.surface
-        focusColor: theme.primary
-        hoverColor: theme.hover
-        textColor: theme.subtext
-        menuColor: theme.mantle
-        font.family: theme.sans
-        font.pixelSize: 14
-        arrowColor: theme.subtext
-    }
-
-    // power, bottom-right: quiet pills that light up on hover
-    Row
-    {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 32
-        spacing: 8
-
-        Repeater
-        {
-            model: [
-                { label: "Suspend", action: "suspend" },
-                { label: "Reboot", action: "reboot" },
-                { label: "Shut down", action: "powerOff" }
-            ]
-
-            Rectangle
+            // the session, a quiet row
+            ComboBox
             {
-                id: power
-                width: powerLabel.implicitWidth + 24
-                height: 32
-                radius: theme.innerRadius
-                color: powerArea.containsMouse ? theme.hover : "transparent"
-                border.width: 1
-                border.color: powerArea.containsMouse ? theme.primary : "transparent"
+                id: session
+                width: parent.width
+                height: 34
+                model: sessionModel
+                index: sessionModel.lastIndex
+                color: theme.mantle
+                borderColor: theme.surface
+                focusColor: theme.primary
+                hoverColor: theme.hover
+                textColor: theme.subtext
+                menuColor: theme.mantle
+                font.family: theme.sans
+                font.pixelSize: 13
+                arrowColor: theme.subtext
+            }
 
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Behavior on border.color { ColorAnimation { duration: 150 } }
+            // power, as small text buttons along the card's foot
+            Row
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
 
-                Text
+                Repeater
                 {
-                    id: powerLabel
-                    anchors.centerIn: parent
-                    color: powerArea.containsMouse ? theme.primary : theme.subtext
-                    font.family: theme.sans
-                    font.pixelSize: 14
-                    text: modelData.label
-                }
+                    model: [
+                        { label: "Suspend", action: "suspend" },
+                        { label: "Reboot", action: "reboot" },
+                        { label: "Shut down", action: "powerOff" }
+                    ]
 
-                MouseArea
-                {
-                    id: powerArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked:
+                    Rectangle
                     {
-                        if (modelData.action === "suspend") sddm.suspend();
-                        else if (modelData.action === "reboot") sddm.reboot();
-                        else sddm.powerOff();
+                        id: power
+                        width: powerLabel.implicitWidth + 20
+                        height: 28
+                        radius: theme.innerRadius
+                        color: powerArea.containsMouse ? theme.hover : "transparent"
+                        border.width: 1
+                        border.color: powerArea.containsMouse ? theme.primary : "transparent"
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                        Text
+                        {
+                            id: powerLabel
+                            anchors.centerIn: parent
+                            color: powerArea.containsMouse ? theme.primary : theme.muted
+                            font.family: theme.sans
+                            font.pixelSize: 12
+                            text: modelData.label
+                        }
+
+                        MouseArea
+                        {
+                            id: powerArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked:
+                            {
+                                if (modelData.action === "suspend") sddm.suspend();
+                                else if (modelData.action === "reboot") sddm.reboot();
+                                else sddm.powerOff();
+                            }
+                        }
                     }
                 }
             }
