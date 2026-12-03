@@ -91,15 +91,28 @@ PanelWindow {
 
         opacity: root.open ? 1 : 0
 
+        // opening springs out of the island; closing settles back into it
         Behavior on width {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
+            NumberAnimation {
+                duration: Theme.slow
+                easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
+                easing.overshoot: 0.6
+            }
         }
         Behavior on height {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
+            NumberAnimation {
+                duration: Theme.slow
+                easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
+                easing.overshoot: 0.6
+            }
         }
-        // no fade on the way open: the card is already over the island
+        // opening shows at once, over the island; closing keeps the card
+        // solid while it shrinks, and only fades once it is back in the bar
         Behavior on opacity {
-            NumberAnimation { duration: root.open ? 0 : Theme.slow; easing.type: Easing.OutCubic }
+            SequentialAnimation {
+                PauseAnimation { duration: root.open ? 0 : Theme.slow }
+                NumberAnimation { duration: root.open ? 0 : Theme.fast; easing.type: Easing.OutCubic }
+            }
         }
 
         focus: root.open
