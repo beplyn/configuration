@@ -3,6 +3,7 @@
   lib,
   pkgs,
   subst,
+  inputs,
   ...
 }:
 
@@ -29,6 +30,6 @@ in
     useOSProber = true;
     # anything with an EFI loader, found at boot time (USB sticks too)
     extraEntries = builtins.readFile ./grub-removable.cfg;
-    theme = import ./grub-theme.nix { inherit config lib pkgs subst screen; };
+    theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
 }

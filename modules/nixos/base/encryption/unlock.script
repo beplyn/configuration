@@ -2,7 +2,9 @@
 
 w = Window.GetWidth();
 h = Window.GetHeight();
-cx = w / 2;
+# the prompt sits in a left column, like the GRUB menu; the wallpaper shows on the rest
+card_w = 380;
+cx = Math.Int(w * 0.06) + card_w / 2;
 cy = h / 2;
 font = "@font@";
 
