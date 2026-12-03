@@ -89,6 +89,9 @@ Singleton {
     readonly property real surfaceOpacity: 0.85
     readonly property color cardColor: alpha(mantle, surfaceOpacity)
     readonly property color cardBorder: surface
+    // the bar islands' glass and edge, so a panel pill is one of them
+    readonly property color islandColor: alpha(background, 0.80)
+    readonly property color islandBorder: alpha(accent, 0.30)
     // no recessed wells; sections are separated by dividers, not boxes
     readonly property color well: "transparent"
     readonly property color idleBorder: surface

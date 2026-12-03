@@ -12,6 +12,9 @@ Panel {
     name: "calendar"
     align: Qt.AlignHCenter
     cardWidth: 340
+    // the clock island on the bar: always up, showing the time
+    idle: true
+    pillText: Qt.formatDateTime(clock.date, "HH:mm")
     spacing: Theme.gapMd
 
     SystemClock {
@@ -23,14 +26,6 @@ Panel {
         Layout.fillWidth: true
         spacing: 0
 
-        Text {
-            text: Qt.formatDateTime(clock.date, "HH:mm")
-            color: Theme.foreground
-            font.family: Theme.font
-            font.features: Theme.numeric
-            font.pointSize: Theme.popupFontSize + 14
-            font.bold: true
-        }
         Text {
             text: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy")
             color: Theme.accent
