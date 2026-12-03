@@ -104,6 +104,17 @@ Rectangle
         }
     }
 
+    // the column's half of the screen is a little darker, so the card reads on any wallpaper
+    Rectangle
+    {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: parent.width * 0.5
+        color: theme.scrimTop
+        opacity: root.intro
+    }
+
     Timer
     {
         interval: 1000
@@ -117,32 +128,32 @@ Rectangle
         }
     }
 
+    // the left column: the date and clock, then the card; the wallpaper shows on the right
     Column
     {
         id: header
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.1 - (1 - root.intro) * 16
-        spacing: 2
+        x: parent.width * 0.06
+        y: parent.height * 0.14 - (1 - root.intro) * 16
+        width: 340
+        spacing: 0
         opacity: root.intro
 
         Text
         {
-            id: clock
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.bright
-            font.family: theme.mono
-            font.pixelSize: 168
-            font.bold: true
-            font.letterSpacing: -4
+            id: date
+            color: theme.primary
+            font.family: theme.sans
+            font.pixelSize: 16
         }
 
         Text
         {
-            id: date
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.subtext
-            font.family: theme.sans
-            font.pixelSize: 22
+            id: clock
+            color: theme.bright
+            font.family: theme.mono
+            font.pixelSize: 112
+            font.bold: true
+            font.letterSpacing: -3
         }
     }
 
@@ -151,8 +162,8 @@ Rectangle
         id: card
         width: 340
         height: content.height + 72
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - height / 2 + parent.height * 0.24 + (1 - root.intro) * 24
+        x: parent.width * 0.06
+        y: parent.height * 0.14 + 190 + (1 - root.intro) * 24
         radius: theme.radius
         color: theme.card
         border.width: 1
