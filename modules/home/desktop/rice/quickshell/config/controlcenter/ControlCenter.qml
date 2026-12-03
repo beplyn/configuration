@@ -17,6 +17,7 @@ Panel {
     name: "control"
     align: Qt.AlignRight
     cardWidth: 420
+    compactWidth: 56
 
     property bool sessionOpen: false
     // which view is showing: "quick", "audio" or "network"
@@ -844,15 +845,6 @@ Panel {
         visible: root.tab === "quick"
         spacing: Theme.gapSm
 
-        IconButton {
-            Layout.fillWidth: true
-            icon: Icons.wallpaper
-            label: "Wallpaper"
-            onClicked: {
-                Panels.close()
-                Session.wallpaper()
-            }
-        }
         IconButton {
             icon: Icons.record
             tint: Theme.red
