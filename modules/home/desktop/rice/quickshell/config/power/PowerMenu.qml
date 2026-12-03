@@ -13,9 +13,6 @@ Panel {
     align: Qt.AlignRight
     cardWidth: 300
     compactWidth: 56
-    // opened from a keybind, so it needs the keys without a click first
-    exclusiveKeys: true
-
     property int current: 0
     // the row waiting for its second press, or -1
     property int armed: -1
