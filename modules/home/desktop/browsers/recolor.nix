@@ -2,13 +2,7 @@
 { lib, subst, palette }:
 
 let
-  channels = hex: map (i: lib.fromHexString (builtins.substring i 2 (lib.removePrefix "#" hex))) [ 0 2 4 ];
-  toHex = cs: "#" + lib.concatMapStrings (c: lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString c))) cs;
-  # "r, g, b" for rgba()
-  rgb = hex: lib.concatMapStringsSep ", " toString (channels hex);
-
-  # pct of a, rest of b, per channel
-  mix = pct: a: b: toHex (lib.zipListsWith (x: y: (x * pct + y * (100 - pct)) / 100) (channels a) (channels b));
+  inherit (import ../../../../lib/colour.nix { inherit lib; }) rgb mix;
 
   p = palette;
   # base16 has nothing below background; mocha's own ratios

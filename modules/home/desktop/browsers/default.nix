@@ -14,7 +14,7 @@ let
   zenTheme = "${inputs.catppuccin-zen}/themes/Mocha/Mauve";
   # `background` shorthand on preferences buttons wipes Sine's icon images
   zenContent = pkgs.writeText "userContent.css" (lib.replaceStrings
-    [ "background: #313244 !important;" ] [ "background-color: #313244 !important;" ]
+    [ "background: #313244 !important;" ] [ "background-color: ${p.mantle} !important;" ]
     (builtins.readFile "${zenTheme}/userContent.css"));
 
   # AMO slug -> addon id; force-installed from AMO, auto-updating
@@ -133,7 +133,7 @@ let
         grayscale = 0;
         sepia = 0;
         useFont = false;
-        fontFamily = "Open Sans";
+        fontFamily = config.stylix.fonts.sansSerif.name;
         textStroke = 0;
         engine = "dynamicTheme";
         stylesheet = "";

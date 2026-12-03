@@ -55,8 +55,8 @@ hl.config({
         -- frosted glass behind the translucent shell and windows
         blur = {
             enabled = true,
-            size = 6,
-            passes = 3,
+            size = t.blur_size,
+            passes = t.blur_passes,
             noise = 0.02,
             vibrancy = 0.2,
             new_optimizations = true,
@@ -65,7 +65,7 @@ hl.config({
         -- niri's: soft, 4px down
         shadow = {
             enabled = true,
-            range = 30,
+            range = t.shadow_range,
             render_power = 3,
             offset = { 0, 4 },
         },
