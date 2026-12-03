@@ -80,15 +80,14 @@ in
       margin-right = t.gaps;
       spacing = 2;
 
-      # the clock alone in the middle, so music starting or a recording
-      # can't push it off centre
+      # the centre is empty: the clock is Quickshell's own island (calendar/CalendarPanel.qml)
       modules-left =
       [
         "custom/launcher"
         "ext/workspaces"
         "hyprland/window"
       ];
-      modules-center = [ "clock" ];
+      modules-center = [ ];
       modules-right =
       [
         "custom/recorder"
@@ -121,13 +120,6 @@ in
         max-length = 48;
         separate-outputs = true;
         icon = false;
-      };
-
-      clock =
-      {
-        format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
-        tooltip = false;
-        on-click = panel "calendar";
       };
 
       "custom/recorder" =
@@ -336,7 +328,7 @@ in
     ''
     + workspaceColours
     # @radius@ and @innerRadius@ in style.css take the shell's radii (theme/shell.nix)
-    + lib.replaceStrings [ "@radius@" "@innerRadius@" ] [ (toString t.radius) (toString t.innerRadius) ]
+    + lib.replaceStrings [ "@radius@" "@innerRadius@" "@barHeight@" ] [ (toString t.radius) (toString t.innerRadius) (toString t.barHeight) ]
       (builtins.readFile ./style.css);
   };
 }
