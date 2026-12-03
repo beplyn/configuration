@@ -16,6 +16,18 @@ Rectangle
     Behavior on intro { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
     Component.onCompleted: intro = 1
 
+    // where the accent goes: 0 on focus only, 1 also on the name and submit, 2 on the edges too
+    // (F1, F2, F3 switch it live in sddm-preview; the password field takes the other keys)
+    property int accentMode: 0
+    Keys.onPressed: (event) =>
+    {
+        if (event.key === Qt.Key_F1) root.accentMode = 0;
+        else if (event.key === Qt.Key_F2) root.accentMode = 1;
+        else if (event.key === Qt.Key_F3) root.accentMode = 2;
+        else return;
+        event.accepted = true;
+    }
+
     property int current: Math.max(0, userModel.lastIndex)
     property bool busy: false
     property bool failed: false
@@ -168,7 +180,7 @@ Rectangle
         color: theme.card
         border.width: 1
         // the edge takes the accent while you type
-        border.color: pass.activeFocus ? theme.primary : theme.surface
+        border.color: (root.accentMode === 2 || pass.activeFocus) ? theme.primary : theme.surface
         Behavior on border.color { ColorAnimation { duration: 200 } }
         opacity: root.intro
         transform: Translate { id: shift }
@@ -258,11 +270,11 @@ Rectangle
                     id: userLabel
                     width: 200
                     horizontalAlignment: Text.AlignHCenter
-                    color: theme.foreground
                     font.family: theme.sans
                     font.pixelSize: 22
                     font.bold: true
                     elide: Text.ElideRight
+                    color: root.accentMode >= 1 ? theme.primary : theme.foreground
                     text: root.labelAt(root.current)
                 }
 
@@ -298,7 +310,7 @@ Rectangle
                 radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
-                border.color: pass.activeFocus ? theme.primary : theme.surface
+                border.color: (root.accentMode === 2 || pass.activeFocus) ? theme.primary : theme.surface
 
                 Behavior on border.color { ColorAnimation { duration: 150 } }
 
@@ -346,7 +358,7 @@ Rectangle
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
                     anchors.rightMargin: 7
-                    color: (submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
+                    color: (root.accentMode >= 1 || submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
 
                     Behavior on color { ColorAnimation { duration: 150 } }
 
