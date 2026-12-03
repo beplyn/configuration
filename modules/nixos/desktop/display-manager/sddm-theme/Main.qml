@@ -146,7 +146,7 @@ Rectangle
         id: header
         x: parent.width * 0.06
         y: parent.height * 0.14 - (1 - root.intro) * 16
-        width: 340
+        width: 400
         spacing: 0
         opacity: root.intro
 
@@ -155,7 +155,7 @@ Rectangle
             id: date
             color: theme.primary
             font.family: theme.sans
-            font.pixelSize: 16
+            font.pixelSize: 18
         }
 
         Text
@@ -163,7 +163,7 @@ Rectangle
             id: clock
             color: theme.bright
             font.family: theme.mono
-            font.pixelSize: 112
+            font.pixelSize: 132
             font.bold: true
             font.letterSpacing: -3
         }
@@ -172,10 +172,10 @@ Rectangle
     Rectangle
     {
         id: card
-        width: 340
+        width: 400
         height: content.height + 72
         x: parent.width * 0.06
-        y: parent.height * 0.14 + 190 + (1 - root.intro) * 24
+        y: parent.height * 0.14 + 214 + (1 - root.intro) * 24
         radius: theme.radius
         color: theme.card
         border.width: 1
@@ -199,18 +199,18 @@ Rectangle
             id: content
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 36
-            width: 276
-            spacing: 14
+            anchors.topMargin: 40
+            width: 336
+            spacing: 16
 
             // the avatar comes from ~/.pfp via the rebuild; initials until then
             Rectangle
             {
                 id: avatar
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 120
-                height: 120
-                radius: 60
+                width: 144
+                height: 144
+                radius: 72
                 color: theme.mantle
                 border.width: 3
                 border.color: theme.primary
@@ -222,7 +222,7 @@ Rectangle
                     visible: picture.status !== Image.Ready
                     color: theme.primary
                     font.family: theme.sans
-                    font.pixelSize: 44
+                    font.pixelSize: 52
                     font.bold: true
                     text: root.userName.charAt(0).toUpperCase()
                 }
@@ -246,12 +246,12 @@ Rectangle
                 Text
                 {
                     id: prev
-                    width: 28
+                    width: 34
                     visible: userModel.count > 1
                     horizontalAlignment: Text.AlignHCenter
                     color: prevArea.containsMouse ? theme.primary : theme.subtext
                     font.family: theme.sans
-                    font.pixelSize: 26
+                    font.pixelSize: 30
                     text: "‹"
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -268,10 +268,10 @@ Rectangle
                 Text
                 {
                     id: userLabel
-                    width: 200
+                    width: 240
                     horizontalAlignment: Text.AlignHCenter
                     font.family: theme.sans
-                    font.pixelSize: 22
+                    font.pixelSize: 26
                     font.bold: true
                     elide: Text.ElideRight
                     color: root.accentMode >= 1 ? theme.primary : theme.foreground
@@ -281,12 +281,12 @@ Rectangle
                 Text
                 {
                     id: next
-                    width: 28
+                    width: 34
                     visible: userModel.count > 1
                     horizontalAlignment: Text.AlignHCenter
                     color: nextArea.containsMouse ? theme.primary : theme.subtext
                     font.family: theme.sans
-                    font.pixelSize: 26
+                    font.pixelSize: 30
                     text: "›"
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -306,7 +306,7 @@ Rectangle
             {
                 id: field
                 width: parent.width
-                height: 52
+                height: 60
                 radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
@@ -318,11 +318,11 @@ Rectangle
                 {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 18
+                    anchors.leftMargin: 22
                     visible: pass.text.length === 0
                     color: theme.muted
                     font.family: theme.sans
-                    font.pixelSize: 15
+                    font.pixelSize: 17
                     text: "Password"
                 }
 
@@ -331,12 +331,12 @@ Rectangle
                     id: pass
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 18
+                    anchors.leftMargin: 22
                     anchors.right: submit.left
                     anchors.rightMargin: 8
                     color: theme.foreground
                     font.family: theme.sans
-                    font.pixelSize: 16
+                    font.pixelSize: 18
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     enabled: !root.busy
@@ -352,12 +352,12 @@ Rectangle
                 Rectangle
                 {
                     id: submit
-                    width: 38
-                    height: 38
+                    width: 44
+                    height: 44
                     radius: theme.innerRadius
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
-                    anchors.rightMargin: 7
+                    anchors.rightMargin: 8
                     color: (root.accentMode >= 1 || submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -386,11 +386,11 @@ Rectangle
             {
                 id: status
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 16
+                height: 18
                 verticalAlignment: Text.AlignVCenter
                 color: root.failed ? theme.red : (root.busy ? theme.subtext : theme.yellow)
                 font.family: theme.sans
-                font.pixelSize: 13
+                font.pixelSize: 15
                 text: root.busy ? "Logging in" : root.failed ? "Wrong password" : keyboard.capsLock ? "Caps Lock is on" : ""
             }
 
@@ -409,7 +409,7 @@ Rectangle
                 textColor: theme.subtext
                 menuColor: theme.mantle
                 font.family: theme.sans
-                font.pixelSize: 13
+                font.pixelSize: 15
                 arrowColor: theme.subtext
             }
 
@@ -431,7 +431,7 @@ Rectangle
                     {
                         id: power
                         width: powerLabel.implicitWidth + 20
-                        height: 28
+                        height: 32
                         radius: theme.innerRadius
                         color: powerArea.containsMouse ? theme.hover : "transparent"
                         border.width: 1
@@ -446,7 +446,7 @@ Rectangle
                             anchors.centerIn: parent
                             color: powerArea.containsMouse ? theme.primary : theme.muted
                             font.family: theme.sans
-                            font.pixelSize: 12
+                            font.pixelSize: 14
                             text: modelData.label
                         }
 
