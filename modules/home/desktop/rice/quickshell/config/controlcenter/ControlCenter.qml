@@ -8,7 +8,6 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import qs.services
 import qs.widgets
-import qs.dashboard
 
 // Quick settings, dropped from waybar's cog and status pills: session
 // header, toggle tiles, sliders and launch shortcuts.
@@ -18,6 +17,7 @@ Panel {
     name: "control"
     align: Qt.AlignRight
     cardWidth: 420
+    compactWidth: 56
 
     property bool sessionOpen: false
     // which view is showing: "quick", "audio" or "network"
@@ -357,16 +357,15 @@ Panel {
     }
 
     // --- now playing: moved here from the bar -------------------------------
-    MediaPlayer {
+    NowPlaying {
         Layout.fillWidth: true
         visible: root.tab === "quick" && Session.player !== null
-        active: root.open
     }
 
-    // --- toggles -------------------------------------------------------------
+    // --- quick toggles: the four used most, two by two ----------------------
     GridLayout {
         Layout.fillWidth: true
-        columns: 3
+        columns: 2
         visible: root.tab === "quick"
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
@@ -399,15 +398,6 @@ Panel {
         }
         Tile {
             Layout.fillWidth: true
-            visible: VPN.available
-            icon: Icons.vpn
-            title: "VPN"
-            subtitle: VPN.active ? "wg0 connected" : "Off"
-            active: VPN.active
-            onClicked: VPN.toggle()
-        }
-        Tile {
-            Layout.fillWidth: true
             icon: NightLight.enabled ? Icons.nightLight : Icons.daylight
             title: "Night light"
             subtitle: !NightLight.enabled ? "Off"
@@ -425,32 +415,17 @@ Panel {
             active: Awake.active
             onClicked: Awake.toggle()
         }
-        Tile {
-            Layout.fillWidth: true
-            icon: Icons.record
-            title: "Screen record"
-            subtitle: Recorder.recording ? Recorder.elapsed : "Off"
-            active: Recorder.recording
-            onClicked: {
-                Panels.close()
-                Recorder.toggle()
-            }
-        }
-        Tile {
-            Layout.fillWidth: true
-            visible: Theme.laptop
-            readonly property var profile: PowerProfiles.profile
-            icon: profile === PowerProfile.Performance ? Icons.performance
-                : profile === PowerProfile.PowerSaver ? Icons.powerSaver
-                : Icons.balanced
-            title: "Power"
-            subtitle: PowerProfile.toString(profile)
-            active: profile !== PowerProfile.Balanced
-            onClicked: PowerProfiles.profile = root.profiles[(root.profiles.indexOf(profile) + 1) % root.profiles.length]
-        }
     }
 
-    // --- vpn details, while wg0 is up ----------------------------------------
+    // --- vpn: its switch, and details while wg0 is up -------------------------
+    IconButton {
+        Layout.fillWidth: true
+        visible: root.tab === "network" && VPN.available
+        icon: Icons.vpn
+        label: VPN.active ? "VPN on" : "VPN off"
+        filled: VPN.active
+        onClicked: VPN.toggle()
+    }
     Surface {
         Layout.fillWidth: true
         visible: root.tab === "network" && VPN.active
@@ -810,6 +785,19 @@ Panel {
         }
     }
 
+    // --- power profile, on laptops ---------------------------------------------
+    IconButton {
+        Layout.fillWidth: true
+        visible: root.tab === "audio" && Theme.laptop
+        readonly property var profile: PowerProfiles.profile
+        icon: profile === PowerProfile.Performance ? Icons.performance
+            : profile === PowerProfile.PowerSaver ? Icons.powerSaver
+            : Icons.balanced
+        label: "Power: " + PowerProfile.toString(profile)
+        filled: profile !== PowerProfile.Balanced
+        onClicked: PowerProfiles.profile = root.profiles[(root.profiles.indexOf(profile) + 1) % root.profiles.length]
+    }
+
     // --- sliders -------------------------------------------------------------
     Surface {
         Layout.fillWidth: true
@@ -858,17 +846,13 @@ Panel {
         spacing: Theme.gapSm
 
         IconButton {
-            Layout.fillWidth: true
-            icon: Icons.wallpaper
-            label: "Wallpaper"
+            icon: Icons.record
+            tint: Theme.red
+            filled: Recorder.recording
             onClicked: {
                 Panels.close()
-                Session.wallpaper()
+                Recorder.toggle()
             }
-        }
-        IconButton {
-            icon: Icons.shuffle
-            onClicked: Session.randomWallpaper()
         }
         IconButton {
             Layout.fillWidth: true

@@ -73,8 +73,8 @@ in
     {
       layer = "top";
       position = "top";
-      # floats on the window gap, from the top and the sides; 34 clears the modules' minimum
-      height = 34;
+      # floats on the window gap, from the top and the sides
+      height = t.barHeight;
       margin-top = t.gaps;
       margin-left = t.gaps;
       margin-right = t.gaps;
@@ -121,13 +121,6 @@ in
         max-length = 48;
         separate-outputs = true;
         icon = false;
-      };
-
-      clock =
-      {
-        format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
-        tooltip = false;
-        on-click = panel "calendar";
       };
 
       "custom/recorder" =
@@ -309,6 +302,13 @@ in
         on-click-right = ipc "notifications" "toggleDnd" [ ];
       };
 
+      clock =
+      {
+        format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
+        tooltip = false;
+        on-click = panel "calendar";
+      };
+
       "custom/control" =
       {
         format = glyph 984211; # cog
@@ -336,7 +336,7 @@ in
     ''
     + workspaceColours
     # @radius@ and @innerRadius@ in style.css take the shell's radii (theme/shell.nix)
-    + lib.replaceStrings [ "@radius@" "@innerRadius@" ] [ (toString t.radius) (toString t.innerRadius) ]
+    + lib.replaceStrings [ "@radius@" "@innerRadius@" "@barHeight@" ] [ (toString t.radius) (toString t.innerRadius) (toString t.barHeight) ]
       (builtins.readFile ./style.css);
   };
 }

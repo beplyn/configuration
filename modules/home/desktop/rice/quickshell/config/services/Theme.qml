@@ -33,6 +33,8 @@ Singleton {
     // Panels float this far from the screen edges and from waybar,
     // matching Hyprland's window gaps.
     readonly property int gap: Stylix.gap
+    // the top bar's height; panels and desktop widgets hang below it (theme/shell.nix)
+    readonly property int barHeight: Stylix.barHeight
     // spacing between items, and padding inside surfaces
     readonly property int gapXs: 4
     readonly property int gapSm: 8
@@ -87,6 +89,9 @@ Singleton {
     readonly property real surfaceOpacity: 0.85
     readonly property color cardColor: alpha(mantle, surfaceOpacity)
     readonly property color cardBorder: surface
+    // the bar islands' glass and edge, so a panel pill is one of them
+    readonly property color islandColor: alpha(background, 0.80)
+    readonly property color islandBorder: alpha(accent, 0.30)
     // no recessed wells; sections are separated by dividers, not boxes
     readonly property color well: "transparent"
     readonly property color idleBorder: surface
