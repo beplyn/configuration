@@ -1,4 +1,4 @@
-// Keyboard-first SDDM greeter: a hairline card over a slow wallpaper.
+// Keyboard-first SDDM greeter: a left column with the date, clock and card over a slow wallpaper.
 // Colours and fonts come from Theme.qml, which default.nix generates from the Stylix palette.
 import QtQuick 2.15
 import SddmComponents 2.0
@@ -17,6 +17,7 @@ Rectangle
     Component.onCompleted: intro = 1
 
     property int current: Math.max(0, userModel.lastIndex)
+    property int pendingStep: 0
     property bool busy: false
     property bool failed: false
 
@@ -35,10 +36,17 @@ Rectangle
         return real ? String(real) : nameAt(i);
     }
 
+    // the switch plays out: the avatar and name shrink away, the next user comes in
     function cycle(step)
     {
         if (userModel.count < 2) return;
-        current = (current + step + userModel.count) % userModel.count;
+        pendingStep = step;
+        switchAnim.restart();
+    }
+
+    function applyStep()
+    {
+        current = (current + pendingStep + userModel.count) % userModel.count;
         root.failed = false;
         pass.forceActiveFocus();
     }
@@ -92,7 +100,7 @@ Rectangle
         NumberAnimation on scale { from: 1.08; to: 1.0; duration: 20000; easing.type: Easing.OutQuad; running: true }
     }
 
-    // darker towards the bottom, where the session and power controls sit
+    // darker towards the bottom
     Rectangle
     {
         anchors.fill: parent
@@ -102,6 +110,17 @@ Rectangle
             GradientStop { position: 0.0; color: theme.scrimTop }
             GradientStop { position: 1.0; color: theme.scrimBottom }
         }
+    }
+
+    // the column's half of the screen: solid, so the card reads on any wallpaper
+    Rectangle
+    {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: parent.width * 0.46
+        color: theme.scrimBottom
+        opacity: root.intro
     }
 
     Timer
@@ -117,42 +136,42 @@ Rectangle
         }
     }
 
+    // the left column: the date and clock, then the card
     Column
     {
         id: header
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.1 - (1 - root.intro) * 16
-        spacing: 2
+        x: parent.width * 0.06
+        y: parent.height * 0.14 - (1 - root.intro) * 16
+        width: 400
+        spacing: 0
         opacity: root.intro
 
         Text
         {
-            id: clock
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.bright
-            font.family: theme.mono
-            font.pixelSize: 168
-            font.bold: true
-            font.letterSpacing: -4
+            id: date
+            color: theme.primary
+            font.family: theme.sans
+            font.pixelSize: 18
         }
 
         Text
         {
-            id: date
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: theme.subtext
-            font.family: theme.sans
-            font.pixelSize: 22
+            id: clock
+            color: theme.bright
+            font.family: theme.mono
+            font.pixelSize: 132
+            font.bold: true
+            font.letterSpacing: -3
         }
     }
 
     Rectangle
     {
         id: card
-        width: 340
+        width: 400
         height: content.height + 72
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - height / 2 + parent.height * 0.24 + (1 - root.intro) * 24
+        x: parent.width * 0.06
+        y: parent.height * 0.14 + 214 + (1 - root.intro) * 24
         radius: theme.radius
         color: theme.card
         border.width: 1
@@ -171,25 +190,43 @@ Rectangle
             NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
         }
 
+        // the user switch: the avatar and name shrink and fade, the next user springs in
+        SequentialAnimation
+        {
+            id: switchAnim
+
+            ParallelAnimation
+            {
+                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InCubic }
+                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 0.9; duration: 110; easing.type: Easing.InCubic }
+            }
+            ScriptAction { script: root.applyStep() }
+            ParallelAnimation
+            {
+                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 1; duration: 240; easing.type: Easing.OutCubic }
+                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
+            }
+        }
+
         Column
         {
             id: content
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 36
-            width: 276
-            spacing: 18
+            anchors.topMargin: 40
+            width: 336
+            spacing: 16
 
             // the avatar comes from ~/.pfp via the rebuild; initials until then
             Rectangle
             {
                 id: avatar
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 96
-                height: 96
-                radius: 48
+                width: 144
+                height: 144
+                radius: 72
                 color: theme.mantle
-                border.width: 2
+                border.width: 3
                 border.color: theme.primary
                 clip: true
 
@@ -199,7 +236,7 @@ Rectangle
                     visible: picture.status !== Image.Ready
                     color: theme.primary
                     font.family: theme.sans
-                    font.pixelSize: 36
+                    font.pixelSize: 52
                     font.bold: true
                     text: root.userName.charAt(0).toUpperCase()
                 }
@@ -214,7 +251,7 @@ Rectangle
                 }
             }
 
-            // user switcher: arrows, or Up/Down from the password field
+            // the name, large, with the switcher arrows either side; Up/Down from the field too
             Row
             {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -223,12 +260,12 @@ Rectangle
                 Text
                 {
                     id: prev
-                    width: 28
+                    width: 34
                     visible: userModel.count > 1
                     horizontalAlignment: Text.AlignHCenter
                     color: prevArea.containsMouse ? theme.primary : theme.subtext
                     font.family: theme.sans
-                    font.pixelSize: 26
+                    font.pixelSize: 30
                     text: "‹"
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -245,25 +282,25 @@ Rectangle
                 Text
                 {
                     id: userLabel
-                    width: 200
+                    width: 240
                     horizontalAlignment: Text.AlignHCenter
-                    color: theme.foreground
                     font.family: theme.sans
-                    font.pixelSize: 18
+                    font.pixelSize: 26
                     font.bold: true
                     elide: Text.ElideRight
+                    color: theme.primary
                     text: root.labelAt(root.current)
                 }
 
                 Text
                 {
                     id: next
-                    width: 28
+                    width: 34
                     visible: userModel.count > 1
                     horizontalAlignment: Text.AlignHCenter
                     color: nextArea.containsMouse ? theme.primary : theme.subtext
                     font.family: theme.sans
-                    font.pixelSize: 26
+                    font.pixelSize: 30
                     text: "›"
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -278,13 +315,13 @@ Rectangle
                 }
             }
 
-            // password pill with its submit button inside
+            // the password field: taller, with the card's own corner radius, submit inside
             Rectangle
             {
                 id: field
                 width: parent.width
-                height: 46
-                radius: 23
+                height: 60
+                radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
                 border.color: pass.activeFocus ? theme.primary : theme.surface
@@ -295,11 +332,11 @@ Rectangle
                 {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 18
+                    anchors.leftMargin: 22
                     visible: pass.text.length === 0
                     color: theme.muted
                     font.family: theme.sans
-                    font.pixelSize: 15
+                    font.pixelSize: 17
                     text: "Password"
                 }
 
@@ -308,12 +345,12 @@ Rectangle
                     id: pass
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 18
+                    anchors.leftMargin: 22
                     anchors.right: submit.left
                     anchors.rightMargin: 8
                     color: theme.foreground
                     font.family: theme.sans
-                    font.pixelSize: 15
+                    font.pixelSize: 18
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     enabled: !root.busy
@@ -329,20 +366,21 @@ Rectangle
                 Rectangle
                 {
                     id: submit
-                    width: 34
-                    height: 34
-                    radius: 17
+                    width: 44
+                    height: 44
+                    radius: theme.innerRadius
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
-                    anchors.rightMargin: 5
-                    color: (submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
+                    anchors.rightMargin: 8
+                    color: theme.primary
+                    scale: submitArea.pressed ? 0.94 : (submitArea.containsMouse ? 1.08 : 1)
 
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
 
                     Text
                     {
                         anchors.centerIn: parent
-                        color: (submitArea.containsMouse || root.busy) ? theme.background : theme.subtext
+                        color: theme.background
                         font.family: theme.sans
                         font.pixelSize: 18
                         text: root.busy ? "…" : "→"
@@ -358,91 +396,91 @@ Rectangle
                 }
             }
 
-            // one line for every state: busy, wrong password, caps lock
+            // one line for every state, always the same height so the card doesn't jump
             Text
             {
                 id: status
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 14
+                height: 18
+                verticalAlignment: Text.AlignVCenter
                 color: root.failed ? theme.red : (root.busy ? theme.subtext : theme.yellow)
                 font.family: theme.sans
-                font.pixelSize: 13
+                font.pixelSize: 15
                 text: root.busy ? "Logging in" : root.failed ? "Wrong password" : keyboard.capsLock ? "Caps Lock is on" : ""
+
+                Behavior on color { ColorAnimation { duration: 200 } }
             }
-        }
-    }
 
-    // session pill, bottom-left, out of the way of the focus
-    ComboBox
-    {
-        id: session
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 32
-        width: 200
-        height: 36
-        model: sessionModel
-        index: sessionModel.lastIndex
-        color: theme.mantle
-        borderColor: theme.surface
-        focusColor: theme.primary
-        hoverColor: theme.hover
-        textColor: theme.subtext
-        menuColor: theme.mantle
-        font.family: theme.sans
-        font.pixelSize: 14
-        arrowColor: theme.subtext
-    }
-
-    // power, bottom-right: quiet pills that light up on hover
-    Row
-    {
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 32
-        spacing: 8
-
-        Repeater
-        {
-            model: [
-                { label: "Suspend", action: "suspend" },
-                { label: "Reboot", action: "reboot" },
-                { label: "Shut down", action: "powerOff" }
-            ]
-
-            Rectangle
+            // the session, a quiet row
+            ComboBox
             {
-                id: power
-                width: powerLabel.implicitWidth + 24
-                height: 32
-                radius: theme.innerRadius
-                color: powerArea.containsMouse ? theme.hover : "transparent"
-                border.width: 1
-                border.color: powerArea.containsMouse ? theme.primary : "transparent"
+                id: session
+                width: parent.width
+                height: 34
+                model: sessionModel
+                index: sessionModel.lastIndex
+                color: theme.mantle
+                borderColor: theme.surface
+                focusColor: theme.primary
+                hoverColor: theme.hover
+                textColor: theme.subtext
+                menuColor: theme.mantle
+                font.family: theme.sans
+                font.pixelSize: 15
+                arrowColor: theme.subtext
+            }
 
-                Behavior on color { ColorAnimation { duration: 150 } }
-                Behavior on border.color { ColorAnimation { duration: 150 } }
+            // power, as small text buttons along the card's foot
+            Row
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
 
-                Text
+                Repeater
                 {
-                    id: powerLabel
-                    anchors.centerIn: parent
-                    color: powerArea.containsMouse ? theme.primary : theme.subtext
-                    font.family: theme.sans
-                    font.pixelSize: 14
-                    text: modelData.label
-                }
+                    model: [
+                        { label: "Suspend", action: "suspend" },
+                        { label: "Reboot", action: "reboot" },
+                        { label: "Shut down", action: "powerOff" }
+                    ]
 
-                MouseArea
-                {
-                    id: powerArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked:
+                    Rectangle
                     {
-                        if (modelData.action === "suspend") sddm.suspend();
-                        else if (modelData.action === "reboot") sddm.reboot();
-                        else sddm.powerOff();
+                        id: power
+                        width: powerLabel.implicitWidth + 20
+                        height: 32
+                        radius: theme.innerRadius
+                        color: powerArea.containsMouse ? theme.hover : "transparent"
+                        border.width: 1
+                        border.color: powerArea.containsMouse ? theme.primary : "transparent"
+                        scale: powerArea.pressed ? 0.96 : 1
+
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on border.color { ColorAnimation { duration: 150 } }
+                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                        Text
+                        {
+                            id: powerLabel
+                            anchors.centerIn: parent
+                            color: powerArea.containsMouse ? theme.primary : theme.muted
+                            font.family: theme.sans
+                            font.pixelSize: 14
+                            text: modelData.label
+                        }
+
+                        MouseArea
+                        {
+                            id: powerArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked:
+                            {
+                                if (modelData.action === "suspend") sddm.suspend();
+                                else if (modelData.action === "reboot") sddm.reboot();
+                                else sddm.powerOff();
+                            }
+                        }
                     }
                 }
             }

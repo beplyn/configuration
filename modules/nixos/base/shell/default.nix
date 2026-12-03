@@ -18,6 +18,7 @@
       icat = "wezterm imgcat";
       gc = "sudo nix-collect-garbage ${config.nix.gc.options} && sudo /run/current-system/bin/switch-to-configuration boot";
       ll = "eza -la --icons";
+      flu = "nix flake update && git add . && git commit -m \"flake update\"";
       ".." = "cd ..";
       "..." = "cd ../..";
     }
