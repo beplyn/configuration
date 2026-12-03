@@ -44,69 +44,47 @@ box() {
   slice box.png "$name" "$s" "$c"
 }
 
-# pill <name> <colour>: 8px bar, centred in GRUB's 28px row, for every progress bar
+# pill <name> <colour>: a thin bar, centred in GRUB's 28px row
 pill() {
   magick -size @px28@x@px28@ xc:none -fill "$2" -draw "roundrectangle 0,@px10@ $((@px28@ - 1)),@px17@ @px4@,@px4@" pill.png
   slice pill.png "$1" @px28@ @px10@
 }
 
-# menu panel, selected entry, countdown bar, scrollbar
-# the selected box is drawn outside the item by its corner size
-box panel @px96@ @px22@ "@mantle@d9" "@surface@" 2 @px24@
-box select @px40@ @px10@ "@accent@33" "@accent@" 2 @px10@
+# the card is the menu's own box; the selection is a soft accent tint with a hairline
+box panel @px96@ @px12@ "@mantle@e6" "@surface@" 2 @px12@
+box select @px40@ @px8@ "@accent@26" "@accent@" 2 @px8@
 # invisible, same border as select so every row is laid out alike
-box item @px40@ @px10@ none none 0 @px10@
+box item @px40@ @px8@ none none 0 @px8@
 pill track "@surface@"
 pill fill "@accent@"
-box thumb @px12@ @px3@ "@muted@" none 0 @px3@
+box thumb @px12@ @px4@ "@muted@" none 0 @px4@
 
-# boot background: gradient, dot grid, glowing snowflake, rainbow footer
-magick -size @width@x@height@ -define gradient:angle=135 gradient:"@mantle@"-"@background@" bg.png
+# background: a radial vignette, lighter behind the card, and a faint dot grid
+magick -size @width@x@height@ radial-gradient:"@mantle@"-"@background@" bg.png
 magick -size 32x32 xc:none -fill "@surface@" -draw "circle 16,16 17.2,16" dot.png
-magick -size @width@x@height@ tile:dot.png -channel A -evaluate multiply 0.55 +channel grid.png
-
-magick -background none -density 600 "@snowflake@" -resize @px760@x@px760@ \
-  -channel RGB -colorspace gray -auto-level +level-colors "@blue@","@accent@" +channel flake.png
-magick flake.png -background none -gravity center -extent @px1000@x@px1000@ \
-  -channel A -evaluate multiply 0.6 +channel -blur 0x@px60@ glow.png
-magick flake.png -channel A -evaluate multiply 0.12 +channel dim.png
-magick flake.png -channel A -morphology EdgeIn Disk:2.5 -evaluate multiply 0.9 +channel edge.png
-
-stripe=()
-for c in "@red@" "@orange@" "@yellow@" "@green@" "@cyan@" "@blue@" "@purple@"; do
-  stripe+=(xc:"$c")
-done
-magick -size 275x5 "${stripe[@]}" +append -resize '@width@x5!' stripe.png
-
-# -geometry sticks, so every layer gets its own
-magick bg.png \
-  grid.png -geometry +0+0 -composite \
-  glow.png -geometry +@px900@+@px40@ -composite \
-  dim.png -geometry +@px1020@+@px160@ -composite \
-  edge.png -geometry +@px1020@+@px160@ -composite \
-  stripe.png -geometry +0+$((@height@ - 5)) -composite \
-  png24:background.png
-rm bg.png dot.png grid.png flake.png glow.png dim.png edge.png stripe.png
+magick -size @width@x@height@ tile:dot.png -channel A -evaluate multiply 0.35 +channel grid.png
+magick bg.png grid.png -geometry +0+0 -composite png24:background.png
+rm bg.png dot.png grid.png
 
 # icon class glyph colour: Nerd Font glyph, trimmed and centred in the icon box
 icon() {
   magick -background none -fill "$3" -font "$regular" -pointsize 96 label:"$2" \
     -trim +repage -resize @px30@x@px30@ -gravity center -extent @px36@x@px36@ "PNG32:icons/$1.png"
 }
-icon nixos      $'\uf313' "@blue@"
-icon submenu    $'\uf1da' "@muted@"
-icon efi        $'\uf287' "@green@"
-icon windows    $'\uf17a' "@cyan@"
-icon gnu-linux  $'\uf31a' "@yellow@"
-icon linux      $'\uf31a' "@yellow@"
-icon os         $'\uf31a' "@yellow@"
-icon arch       $'\uf303' "@blue@"
-icon debian     $'\uf306' "@red@"
-icon ubuntu     $'\uf31b' "@orange@"
-icon fedora     $'\uf30a' "@blue@"
-icon manjaro    $'\uf312' "@green@"
-icon opensuse   $'\uf314' "@green@"
-icon gentoo     $'\uf30d' "@purple@"
-icon macosx     $'\uf179' "@foreground@"
+icon nixos      $'' "@blue@"
+icon submenu    $'' "@muted@"
+icon efi        $'' "@green@"
+icon windows    $'' "@cyan@"
+icon gnu-linux  $'' "@yellow@"
+icon linux      $'' "@yellow@"
+icon os         $'' "@yellow@"
+icon arch       $'' "@blue@"
+icon debian     $'' "@red@"
+icon ubuntu     $'' "@orange@"
+icon fedora     $'' "@blue@"
+icon manjaro    $'' "@green@"
+icon opensuse   $'' "@green@"
+icon gentoo     $'' "@purple@"
+icon macosx     $'' "@foreground@"
 
 cp "@themeTxt@" theme.txt
