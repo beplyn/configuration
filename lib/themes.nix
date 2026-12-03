@@ -40,6 +40,14 @@
     leds = { main = "493a45"; keyboard = "ab87a1"; };
   };
 
+  catppuccin-mauve =
+  {
+    scheme = "catppuccin-mocha";
+    folder = "violet";
+    primary = "cba6f7";
+    leds = { main = "3d324a"; keyboard = "8c72aa"; };
+  };
+
   catppuccin-red =
   {
     scheme = "catppuccin-mocha";
