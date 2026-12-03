@@ -10,6 +10,14 @@
       flake = false;
     };
 
+    # the random wallpaper for GRUB and LUKS; rebuild picks it and overrides this
+    # input, the placeholder is a flat frame (bootwall/boot.png)
+    bootwall =
+    {
+      url = "path:./bootwall";
+      flake = false;
+    };
+
     home-manager =
     {
       url = "github:nix-community/home-manager";

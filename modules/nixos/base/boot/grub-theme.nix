@@ -5,6 +5,7 @@
   pkgs,
   subst,
   screen,
+  inputs,
   ...
 }:
 
@@ -15,14 +16,15 @@ let
     name = "px${toString n}";
     value = toString (n * screen.height / 1080);
   })
-  [ 3 4 6 8 10 12 16 17 20 22 24 28 30 36 40 44 48 56 60 64 96 160 180 300 360 760 900 1000 1020 ]);
+  [ 3 4 6 8 10 12 16 17 20 22 24 28 30 36 40 44 48 56 60 64 96 160 180 300 360 400 480 760 900 1000 1020 ]);
 
   vars = config.themes.palette // px //
   {
     inherit (screen) width height;
     host = config.networking.hostName;
     fontDir = config.stylix.fonts.monospace.package;
-    snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+    # the random wallpaper, picked and recoloured by rebuild (see flake.nix bootwall)
+    bootImage = "${inputs.bootwall}/boot.png";
   };
 
   themeTxt = pkgs.writeText "theme.txt" (subst vars (builtins.readFile ./grub-theme.txt));

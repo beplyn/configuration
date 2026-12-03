@@ -5,6 +5,7 @@
   pkgs,
   subst,
   fontFile,
+  inputs,
   ...
 }:
 
@@ -27,6 +28,8 @@ let
     subtextRgb = rgb p.subtext;
     foregroundRgb = rgb p.foreground;
     warningRgb = rgb p.warning;
+    # the random wallpaper, picked and recoloured by rebuild (see flake.nix bootwall)
+    bootImage = "${inputs.bootwall}/boot.png";
   };
 
   script = pkgs.writeText "palette.script" (subst vars (builtins.readFile ./unlock.script));
