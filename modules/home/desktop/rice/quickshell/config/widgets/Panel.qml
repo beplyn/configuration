@@ -35,16 +35,18 @@ PanelWindow {
         root.height - Theme.gap * 3 - islandHeight)
 
     // one animation for both directions: opening springs out, closing settles in
+    // target and easing are set here, not bound: a binding would still hold the
+    // old target when the restart runs, and the morph would go nowhere
     NumberAnimation {
         id: morph
         target: root
         property: "progress"
-        to: root.open ? 1 : 0
         duration: Theme.slow
-        easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
         easing.overshoot: 0.6
     }
     onOpenChanged: {
+        morph.to = root.open ? 1 : 0
+        morph.easing.type = root.open ? Easing.OutBack : Easing.OutCubic
         morph.restart()
         settle.restart()
     }
