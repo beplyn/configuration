@@ -12,9 +12,8 @@ Panel {
     name: "calendar"
     align: Qt.AlignHCenter
     cardWidth: 340
-    // the clock island on the bar: always up, showing the time
-    idle: true
-    pillText: Qt.formatDateTime(clock.date, "HH:mm")
+    // the bar's centre clock, same glyph and text as waybar's (default.nix)
+    islandText: "󰅐  " + Qt.formatDateTime(clock.date, "ddd dd  HH:mm")
     spacing: Theme.gapMd
 
     SystemClock {
