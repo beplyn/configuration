@@ -14,7 +14,25 @@ Rectangle
     // 0 to 1, eased in on start; everything fades and rises with it
     property real intro: 0
     Behavior on intro { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-    Component.onCompleted: intro = 1
+    Component.onCompleted:
+    {
+        intro = 1;
+        arrive.start();
+    }
+
+    // the card's parts arrive one after another, after the card has risen
+    SequentialAnimation
+    {
+        id: arrive
+        PauseAnimation { duration: 450 }
+        NumberAnimation { targets: [avatar]; property: "opacity"; to: 1; duration: 380; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 90 }
+        NumberAnimation { targets: [nameRow]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 90 }
+        NumberAnimation { targets: [field]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 90 }
+        NumberAnimation { targets: [session, powerRow]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+    }
 
     property int current: Math.max(0, userModel.lastIndex)
     property int pendingStep: 0
@@ -229,6 +247,15 @@ Rectangle
                 border.width: 3
                 border.color: theme.primary
                 clip: true
+                opacity: 0
+
+                // the ring breathes, slowly
+                SequentialAnimation on border.width
+                {
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 6; duration: 1800; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 3; duration: 1800; easing.type: Easing.InOutSine }
+                }
 
                 Text
                 {
@@ -254,8 +281,10 @@ Rectangle
             // the name, large, with the switcher arrows either side; Up/Down from the field too
             Row
             {
+                id: nameRow
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
+                opacity: 0
 
                 Text
                 {
@@ -321,6 +350,7 @@ Rectangle
                 id: field
                 width: parent.width
                 height: 60
+                opacity: 0
                 radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
@@ -417,6 +447,7 @@ Rectangle
                 id: session
                 width: parent.width
                 height: 34
+                opacity: 0
                 model: sessionModel
                 index: sessionModel.lastIndex
                 color: theme.mantle
@@ -433,8 +464,10 @@ Rectangle
             // power, as small text buttons along the card's foot
             Row
             {
+                id: powerRow
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
+                opacity: 0
 
                 Repeater
                 {
