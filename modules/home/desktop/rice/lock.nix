@@ -70,7 +70,7 @@ in
           color = rgb p.foreground;
           font_size = 96;
           font_family = "${font} Bold";
-          position = "0, 260";
+          position = "0, 250";
           halign = "center";
           valign = "center";
         }
@@ -79,16 +79,16 @@ in
           color = rgb p.subtext;
           font_size = 20;
           font_family = font;
-          position = "0, 170";
+          position = "0, 160";
           halign = "center";
           valign = "center";
         }
         {
-          text = "Welcome back, $USER";
+          text = "$USER";
           color = rgb p.foreground;
-          font_size = 16;
+          font_size = 18;
           font_family = font;
-          position = "0, -95";
+          position = "0, -20";
           halign = "center";
           valign = "center";
         }
@@ -98,11 +98,11 @@ in
       [
         {
           path = avatar;
-          size = 120;
-          rounding = innerRadius;
-          border_size = 1;
-          border_color = rgb p.surface;
-          position = "0, 10";
+          size = 96;
+          rounding = -1;
+          border_size = 2;
+          border_color = rgb p.primary;
+          position = "0, 70";
           halign = "center";
           valign = "center";
         }
@@ -111,9 +111,9 @@ in
       # attrset so it merges with Stylix
       input-field =
       {
-        size = "340, 56";
+        size = "300, 46";
         outline_thickness = 1;
-        rounding = innerRadius;
+        rounding = -1;
         inner_color = lib.mkForce (panel);
         outer_color = lib.mkForce (rgb p.surface);
         font_color = lib.mkForce (rgb p.foreground);
@@ -124,9 +124,9 @@ in
         dots_center = true;
         fade_on_empty = false;
         placeholder_text = "<i>Password</i>";
-        fail_text = "<i>$FAIL ($ATTEMPTS)</i>";
+        fail_text = "<i>Wrong password</i>";
         font_family = font;
-        position = "0, -175";
+        position = "0, -60";
         halign = "center";
         valign = "center";
       };
