@@ -6,17 +6,18 @@ desktop-color: "@background@"
 
 terminal-font: "Maple Regular @px16@"
 terminal-box: "panel_*.png"
-terminal-left: "8%"
-terminal-top: "12%"
-terminal-width: "84%"
-terminal-height: "72%"
+terminal-left: "30%"
+terminal-top: "30%"
+terminal-width: "40%"
+terminal-height: "40%"
 
 + label
 {
-  left = 8%
-  top = 16%
-  width = 40%
+  left = 0
+  top = 22%
+  width = 100%
   height = @px56@
+  align = "center"
   text = "@host@"
   font = "Maple Bold @px48@"
   color = "@accent@"
@@ -24,21 +25,23 @@ terminal-height: "72%"
 
 + label
 {
-  left = 8%+@px4@
-  top = 16%+@px64@
-  width = 40%
+  left = 0
+  top = 22%+@px64@
+  width = 100%
   height = @px24@
+  align = "center"
   text = "choose a system"
   font = "Maple Regular @px20@"
   color = "@subtext@"
 }
 
+# the card: the menu's own box
 + boot_menu
 {
-  left = 8%
-  top = 30%
-  width = 36%
-  height = 44%
+  left = 50%-@px180@
+  top = 38%
+  width = @px360@
+  height = @px300@
   menu_pixmap_style = "panel_*.png"
 
   item_font = "Maple Regular @px20@"
@@ -50,23 +53,24 @@ terminal-height: "72%"
   icon_width = @px36@
   icon_height = @px36@
   item_height = @px40@
-  item_padding = @px8@
-  item_icon_space = @px16@
-  item_spacing = @px10@
+  item_padding = @px12@
+  item_icon_space = @px12@
+  item_spacing = @px8@
   item_pixmap_style = "item_*.png"
 
   scrollbar = true
-  scrollbar_width = @px6@
+  scrollbar_width = @px4@
   scrollbar_frame = "track_*.png"
   scrollbar_thumb = "thumb_*.png"
 }
 
+# the countdown, a thin bar under the card
 + progress_bar
 {
   id = "__timeout__"
-  left = 8%+@px24@
-  top = 74%+@px12@
-  width = 36%-@px48@
+  left = 50%-@px180@
+  top = 38%+@px300@+@px12@
+  width = @px360@
   height = @px28@
   bar_style = "track_*.png"
   highlight_style = "fill_*.png"
@@ -76,10 +80,11 @@ terminal-height: "72%"
 + label
 {
   id = "__timeout__"
-  left = 8%+@px24@
-  top = 74%+@px44@
-  width = 36%-@px48@
+  left = 50%-@px180@
+  top = 38%+@px300@+@px44@
+  width = @px360@
   height = @px24@
+  align = "center"
   text = "booting in %d s"
   font = "Maple Regular @px16@"
   color = "@muted@"
@@ -87,10 +92,11 @@ terminal-height: "72%"
 
 + label
 {
-  left = 8%
-  top = 100%-@px64@
-  width = 84%
+  left = 0
+  top = 100%-@px56@
+  width = 100%
   height = @px24@
+  align = "center"
   text = "↑↓ select   •   enter boot   •   e edit   •   c console"
   font = "Maple Regular @px16@"
   color = "@muted@"
