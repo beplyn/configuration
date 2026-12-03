@@ -51,8 +51,8 @@ pill() {
 }
 
 # the card is the menu's own box; the selection is a soft accent tint with a hairline
-box panel @px96@ @px12@ "@mantle@e6" "@surface@" 2 @px12@
-box select @px40@ @px8@ "@accent@26" "@accent@" 2 @px8@
+box panel @px96@ @px12@ "@mantle@e6" "@accent@59" 2 @px12@
+box select @px40@ @px8@ "@accent@40" "@accent@" 2 @px8@
 # invisible, same border as select so every row is laid out alike
 box item @px40@ @px8@ none none 0 @px8@
 pill track "@surface@"
@@ -63,8 +63,16 @@ box thumb @px12@ @px4@ "@muted@" none 0 @px4@
 magick -size @width@x@height@ radial-gradient:"@mantle@"-"@background@" bg.png
 magick -size 32x32 xc:none -fill "@surface@" -draw "circle 16,16 17.2,16" dot.png
 magick -size @width@x@height@ tile:dot.png -channel A -evaluate multiply 0.35 +channel grid.png
-magick bg.png grid.png -geometry +0+0 -composite png24:background.png
-rm bg.png dot.png grid.png
+# a rainbow foot along the bottom edge, one colour per palette accent
+stripe=()
+for c in "@red@" "@orange@" "@yellow@" "@green@" "@cyan@" "@blue@" "@purple@"; do
+  stripe+=(xc:"$c")
+done
+magick -size 275x5 "${stripe[@]}" +append -resize '@width@x5!' stripe.png
+magick bg.png grid.png -geometry +0+0 -composite \
+  stripe.png -geometry +0+$((@height@ - 5)) -composite \
+  png24:background.png
+rm bg.png dot.png grid.png stripe.png
 
 # icon class glyph colour: Nerd Font glyph, trimmed and centred in the icon box
 icon() {
