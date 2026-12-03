@@ -156,9 +156,24 @@ fi
 # whose machines these are, out of the repo; asks for whatever is missing
 dotfiles-vars "$flake/vars/vars.toml" @varsDir@ @staticLan@
 
+# a random wallpaper for GRUB and LUKS, recoloured for this theme the way the
+# desktop's is (lutgen); the boot builds take it as the bootwall input
+bootdir="$HOME/.cache/bootwall"
+mkdir -p "$bootdir"
+if [ ! -e "$bootdir/boot.png" ]; then
+  cp -f "$flake/bootwall/boot.png" "$bootdir/boot.png"
+fi
+scheme="$(nix eval --raw --impure --expr "(import $flake/lib/themes.nix).$theme.scheme" 2>/dev/null || true)"
+pick="$(find "$flake/modules/home/desktop/rice/quickshell/wallpapers" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)"
+if [ -n "$scheme" ] && [ -n "$pick" ] && lutgen apply -p "$scheme" -o "$bootdir/new.png" "$pick" >/dev/null 2>&1; then
+  mv -f "$bootdir/new.png" "$bootdir/boot.png"
+else
+  warn "boot wallpaper: keeping the last one"
+fi
+
 # new files reach the flake; nothing else gets staged
 git -C "$flake" add --intent-to-add .
-sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input vars "path:@varsDir@"
+sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input vars "path:@varsDir@" --override-input bootwall "path:$bootdir"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 

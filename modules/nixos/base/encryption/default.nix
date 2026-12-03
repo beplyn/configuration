@@ -3,6 +3,7 @@
   lib,
   pkgs,
   subst,
+  inputs,
   ...
 }:
 
@@ -64,7 +65,7 @@ in
       theme = "palette";
       themePackages =
       [
-        (import ./plymouth-theme.nix { inherit config lib pkgs subst; fontFile = plymouthFont; })
+        (import ./plymouth-theme.nix { inherit config lib pkgs subst inputs; fontFile = plymouthFont; })
       ];
     };
     stylix.targets.plymouth.enable = false;

@@ -5,8 +5,9 @@ dir="$out/share/plymouth/themes/palette"
 mkdir -p "$dir"
 cd "$dir"
 
-# background: a radial vignette, lighter behind the card, and the rainbow foot
-magick -size 1920x1080 radial-gradient:"@mantle@"-"@background@" bg.png
+# background: the random wallpaper, cover-cropped, darker towards the bottom, and the rainbow foot
+magick "@bootImage@" -resize 1920x1080^ -gravity center -extent 1920x1080 \
+  \( -size 1920x1080 gradient:"rgba(0,0,0,0.25)"-"rgba(0,0,0,0.7)" \) -composite bg.png
 stripe=()
 for c in "@red@" "@orange@" "@yellow@" "@green@" "@cyan@" "@blue@" "@purple@"; do
   stripe+=(xc:"$c")

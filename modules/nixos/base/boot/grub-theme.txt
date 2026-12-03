@@ -1,4 +1,5 @@
 # @name@ comes from grub-theme.nix
+# a left column for the menu, the picked wallpaper on the rest of the screen
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
@@ -6,18 +7,18 @@ desktop-color: "@background@"
 
 terminal-font: "Maple Regular @px16@"
 terminal-box: "panel_*.png"
-terminal-left: "30%"
-terminal-top: "30%"
-terminal-width: "40%"
-terminal-height: "40%"
+terminal-left: "6%"
+terminal-top: "24%"
+terminal-width: "@px400@"
+terminal-height: "@px480@"
 
 + label
 {
-  left = 0
-  top = 22%
-  width = 100%
+  left = 6%+@px24@
+  top = 14%
+  width = @px400@
   height = @px56@
-  align = "center"
+  align = "left"
   text = "@host@"
   font = "Maple Bold @px48@"
   color = "@accent@"
@@ -25,37 +26,37 @@ terminal-height: "40%"
 
 + label
 {
-  left = 0
-  top = 22%+@px64@
-  width = 100%
+  left = 6%+@px24@
+  top = 14%+@px64@
+  width = @px400@
   height = @px24@
-  align = "center"
+  align = "left"
   text = "choose a system"
   font = "Maple Regular @px20@"
   color = "@subtext@"
 }
 
-# the card: the menu's own box
+# the column: one tall card holding the entries
 + boot_menu
 {
-  left = 50%-@px180@
-  top = 38%
-  width = @px360@
-  height = @px300@
+  left = 6%
+  top = 24%
+  width = @px400@
+  height = @px480@
   menu_pixmap_style = "panel_*.png"
 
   item_font = "Maple Regular @px20@"
   item_color = "@foreground@"
-  selected_item_font = "Maple Regular @px20@"
-  selected_item_color = "@brightest@"
+  selected_item_font = "Maple Bold @px20@"
+  selected_item_color = "@background@"
   selected_item_pixmap_style = "select_*.png"
 
   icon_width = @px36@
   icon_height = @px36@
-  item_height = @px40@
-  item_padding = @px12@
-  item_icon_space = @px12@
-  item_spacing = @px8@
+  item_height = @px56@
+  item_padding = @px16@
+  item_icon_space = @px16@
+  item_spacing = @px10@
   item_pixmap_style = "item_*.png"
 
   scrollbar = true
@@ -64,13 +65,13 @@ terminal-height: "40%"
   scrollbar_thumb = "thumb_*.png"
 }
 
-# the countdown, a thin bar under the card
+# the countdown, a thin bar under the column
 + progress_bar
 {
   id = "__timeout__"
-  left = 50%-@px180@
-  top = 38%+@px300@+@px12@
-  width = @px360@
+  left = 6%
+  top = 24%+@px480@+@px12@
+  width = @px400@
   height = @px28@
   bar_style = "track_*.png"
   highlight_style = "fill_*.png"
@@ -80,23 +81,23 @@ terminal-height: "40%"
 + label
 {
   id = "__timeout__"
-  left = 50%-@px180@
-  top = 38%+@px300@+@px44@
-  width = @px360@
+  left = 6%
+  top = 24%+@px480@+@px44@
+  width = @px400@
   height = @px24@
-  align = "center"
+  align = "left"
   text = "booting in %d s"
   font = "Maple Regular @px16@"
-  color = "@muted@"
+  color = "@subtext@"
 }
 
 + label
 {
-  left = 0
+  left = 6%+@px24@
   top = 100%-@px56@
-  width = 100%
+  width = 60%
   height = @px24@
-  align = "center"
+  align = "left"
   text = "↑↓ select   •   enter boot   •   e edit   •   c console"
   font = "Maple Regular @px16@"
   color = "@muted@"

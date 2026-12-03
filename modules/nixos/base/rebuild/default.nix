@@ -67,6 +67,7 @@ let
       gnupg
       openssh
       dotfilesVars
+      lutgen
     ]
     # ~/.pfp picker and file secrets
     ++ lib.optional (!headless || lib.any (s: s.file) (lib.attrValues secrets)) fzf
