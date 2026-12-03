@@ -90,7 +90,7 @@ fun password(prompt_text, count)
   bullets = null;
   for (i = 0; i < shown; i++)
   {
-    bullets[i] = Sprite(dot[0]);
+    bullets[i] = Sprite(dot[(count - shown + i) % 7]);
     bullets[i].SetPosition(x + i * (dot.size + 8), card.top + 102 + (box.image.GetHeight() - dot.size) / 2, 6);
   }
 }
