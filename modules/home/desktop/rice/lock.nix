@@ -92,6 +92,26 @@ in
           halign = "center";
           valign = "center";
         }
+        {
+          # under the field while Caps Lock is on, read from the keyboard's LED
+          text = ''cmd[update:500] if grep -qs 1 /sys/class/leds/*capslock/brightness; then echo "Caps Lock is on"; fi'';
+          color = rgb p.yellow;
+          font_size = 13;
+          font_family = font;
+          position = "0, -100";
+          halign = "center";
+          valign = "center";
+        }
+        {
+          # the keyboard layout, bottom right
+          text = "$LAYOUT";
+          color = rgb p.subtext;
+          font_size = 13;
+          font_family = font;
+          position = "-32, 32";
+          halign = "right";
+          valign = "bottom";
+        }
       ];
 
       image =
