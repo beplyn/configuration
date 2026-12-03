@@ -50,6 +50,23 @@ Rectangle
         sddm.login(root.userName, pass.text, session.index);
     }
 
+    // put the cursor in the password field as the greeter starts; the window
+    // may not hold the keyboard yet, so keep asking for a few seconds
+    Timer
+    {
+        id: focusOnStart
+        interval: 150
+        repeat: true
+        running: true
+        property int tries: 0
+        onTriggered:
+        {
+            pass.forceActiveFocus();
+            tries++;
+            if (pass.activeFocus || tries > 20) stop();
+        }
+    }
+
     Connections
     {
         target: sddm
@@ -139,7 +156,9 @@ Rectangle
         radius: theme.radius
         color: theme.card
         border.width: 1
-        border.color: theme.surface
+        // the edge takes the accent while you type
+        border.color: pass.activeFocus ? theme.primary : theme.surface
+        Behavior on border.color { ColorAnimation { duration: 200 } }
         opacity: root.intro
         transform: Translate { id: shift }
 
@@ -375,13 +394,13 @@ Rectangle
         arrowColor: theme.subtext
     }
 
-    // power, bottom-right, text only until hovered
+    // power, bottom-right: quiet pills that light up on hover
     Row
     {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 32
-        spacing: 20
+        spacing: 8
 
         Repeater
         {
@@ -391,15 +410,28 @@ Rectangle
                 { label: "Shut down", action: "powerOff" }
             ]
 
-            Text
+            Rectangle
             {
                 id: power
-                color: powerArea.containsMouse ? theme.primary : theme.subtext
-                font.family: theme.sans
-                font.pixelSize: 14
-                text: modelData.label
+                width: powerLabel.implicitWidth + 24
+                height: 32
+                radius: theme.innerRadius
+                color: powerArea.containsMouse ? theme.hover : "transparent"
+                border.width: 1
+                border.color: powerArea.containsMouse ? theme.primary : "transparent"
 
                 Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                Text
+                {
+                    id: powerLabel
+                    anchors.centerIn: parent
+                    color: powerArea.containsMouse ? theme.primary : theme.subtext
+                    font.family: theme.sans
+                    font.pixelSize: 14
+                    text: modelData.label
+                }
 
                 MouseArea
                 {
