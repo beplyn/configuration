@@ -17,11 +17,13 @@ PanelWindow {
     }
     margins {
         // below the bar, on the same gap as the panels
-        top: Theme.gap * 2 + 26
+        top: Theme.gap * 2 + Theme.barHeight
         right: Theme.gap * 2
     }
     implicitWidth: 260
     implicitHeight: column.implicitHeight
+    // measure from the screen's top edge, not below waybar's reserved space
+    exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     color: "transparent"
 

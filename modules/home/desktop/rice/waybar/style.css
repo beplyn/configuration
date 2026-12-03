@@ -26,6 +26,7 @@ window#waybar > box
 .modules-center,
 .modules-right
 {
+  min-height: @barHeight@px;
   margin: 0 4px;
   padding: 0 6px;
   background: alpha(@background, 0.80);
@@ -101,7 +102,7 @@ window#waybar > box
   color: @subtext;
 }
 
-/* --- centre island ------------------------------------------------------------ */
+/* --- centre island --------------------------------------------------------- */
 
 #clock
 {
