@@ -4,15 +4,18 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// floating card under waybar; outside clicks or Esc close it
+// A dynamic island: a pill over the bar that stretches into the card when
+// open and folds back into the pill when closed. Outside clicks or Esc close it.
 PanelWindow {
     id: root
 
     // Key in Panels.current.
     required property string name
-    // Where the card hangs from waybar: Qt.AlignLeft, AlignHCenter or AlignRight.
+    // Where the island sits on the bar: Qt.AlignLeft, AlignHCenter or AlignRight.
     property int align: Qt.AlignRight
     property int cardWidth: 400
+    // the pill's width before it opens
+    property int compactWidth: 140
     property alias spacing: body.spacing
     default property alias content: body.data
 
@@ -30,7 +33,8 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.namespace: "haku-" + name
-    WlrLayershell.layer: WlrLayer.Top
+    // over the bar, so the island can grow across it
+    WlrLayershell.layer: WlrLayer.Overlay
     // not exclusive, or waybar goes dead while a panel is open
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -51,35 +55,35 @@ PanelWindow {
     Rectangle {
         id: card
 
-        x: root.align === Qt.AlignLeft ? Theme.gap
-            : root.align === Qt.AlignRight ? parent.width - width - Theme.gap
+        // the island grows from its spot on the bar, the same edge it sits on
+        x: root.align === Qt.AlignLeft ? Theme.gap * 2
+            : root.align === Qt.AlignRight ? parent.width - width - Theme.gap * 2
             : Math.round((parent.width - width) / 2)
-        // hangs below the bar, grows out of its top edge like a dynamic island
-        y: Theme.gap * 2 + Theme.barHeight
-        width: root.cardWidth
-        height: Math.min(body.implicitHeight + Theme.pad * 2, parent.height - y - Theme.gap)
+        y: Theme.gap
+        width: root.open ? root.cardWidth : root.compactWidth
+        height: root.open
+            ? Math.min(body.implicitHeight + Theme.pad * 2, parent.height - y - Theme.gap)
+            : Theme.barHeight
 
-        radius: Theme.islandRadius
+        // a pill when closed, a card when open
+        radius: root.open ? Theme.islandRadius : Theme.barHeight / 2
         color: Theme.cardColor
         border.color: Theme.cardBorder
         border.width: Theme.borderWidth
         clip: true
 
         opacity: root.open ? 1 : 0
-        scale: root.open ? 1 : 0.6
-        transformOrigin: Item.Top
 
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-        Behavior on y {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
-        }
-        // a little overshoot as it settles, like the island springing open
-        Behavior on scale {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+        Behavior on width {
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
         }
         Behavior on height {
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
+        }
+        Behavior on radius {
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic }
+        }
+        Behavior on opacity {
             NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
 
@@ -96,6 +100,12 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: Theme.pad
             spacing: Theme.gapMd
+            // the contents arrive once the island has mostly opened
+            opacity: root.open ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+            }
         }
     }
 }
