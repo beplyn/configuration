@@ -44,12 +44,22 @@ PanelWindow {
         easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
         easing.overshoot: 0.6
     }
-    onOpenChanged: morph.restart()
+    onOpenChanged: {
+        morph.restart()
+        settle.restart()
+    }
+
+    // a finished morph always lands on its end state, so a panel can't be left
+    // half open
+    Timer {
+        id: settle
+        interval: Theme.slow + 80
+        onTriggered: root.progress = root.open ? 1 : 0
+    }
 
     screen: Panels.screen
-    // always mapped, so the morph animates both ways; clicks pass through it
-    // while closed (see mask)
-    visible: true
+    // mapped while open or still settling, so closed panels take no clicks
+    visible: root.open || root.progress > 0.02
     anchors {
         top: true
         bottom: true
@@ -128,7 +138,10 @@ PanelWindow {
 
         ColumnLayout {
             id: body
-            anchors.fill: parent
+            // its own height, not the card's: the card takes its size from this
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.margins: Theme.pad
             spacing: Theme.gapMd
             // the contents arrive once the card is mostly open, and leave first
