@@ -19,6 +19,8 @@ PanelWindow {
     property string islandText: ""
     // the island's width when it has no text
     property int compactWidth: 56
+    // take every key while open (menus opened from a bind, with no click first)
+    property bool exclusiveKeys: false
     property alias spacing: body.spacing
     default property alias content: body.data
 
@@ -77,7 +79,11 @@ PanelWindow {
     // over the bar, so the card can grow across it
     WlrLayershell.layer: WlrLayer.Overlay
     // not exclusive, or waybar goes dead while a panel is open
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // on demand: a click gives the card the keys. exclusive (keybind-opened menus):
+    // the keys go to it as soon as it opens
+    WlrLayershell.keyboardFocus: open
+        ? (root.exclusiveKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
+        : WlrKeyboardFocus.None
 
     // open: the whole screen takes clicks, to close; closed: none do
     mask: Region {

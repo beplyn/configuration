@@ -1,18 +1,23 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import qs.services
+import qs.widgets
 
-// Session menu: arrows/Tab move, Enter or a letter picks, Escape cancels.
-// Log out, reboot and shut down ask twice.
-PanelWindow {
+// Session menu, a dynamic island: arrows or Tab move, Enter or a letter picks,
+// Escape cancels. Log out, reboot and shut down ask twice.
+Panel {
     id: root
 
-    readonly property bool open: Panels.current === "power"
+    name: "power"
+    align: Qt.AlignRight
+    cardWidth: 300
+    compactWidth: 56
+    // opened from a keybind, so it needs the keys without a click first
+    exclusiveKeys: true
 
     property int current: 0
-    // Index waiting for its second press, or -1.
+    // the row waiting for its second press, or -1
     property int armed: -1
 
     readonly property var actions: [
@@ -42,49 +47,21 @@ PanelWindow {
     onOpenChanged: {
         current = 0
         armed = -1
+        if (open) keys.forceActiveFocus()
     }
 
-    screen: Panels.screen
-    visible: open || backdrop.opacity > 0
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
-    exclusiveZone: -1
-    color: "transparent"
+    // the key handling lives in a focus scope inside the card, so it gets the keys
+    FocusScope {
+        id: keys
+        Layout.fillWidth: true
+        implicitHeight: list.implicitHeight
 
-    WlrLayershell.namespace: "haku-power"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    mask: Region {
-        item: root.open ? backdrop : null
-    }
-    BackgroundEffect.blurRegion: Region {
-        item: root.open ? backdrop : null
-    }
-
-    Rectangle {
-        id: backdrop
-        anchors.fill: parent
-        color: Theme.alpha(Theme.background, 0.55)
-        opacity: root.open ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-
-        focus: root.open
-        Keys.onEscapePressed: Panels.close()
-        Keys.onLeftPressed: root.select(root.current - 1)
-        Keys.onRightPressed: root.select(root.current + 1)
+        Keys.onUpPressed: root.select(root.current - 1)
+        Keys.onDownPressed: root.select(root.current + 1)
         Keys.onTabPressed: root.select(root.current + 1)
         Keys.onBacktabPressed: root.select(root.current - 1)
         Keys.onReturnPressed: root.choose(root.current)
         Keys.onEnterPressed: root.choose(root.current)
-        Keys.onSpacePressed: root.choose(root.current)
         Keys.onPressed: e => {
             const i = root.actions.findIndex(a => a.key === e.text.toUpperCase())
             if (i < 0) return
@@ -92,160 +69,118 @@ PanelWindow {
             e.accepted = true
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: Panels.close()
-        }
-
         ColumnLayout {
-            id: content
-            anchors.centerIn: parent
-            spacing: Theme.gapXl
+            id: list
+            width: parent.width
+            spacing: Theme.gapSm
 
-            opacity: root.open ? 1 : 0
-            scale: root.open ? 1 : 0.94
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+            // --- who, and how long ---------------------------------------
+            Text {
+                Layout.fillWidth: true
+                text: "Goodbye, " + (Quickshell.env("USER") ?? "")
+                color: Theme.foreground
+                font.family: Theme.font
+                font.pointSize: Theme.popupFontSize + 4
+                font.bold: true
             }
-            Behavior on scale {
-                NumberAnimation { duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
-            }
-
-            // --- header ---------------------------------------------------
-            ColumnLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: Theme.gapXs
-
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "Goodbye, " + (Quickshell.env("USER") ?? "")
-                    color: Theme.foreground
-                    font.family: Theme.font
-                    font.pointSize: Theme.popupFontSize + 10
-                    font.bold: true
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Icons.uptime + "  up " + Stats.uptime
-                    color: Theme.subtext
-                    font.family: Theme.font
-                    font.pointSize: Theme.popupFontSize
-                }
+            Text {
+                Layout.fillWidth: true
+                Layout.bottomMargin: Theme.gapXs
+                text: Icons.uptime + "  up " + Stats.uptime
+                color: Theme.subtext
+                font.family: Theme.font
+                font.pointSize: Theme.popupFontSize - 1
             }
 
-            // --- actions --------------------------------------------------
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                spacing: Theme.padMd
+            // --- actions: one row each -------------------------------------
+            Repeater {
+                model: root.actions
 
-                Repeater {
-                    model: root.actions
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool selected: root.current === index
+                    readonly property bool isArmed: root.armed === index
 
-                    Rectangle {
-                        id: tile
-                        required property var modelData
-                        required property int index
-                        readonly property bool selected: root.current === index
-                        readonly property bool isArmed: root.armed === index
-                        readonly property color tint: modelData.tint
+                    Layout.fillWidth: true
+                    implicitHeight: 52
+                    radius: Theme.innerRadius
+                    color: isArmed ? modelData.tint
+                        : selected ? Theme.alpha(modelData.tint, 0.14)
+                        : "transparent"
+                    border.width: Theme.borderWidth
+                    border.color: selected ? modelData.tint : "transparent"
 
-                        implicitWidth: 132
-                        implicitHeight: 148
-                        radius: Theme.radius
-                        color: isArmed ? tint
-                            : selected ? Theme.alpha(tint, 0.18)
-                            : Theme.cardColor
-                        border.width: selected ? Theme.borderWidthStrong : Theme.borderWidth
-                        border.color: selected ? tint : Theme.cardBorder
-                        scale: mouse.pressed ? 0.96 : selected ? 1.04 : 1
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.fast }
+                    }
 
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.fast }
-                        }
-                        Behavior on border.color {
-                            ColorAnimation { duration: Theme.fast }
-                        }
-                        Behavior on scale {
-                            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-                        }
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.padSm
+                        anchors.rightMargin: Theme.padSm
+                        spacing: Theme.gapMd
 
-                        ColumnLayout {
-                            anchors.centerIn: parent
-                            spacing: Theme.padSm
-
-                            // glyph in a soft disc
-                            Rectangle {
-                                Layout.alignment: Qt.AlignHCenter
-                                implicitWidth: 64
-                                implicitHeight: 64
-                                radius: height / 2
-                                color: tile.isArmed ? Theme.alpha(Theme.background, 0.2)
-                                    : Theme.alpha(tile.tint, tile.selected ? 0.25 : 0.12)
-
-                                Behavior on color {
-                                    ColorAnimation { duration: Theme.fast }
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: tile.modelData.icon
-                                    horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    color: tile.isArmed ? Theme.background : tile.tint
-                                    font.family: Theme.font
-                                    font.pointSize: Theme.iconXl
-                                }
-                            }
+                        // the glyph in a soft disc
+                        Rectangle {
+                            implicitWidth: 34
+                            implicitHeight: 34
+                            radius: height / 2
+                            color: row.isArmed ? Theme.alpha(Theme.background, 0.2)
+                                : Theme.alpha(row.modelData.tint, 0.14)
 
                             Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: tile.isArmed ? "Confirm?" : tile.modelData.label
-                                color: tile.isArmed ? Theme.background : Theme.foreground
+                                anchors.centerIn: parent
+                                text: row.modelData.icon
+                                color: row.isArmed ? Theme.background : row.modelData.tint
                                 font.family: Theme.font
-                                font.pointSize: Theme.popupFontSize + 1
-                                font.bold: true
-                            }
-
-                            // key hint
-                            Rectangle {
-                                Layout.alignment: Qt.AlignHCenter
-                                implicitWidth: 22
-                                implicitHeight: 20
-                                radius: Theme.innerRadius
-                                color: tile.isArmed ? Theme.alpha(Theme.background, 0.2) : Theme.well
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: tile.modelData.key
-                                    color: tile.isArmed ? Theme.background : Theme.subtext
-                                    font.family: Theme.font
-                                    font.pointSize: Theme.popupFontSize - 2
-                                    font.bold: true
-                                }
+                                font.pointSize: Theme.iconMd
                             }
                         }
 
-                        MouseArea {
-                            id: mouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: root.select(tile.index)
-                            onClicked: root.choose(tile.index)
+                        Text {
+                            Layout.fillWidth: true
+                            text: row.isArmed ? "Press again to " + row.modelData.verb : row.modelData.label
+                            elide: Text.ElideRight
+                            color: row.isArmed ? Theme.background : Theme.foreground
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize
+                            font.bold: true
                         }
+
+                        // the key that picks it
+                        Text {
+                            text: row.modelData.key
+                            color: row.isArmed ? Theme.background : Theme.muted
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize - 2
+                            font.bold: true
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: root.select(row.index)
+                        onClicked: root.choose(row.index)
                     }
                 }
             }
 
             // --- hint -----------------------------------------------------
             Text {
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.gapXs
+                horizontalAlignment: Text.AlignHCenter
                 text: root.armed >= 0
-                    ? "Press again to " + root.actions[root.armed].verb + "  ·  Esc to cancel"
-                    : "←/→ select  ·  Enter or letter to pick  ·  Esc to cancel"
+                    ? "Press again to confirm  ·  Esc to cancel"
+                    : "↑ ↓ select  ·  Enter or a letter  ·  Esc"
                 color: root.armed >= 0 ? root.actions[root.armed].tint : Theme.subtext
                 font.family: Theme.font
-                font.pointSize: Theme.popupFontSize - 1
+                font.pointSize: Theme.popupFontSize - 2
+                wrapMode: Text.WordWrap
             }
         }
     }
