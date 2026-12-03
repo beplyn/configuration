@@ -23,6 +23,7 @@ window#waybar > box
 }
 
 .modules-left,
+.modules-center,
 .modules-right
 {
   min-height: @barHeight@px;
@@ -38,6 +39,7 @@ window#waybar > box
 #custom-launcher,
 #workspaces,
 #window,
+#clock,
 #custom-recorder,
 #privacy,
 #tray,
@@ -98,6 +100,15 @@ window#waybar > box
 #window
 {
   color: @subtext;
+}
+
+/* --- centre island --------------------------------------------------------- */
+
+#clock
+{
+  color: @foreground;
+  font-weight: 600;
+  padding: 0 14px;
 }
 
 /* --- right island ----------------------------------------------------------- */

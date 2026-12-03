@@ -80,14 +80,15 @@ in
       margin-right = t.gaps;
       spacing = 2;
 
-      # the centre is empty: the clock is Quickshell's own island (calendar/CalendarPanel.qml)
+      # the clock alone in the middle, so music starting or a recording
+      # can't push it off centre
       modules-left =
       [
         "custom/launcher"
         "ext/workspaces"
         "hyprland/window"
       ];
-      modules-center = [ ];
+      modules-center = [ "clock" ];
       modules-right =
       [
         "custom/recorder"
@@ -299,6 +300,13 @@ in
         };
         on-click = ipc "notifications" "toggle" [ ];
         on-click-right = ipc "notifications" "toggleDnd" [ ];
+      };
+
+      clock =
+      {
+        format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
+        tooltip = false;
+        on-click = panel "calendar";
       };
 
       "custom/control" =
