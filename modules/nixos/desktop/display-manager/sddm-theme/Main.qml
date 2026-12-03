@@ -16,19 +16,8 @@ Rectangle
     Behavior on intro { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
     Component.onCompleted: intro = 1
 
-    // where the accent goes: 0 on focus only, 1 also on the name and submit, 2 on the edges too
-    // (F1, F2, F3 switch it live in sddm-preview; the password field takes the other keys)
-    property int accentMode: 0
-    Keys.onPressed: (event) =>
-    {
-        if (event.key === Qt.Key_F1) root.accentMode = 0;
-        else if (event.key === Qt.Key_F2) root.accentMode = 1;
-        else if (event.key === Qt.Key_F3) root.accentMode = 2;
-        else return;
-        event.accepted = true;
-    }
-
     property int current: Math.max(0, userModel.lastIndex)
+    property int pendingStep: 0
     property bool busy: false
     property bool failed: false
 
@@ -47,10 +36,17 @@ Rectangle
         return real ? String(real) : nameAt(i);
     }
 
+    // the switch plays out: the avatar and name shrink away, the next user comes in
     function cycle(step)
     {
         if (userModel.count < 2) return;
-        current = (current + step + userModel.count) % userModel.count;
+        pendingStep = step;
+        switchAnim.restart();
+    }
+
+    function applyStep()
+    {
+        current = (current + pendingStep + userModel.count) % userModel.count;
         root.failed = false;
         pass.forceActiveFocus();
     }
@@ -180,7 +176,7 @@ Rectangle
         color: theme.card
         border.width: 1
         // the edge takes the accent while you type
-        border.color: (root.accentMode === 2 || pass.activeFocus) ? theme.primary : theme.surface
+        border.color: pass.activeFocus ? theme.primary : theme.surface
         Behavior on border.color { ColorAnimation { duration: 200 } }
         opacity: root.intro
         transform: Translate { id: shift }
@@ -192,6 +188,24 @@ Rectangle
             NumberAnimation { target: shift; property: "x"; to: -12; duration: 50 }
             NumberAnimation { target: shift; property: "x"; to: 8; duration: 50 }
             NumberAnimation { target: shift; property: "x"; to: 0; duration: 50 }
+        }
+
+        // the user switch: the avatar and name shrink and fade, the next user springs in
+        SequentialAnimation
+        {
+            id: switchAnim
+
+            ParallelAnimation
+            {
+                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InCubic }
+                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 0.9; duration: 110; easing.type: Easing.InCubic }
+            }
+            ScriptAction { script: root.applyStep() }
+            ParallelAnimation
+            {
+                NumberAnimation { targets: [avatar, userLabel]; property: "opacity"; to: 1; duration: 240; easing.type: Easing.OutCubic }
+                NumberAnimation { targets: [avatar, userLabel]; property: "scale"; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 0.6 }
+            }
         }
 
         Column
@@ -274,7 +288,7 @@ Rectangle
                     font.pixelSize: 26
                     font.bold: true
                     elide: Text.ElideRight
-                    color: root.accentMode >= 1 ? theme.primary : theme.foreground
+                    color: theme.primary
                     text: root.labelAt(root.current)
                 }
 
@@ -310,7 +324,7 @@ Rectangle
                 radius: theme.innerRadius
                 color: theme.mantle
                 border.width: 1
-                border.color: (root.accentMode === 2 || pass.activeFocus) ? theme.primary : theme.surface
+                border.color: pass.activeFocus ? theme.primary : theme.surface
 
                 Behavior on border.color { ColorAnimation { duration: 150 } }
 
@@ -358,14 +372,15 @@ Rectangle
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
                     anchors.rightMargin: 8
-                    color: (root.accentMode >= 1 || submitArea.containsMouse || root.busy) ? theme.primary : theme.surface
+                    color: theme.primary
+                    scale: submitArea.pressed ? 0.94 : (submitArea.containsMouse ? 1.08 : 1)
 
-                    Behavior on color { ColorAnimation { duration: 150 } }
+                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
 
                     Text
                     {
                         anchors.centerIn: parent
-                        color: (submitArea.containsMouse || root.busy) ? theme.background : theme.subtext
+                        color: theme.background
                         font.family: theme.sans
                         font.pixelSize: 18
                         text: root.busy ? "…" : "→"
@@ -392,6 +407,8 @@ Rectangle
                 font.family: theme.sans
                 font.pixelSize: 15
                 text: root.busy ? "Logging in" : root.failed ? "Wrong password" : keyboard.capsLock ? "Caps Lock is on" : ""
+
+                Behavior on color { ColorAnimation { duration: 200 } }
             }
 
             // the session, a quiet row
@@ -436,9 +453,11 @@ Rectangle
                         color: powerArea.containsMouse ? theme.hover : "transparent"
                         border.width: 1
                         border.color: powerArea.containsMouse ? theme.primary : "transparent"
+                        scale: powerArea.pressed ? 0.96 : 1
 
                         Behavior on color { ColorAnimation { duration: 150 } }
                         Behavior on border.color { ColorAnimation { duration: 150 } }
+                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                         Text
                         {
