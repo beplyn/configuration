@@ -17,7 +17,7 @@ PanelWindow {
     }
     margins {
         // below the bar, on the same gap as the panels
-        top: Theme.gap * 2 + 26
+        top: Theme.gap * 2 + Theme.barHeight
         right: Theme.gap * 2
     }
     implicitWidth: 260

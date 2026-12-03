@@ -73,8 +73,8 @@ in
     {
       layer = "top";
       position = "top";
-      # floats on the window gap, from the top and the sides; 34 clears the modules' minimum
-      height = 34;
+      # floats on the window gap, from the top and the sides
+      height = t.barHeight;
       margin-top = t.gaps;
       margin-left = t.gaps;
       margin-right = t.gaps;

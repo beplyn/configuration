@@ -11,7 +11,7 @@ Panel {
 
     name: "calendar"
     align: Qt.AlignHCenter
-    cardWidth: 380
+    cardWidth: 340
     spacing: Theme.gapMd
 
     SystemClock {

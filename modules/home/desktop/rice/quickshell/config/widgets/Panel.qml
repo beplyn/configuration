@@ -39,7 +39,7 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Region {
         item: root.open ? card : null
-        radius: Theme.radius
+        radius: Theme.islandRadius
     }
 
     MouseArea {
@@ -54,18 +54,19 @@ PanelWindow {
         x: root.align === Qt.AlignLeft ? Theme.gap
             : root.align === Qt.AlignRight ? parent.width - width - Theme.gap
             : Math.round((parent.width - width) / 2)
-        y: Theme.gap + (root.open ? 0 : -16)
+        // hangs below the bar, grows out of its top edge like a dynamic island
+        y: Theme.gap * 2 + Theme.barHeight
         width: root.cardWidth
-        height: Math.min(body.implicitHeight + Theme.pad * 2, parent.height - Theme.gap * 2)
+        height: Math.min(body.implicitHeight + Theme.pad * 2, parent.height - y - Theme.gap)
 
-        radius: Theme.radius
+        radius: Theme.islandRadius
         color: Theme.cardColor
         border.color: Theme.cardBorder
         border.width: Theme.borderWidth
         clip: true
 
         opacity: root.open ? 1 : 0
-        scale: root.open ? 1 : 0.98
+        scale: root.open ? 1 : 0.6
         transformOrigin: Item.Top
 
         Behavior on opacity {
@@ -74,8 +75,9 @@ PanelWindow {
         Behavior on y {
             NumberAnimation { duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
         }
+        // a little overshoot as it settles, like the island springing open
         Behavior on scale {
-            NumberAnimation { duration: Theme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
         }
         Behavior on height {
             NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
