@@ -44,12 +44,13 @@ Panel {
     onOpenChanged: {
         current = 0
         armed = -1
-        if (open) keys.forceActiveFocus()
     }
 
-    // the key handling lives in a focus scope inside the card, so it gets the keys
+    // the key handling lives in a focus scope inside the card. Its focus is
+    // declared, so it holds the keys whenever the menu is open and the window is active
     FocusScope {
         id: keys
+        focus: root.open
         Layout.fillWidth: true
         implicitHeight: list.implicitHeight
 
