@@ -5,7 +5,8 @@ import Quickshell.Wayland
 import qs.services
 
 // A dynamic island. Opened, it grows out of its spot on the bar, the same
-// size as the bar's island there, into a card. Outside clicks or Esc close it.
+// size as the bar's island there, into a card; closed, it shrinks back into
+// it. Outside clicks or Esc close it.
 PanelWindow {
     id: root
 
@@ -22,14 +23,32 @@ PanelWindow {
     default property alias content: body.data
 
     readonly property bool open: Panels.current === name
+    // 0 when closed (inside the bar's island), 1 when open (the full card)
+    property real progress: 0
+
     // a bar island is 6px of padding, 14px of module padding, on each side
     readonly property int islandWidth: islandText !== ""
         ? islandMeasure.implicitWidth + 40
         : compactWidth
+    readonly property int islandHeight: Theme.barHeight
+    readonly property int cardHeight: Math.min(body.implicitHeight + Theme.pad * 2,
+        root.height - Theme.gap * 3 - islandHeight)
+
+    // one animation for both directions: opening springs out, closing settles in
+    NumberAnimation {
+        id: morph
+        target: root
+        property: "progress"
+        to: root.open ? 1 : 0
+        duration: Theme.slow
+        easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
+        easing.overshoot: 0.6
+    }
+    onOpenChanged: morph.restart()
 
     screen: Panels.screen
-    // always mapped, so the grow and the shrink both animate; clicks pass
-    // through it while closed (see mask)
+    // always mapped, so the morph animates both ways; clicks pass through it
+    // while closed (see mask)
     visible: true
     anchors {
         top: true
@@ -58,7 +77,7 @@ PanelWindow {
         height: 0
     }
     BackgroundEffect.blurRegion: Region {
-        item: root.open ? card : null
+        item: root.progress > 0 ? card : null
         radius: Theme.radius
     }
 
@@ -80,15 +99,13 @@ PanelWindow {
     Rectangle {
         id: card
 
+        width: root.islandWidth + (root.cardWidth - root.islandWidth) * root.progress
+        height: root.islandHeight + (root.cardHeight - root.islandHeight) * root.progress
         // the same spot as the bar's island, growing down from it
         x: root.align === Qt.AlignLeft ? Theme.gap * 2
             : root.align === Qt.AlignRight ? parent.width - width - Theme.gap * 2
             : Math.round((parent.width - width) / 2)
         y: Theme.gap
-        width: root.open ? root.cardWidth : root.islandWidth
-        height: root.open
-            ? Math.min(body.implicitHeight + Theme.pad * 2, parent.height - y - Theme.gap)
-            : Theme.barHeight
 
         // the bar islands' own corners and fill, so it reads as one of them
         radius: Theme.radius
@@ -97,31 +114,9 @@ PanelWindow {
         border.width: Theme.borderWidth
         clip: true
 
-        opacity: root.open ? 1 : 0
-
-        // opening springs out of the island; closing settles back into it
-        Behavior on width {
-            NumberAnimation {
-                duration: Theme.slow
-                easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
-                easing.overshoot: 0.6
-            }
-        }
-        Behavior on height {
-            NumberAnimation {
-                duration: Theme.slow
-                easing.type: root.open ? Easing.OutBack : Easing.InOutCubic
-                easing.overshoot: 0.6
-            }
-        }
-        // opening shows at once, over the island; closing keeps the card
-        // solid while it shrinks, and only fades once it is back in the bar
-        Behavior on opacity {
-            SequentialAnimation {
-                PauseAnimation { duration: root.open ? 0 : Theme.slow }
-                NumberAnimation { duration: root.open ? 0 : Theme.fast; easing.type: Easing.OutCubic }
-            }
-        }
+        // solid from the start of opening (over the island); on closing it
+        // stays solid until it is back in the bar, then fades
+        opacity: root.open ? 1 : Math.min(1, root.progress / 0.3)
 
         focus: root.open
         Keys.onEscapePressed: Panels.close()
@@ -136,12 +131,8 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: Theme.pad
             spacing: Theme.gapMd
-            // the contents arrive once the card has opened
-            opacity: root.open ? 1 : 0
-
-            Behavior on opacity {
-                NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-            }
+            // the contents arrive once the card is mostly open, and leave first
+            opacity: Math.max(0, Math.min(1, (root.progress - 0.6) / 0.4))
         }
     }
 }
