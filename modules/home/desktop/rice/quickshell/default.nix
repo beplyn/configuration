@@ -188,6 +188,7 @@ let
         (num "radius" t.radius)
         (num "innerRadius" t.innerRadius)
         (num "border" t.border)
+        (num "barHeight" t.barHeight)
         (num "opacity" t.glass)
         (num "gap" t.gaps)
         (prop "bool" "laptop" (lib.boolToString laptop))

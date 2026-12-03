@@ -104,7 +104,7 @@ Rectangle
     {
         id: header
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.13 - (1 - root.intro) * 16
+        y: parent.height * 0.1 - (1 - root.intro) * 16
         spacing: 2
         opacity: root.intro
 
@@ -114,9 +114,9 @@ Rectangle
             anchors.horizontalCenter: parent.horizontalCenter
             color: theme.bright
             font.family: theme.mono
-            font.pixelSize: 96
+            font.pixelSize: 168
             font.bold: true
-            font.letterSpacing: -2
+            font.letterSpacing: -4
         }
 
         Text
@@ -125,7 +125,7 @@ Rectangle
             anchors.horizontalCenter: parent.horizontalCenter
             color: theme.subtext
             font.family: theme.sans
-            font.pixelSize: 18
+            font.pixelSize: 22
         }
     }
 
@@ -135,7 +135,7 @@ Rectangle
         width: 340
         height: content.height + 72
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - height / 2 + parent.height * 0.1 + (1 - root.intro) * 24
+        y: parent.height * 0.5 - height / 2 + parent.height * 0.24 + (1 - root.intro) * 24
         radius: theme.radius
         color: theme.card
         border.width: 1
