@@ -7,36 +7,36 @@ html body converse-root#conversejs,
 [data-bs-theme=light],
 [data-bs-theme=dark]
 {
-  --converse-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  --normal-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  --normal_font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  --heading-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  --branding-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --converse-font-sans-serif: "@sansFont@", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --normal-font: "@sansFont@", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --normal_font: "@sansFont@", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --heading-font: "@sansFont@", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --branding-font: "@sansFont@", system-ui, -apple-system, "Segoe UI", sans-serif !important;
   --converse-font-monospace: "JetBrains Mono", ui-monospace, monospace !important;
   --converse-border-radius: 14px !important;
-  --converse-body-bg: #11111b !important;
-  --converse-body-color: #cdd6f4 !important;
-  --background-color: #1e1e2e !important;
-  --foreground-color: #cdd6f4 !important;
-  --text-color: #cdd6f4 !important;
-  --secondary-color: #a6adc8 !important;
-  --primary-color: #cba6f7 !important;
-  --link-color: #89b4fa !important;
-  --chat-color: #89b4fa !important;
-  --muc-color: #f5c2e7 !important;
-  --info-color: #89dceb !important;
-  --danger-color: #f38ba8 !important;
-  --converse-emphasis-color: #cba6f7 !important;
-  --converse-btn-bg: #cba6f7 !important;
-  --converse-btn-color: #11111b !important;
-  --converse-btn-border-color: #cba6f7 !important;
-  --converse-btn-hover-bg: #b4befe !important;
-  --converse-btn-hover-color: #11111b !important;
-  --converse-btn-hover-border-color: #b4befe !important;
-  --converse-btn-active-bg: #b4befe !important;
-  --converse-btn-active-border-color: #b4befe !important;
-  --converse-list-group-color: #cdd6f4 !important;
-  --converse-list-group-active-color: #cba6f7 !important;
+  --converse-body-bg: @crust@ !important;
+  --converse-body-color: @foreground@ !important;
+  --background-color: @background@ !important;
+  --foreground-color: @foreground@ !important;
+  --text-color: @foreground@ !important;
+  --secondary-color: @subtext@ !important;
+  --primary-color: @accent@ !important;
+  --link-color: @blue@ !important;
+  --chat-color: @blue@ !important;
+  --muc-color: @pink@ !important;
+  --info-color: @sky@ !important;
+  --danger-color: @red@ !important;
+  --converse-emphasis-color: @accent@ !important;
+  --converse-btn-bg: @accent@ !important;
+  --converse-btn-color: @crust@ !important;
+  --converse-btn-border-color: @accent@ !important;
+  --converse-btn-hover-bg: @brightest@ !important;
+  --converse-btn-hover-color: @crust@ !important;
+  --converse-btn-hover-border-color: @brightest@ !important;
+  --converse-btn-active-bg: @brightest@ !important;
+  --converse-btn-active-border-color: @brightest@ !important;
+  --converse-list-group-color: @foreground@ !important;
+  --converse-list-group-active-color: @accent@ !important;
 }
 
 /* surfaces: cards, the login panel and the footer sit one step above the page */
@@ -44,9 +44,9 @@ html body converse-root#conversejs,
 #conversejs .modal-content,
 #conversejs .converse-centered-form
 {
-  background-color: #181825 !important;
-  color: #cdd6f4 !important;
-  border: 1px solid #313244 !important;
+  background-color: @shade@ !important;
+  color: @foreground@ !important;
+  border: 1px solid @mantle@ !important;
   border-radius: 18px !important;
 }
 
@@ -57,15 +57,15 @@ html body converse-root#conversejs,
 #conversejs converse-controlbox,
 #conversejs converse-login-form
 {
-  background-color: #181825 !important;
-  color: #cdd6f4 !important;
+  background-color: @shade@ !important;
+  color: @foreground@ !important;
 }
 
 #conversejs footer,
 #conversejs .blockquote-footer
 {
-  background-color: #11111b !important;
-  color: #6c7086 !important;
+  background-color: @crust@ !important;
+  color: @muted@ !important;
 }
 
 /* sponsor logos are black: lift them off the dark footer */
@@ -79,7 +79,7 @@ html body converse-root#conversejs,
 #conversejs .form-label,
 #conversejs .form-check-label
 {
-  color: #a6adc8 !important;
+  color: @subtext@ !important;
 }
 
 /* message bubbles: rounder, roomier */
@@ -100,7 +100,7 @@ html body converse-root#conversejs,
 
 #conversejs .list-group-item.active
 {
-  background-color: #313244;
+  background-color: @mantle@;
 }
 
 /* buttons: softer corners */
@@ -114,14 +114,14 @@ html body converse-root#conversejs,
 #conversejs .form-control,
 #conversejs .form-select
 {
-  background-color: #11111b !important;
-  border: 1px solid #313244 !important;
-  color: #cdd6f4 !important;
+  background-color: @crust@ !important;
+  border: 1px solid @mantle@ !important;
+  color: @foreground@ !important;
   border-radius: 12px;
 }
 
 #conversejs .form-control:focus
 {
-  border-color: #cba6f7 !important;
+  border-color: @accent@ !important;
   box-shadow: 0 0 0 0.2rem rgba(203, 166, 247, 0.25);
 }
