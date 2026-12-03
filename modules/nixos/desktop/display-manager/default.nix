@@ -57,10 +57,21 @@ let
     cp ${./sddm-theme/metadata.desktop} $dir/metadata.desktop
     cp ${./sddm-theme/theme.conf} $dir/theme.conf
   '';
+  # `sddm-preview`: the greeter in a window on this session, with the rice theme, to
+  # look at changes without logging out. Test mode: its login and power calls
+  # don't reach the system, but leave the power buttons alone all the same.
+  preview = pkgs.writeShellApplication
+  {
+    name = "sddm-preview";
+    text = ''
+      export QT_QPA_PLATFORM="''${QT_QPA_PLATFORM:-wayland}"
+      exec ${config.services.displayManager.sddm.package}/bin/sddm-greeter-qt6 --test-mode --theme ${theme}/share/sddm/themes/rice "$@"
+    '';
+  };
 in
 {
   # the greeter's cursor theme has to be installed system-wide, the same as the shell's
-  environment.systemPackages = [ theme config.stylix.cursor.package ];
+  environment.systemPackages = [ theme preview config.stylix.cursor.package ];
 
   # rebuild fills these (the greeter can't read homes); Stylix art until then
   systemd.tmpfiles.rules =

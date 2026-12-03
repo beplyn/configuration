@@ -31,7 +31,6 @@ let
         lutgen apply -p ${themeTable.${themeName}.scheme} -o "$out/$stem.jpg" "$src"
       done
     ''}
-    magick ${config.stylix.image} -quality 95 "$out/stylix.jpg"
     for img in "$out"/*.jpg; do
       magick "$img" -resize 640x360^ -gravity center -extent 640x360 -quality 85 "$out/thumbs/$(basename "$img")"
     done
@@ -81,9 +80,9 @@ in
     recursive = true;
   };
 
-  # until the first pick (rebuild's `wallpaper random`), the palette one
+  # until the first pick (rebuild's `wallpaper random`), the first recoloured one
   home.activation.wallpaper = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    [ -e "${cache}/current.jpg" ] || run ln -sfn "${cache}/stylix.jpg" "${cache}/current.jpg"
+    [ -e "${cache}/current.jpg" ] || run ln -sfn "$(find ${recoloured} -maxdepth 1 -name "*.jpg" | sort | head -n1)" "${cache}/current.jpg"
   '';
 
   # the sources in the checkout, so new ones land in the repo
