@@ -24,7 +24,7 @@ let
     fontDir = config.stylix.fonts.monospace.package;
     host = config.networking.hostName;
     font = config.stylix.fonts.monospace.name;
-    snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+    logo = "${config.themes.logo}";
     backgroundRgb = rgb p.background;
     accentRgb = rgb p.accent;
     subtextRgb = rgb p.subtext;
