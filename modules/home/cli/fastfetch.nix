@@ -13,7 +13,7 @@ in
       {
         type = "kitty-direct";
         source = "${config.themes.logo}/logo.png";
-        height = 20;
+        height = 14;
         padding.right = 3;
       };
 
