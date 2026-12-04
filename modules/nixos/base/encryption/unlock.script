@@ -136,21 +136,6 @@ fun refresh()
       bullets[i].SetPosition(bullet_x + i * bullet_step + dx, bullet_y, 6);
     }
 
-    if (flash > 0) flash--;
-    if ((flash > 0) != (flash_shown == 1))
-    {
-      flash_shown = (flash > 0);
-      if (flash_shown == 1) form.box.SetImage(box.error);
-      else form.box.SetImage(box.image);
-    }
-
-    # the newest dot pops in as you type
-    if (pop < 1 && bullet_n > 0)
-    {
-      pop = Math.Min(1, pop + 0.25);
-      bullets[bullet_n - 1].SetOpacity(fade * pop);
-    }
-
     set_fade(fade);
   }
 
@@ -190,10 +175,6 @@ fun password(prompt_text, count)
 {
   show_form(prompt_text);
 
-  # a new dot pops in; the older ones are already there
-  if (count > last_count) pop = 0;
-  last_count = count;
-
   # one dot per character; once the field is full, the newest stay visible
   max = Math.Int((box.image.GetWidth() - Math.Int(48 * s)) / (dot.size + Math.Int(8 * s)));
   shown = Math.Min(count, max);
@@ -227,11 +208,7 @@ Plymouth.SetDisplayQuestionFunction(question);
 # systemd status lines, e.g. a wrong passphrase, under the card; a wrong one also shakes the card
 fun show_message(text)
 {
-  if (form_shown == 1)
-  {
-    shake = 24;
-    flash = 24;
-  }
+  if (form_shown == 1) shake = 24;
   message.image = Image.Text(text, @warningRgb@, 1, font + " " + Math.Int(15 * s));
   message.sprite = Sprite(message.image);
   message.sprite.SetPosition(col_x + Math.Int(4 * s), card_top + card.h + Math.Int(16 * s), 5);
