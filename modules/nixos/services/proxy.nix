@@ -396,7 +396,10 @@ in
 
       # real client IP, taken from CF-Connecting-IP only when Cloudflare sent it;
       # $allowed_peer checks the actual peer
+      # buffers outside /tmp: nginx's private /tmp loses them, and uploads then 500
       commonHttpConfig = ''
+        client_body_temp_path /var/cache/nginx/client_body;
+        proxy_temp_path /var/cache/nginx/proxy;
         ${lib.concatMapStrings (ip: "set_real_ip_from ${ip};\n") cloudflareIPs}
         real_ip_header CF-Connecting-IP;
       ''
