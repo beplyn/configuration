@@ -15,9 +15,11 @@ bold="${bold:-$regular}"
 
 # ascii, latin-1, arrows, bullets: the whole font would take seconds to load
 range=0x20-0x7E,0xA0-0xFF,0x2190-0x21FF,0x2022-0x2022
-grub-mkfont -n Maple -s @px16@ -r "$range" -o maple-16.pf2 "$regular"
 grub-mkfont -n Maple -s @px20@ -r "$range" -o maple-20.pf2 "$regular"
-grub-mkfont -n Maple -s @px48@ -r "$range" -o maple-bold-48.pf2 "$bold"
+grub-mkfont -n Maple -s @px24@ -r "$range" -o maple-24.pf2 "$regular"
+grub-mkfont -n Maple -s @px28@ -r "$range" -o maple-28.pf2 "$regular"
+grub-mkfont -n Maple -s @px28@ -r "$range" -o maple-bold-28.pf2 "$bold"
+grub-mkfont -n Maple -s @px60@ -r "$range" -o maple-bold-60.pf2 "$bold"
 
 # slice <file> <name> <size> <corner>: cut a square into GRUB's nine box parts
 slice() {
@@ -85,20 +87,20 @@ icon() {
   magick -background none -fill "$3" -font "$regular" -pointsize 96 label:"$2" \
     -trim +repage -resize @px30@x@px30@ -gravity center -extent @px36@x@px36@ "PNG32:icons/$1.png"
 }
-icon nixos      $'' "@foreground@"
-icon submenu    $'' "@foreground@"
-icon efi        $'' "@foreground@"
-icon windows    $'' "@foreground@"
-icon gnu-linux  $'' "@foreground@"
-icon linux      $'' "@foreground@"
-icon os         $'' "@foreground@"
-icon arch       $'' "@foreground@"
-icon debian     $'' "@foreground@"
-icon ubuntu     $'' "@foreground@"
-icon fedora     $'' "@foreground@"
-icon manjaro    $'' "@foreground@"
-icon opensuse   $'' "@foreground@"
-icon gentoo     $'' "@foreground@"
-icon macosx     $'' "@foreground@"
+icon nixos      $'' "@subtext@"
+icon submenu    $'' "@subtext@"
+icon efi        $'' "@subtext@"
+icon windows    $'' "@subtext@"
+icon gnu-linux  $'' "@subtext@"
+icon linux      $'' "@subtext@"
+icon os         $'' "@subtext@"
+icon arch       $'' "@subtext@"
+icon debian     $'' "@subtext@"
+icon ubuntu     $'' "@subtext@"
+icon fedora     $'' "@subtext@"
+icon manjaro    $'' "@subtext@"
+icon opensuse   $'' "@subtext@"
+icon gentoo     $'' "@subtext@"
+icon macosx     $'' "@subtext@"
 
 cp "@themeTxt@" theme.txt
