@@ -19,6 +19,16 @@ let
     ];
     text = builtins.readFile ./session-watch.sh;
   };
+  startupTiming = pkgs.writeShellApplication
+  {
+    name = "startup-timing";
+    runtimeInputs = with pkgs;
+    [
+      coreutils
+      socat
+    ];
+    text = builtins.readFile ./startup-timing.sh;
+  };
 in
 {
   imports =
@@ -61,6 +71,8 @@ in
         "systemctl --user start hyprland-session.target"
         # the shutdown hook below misses a crash
         (lib.getExe sessionWatch)
+        # when each part of the start happens, in ~/.cache/hypr-startup.log
+        "${lib.getExe startupTiming} &"
       ];
     };
 
