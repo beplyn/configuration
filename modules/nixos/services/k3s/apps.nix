@@ -698,6 +698,7 @@ let
     # the recolor pod's ConfigMap, indented for the block scalar in manifests/recolor.yaml
     "recolor.py" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile ./recolor/recolor.py));
     "recolor.presets" = lib.concatStringsSep "\n    " (lib.splitString "\n" (builtins.readFile recolorPresets));
+    "presets.checksum" = builtins.hashFile "sha256" recolorPresets;
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
@@ -742,6 +743,16 @@ let
             | {(${builtins.toJSON name}): [.base00, .base01, .base02, .base03, .base04, .base05, .base06, .base07, .base08, .base09, .base0A, .base0B, .base0C, .base0D, .base0E, .base0F]}' \
         > parts/${name}.json
     '') themeTable)}
+    # every other base16 scheme Stylix ships, under its own name
+    for f in ${pkgs.base16-schemes}/share/themes/*.yaml; do
+      name=$(basename "$f" .yaml)
+      case " ${lib.concatStringsSep " " (lib.attrNames themeTable)} " in
+        *" $name "*) continue ;;
+      esac
+      yq -o json '.palette' "$f" \
+        | jq -c --arg name "$name" '{($name): [.base00, .base01, .base02, .base03, .base04, .base05, .base06, .base07, .base08, .base09, .base0A, .base0B, .base0C, .base0D, .base0E, .base0F]}' \
+        > "parts/scheme-$name.json"
+    done
     jq -s --arg default ${lib.escapeShellArg themeName} '{ default: $default, presets: add }' parts/*.json > $out
   '';
 
