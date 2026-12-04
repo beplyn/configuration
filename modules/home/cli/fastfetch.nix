@@ -11,15 +11,10 @@ in
     {
       logo =
       {
-        type = "builtin";
-        source = "NixOS";
+        type = "chafa";
+        source = "${config.themes.logo}/logo.png";
         height = 20;
         padding.right = 3;
-        color =
-        {
-          "1" = p.blue;
-          "2" = p.cyan;
-        };
       };
 
       display =
