@@ -30,8 +30,8 @@ in
     useOSProber = true;
     # anything with an EFI loader, found at boot time (USB sticks too)
     extraEntries = builtins.readFile ./grub-removable.cfg;
-    # the detected ones on top, the NixOS generations below them
-    extraEntriesBeforeNixOS = true;
+    # NixOS on top, the detected ones (USB sticks) below it
+    extraEntriesBeforeNixOS = false;
     theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
 
@@ -51,7 +51,7 @@ in
         prev.replaceVars
           (if baseNameOf (toString path) == "install-grub.pl" then
             prev.runCommand "install-grub.pl" { } ''
-              sed -e 's/@distroName@ - All configurations/previous generations/' ${path} > $out
+              sed -e 's/@distroName@ - All configurations/previous generations/' -e 's/@distroName@ - Configuration /generation /' ${path} > $out
             ''
           else path)
           args;
