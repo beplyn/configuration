@@ -1,0 +1,26 @@
+--- a/grub-core/normal/menu.c
++++ b/grub-core/normal/menu.c
+@@ -726,6 +726,7 @@
+ 	      break;
+ 
+ 	    case GRUB_TERM_KEY_UP:
++	    case 'k':
+ 	    case GRUB_TERM_CTRL | 'p':
+ 	    case '^':
+ 	      if (current_entry > 0)
+@@ -735,6 +736,7 @@
+ 
+ 	    case GRUB_TERM_CTRL | 'n':
+ 	    case GRUB_TERM_KEY_DOWN:
++	    case 'j':
+ 	    case 'v':
+ 	      if (current_entry < menu->size - 1)
+ 		current_entry++;
+@@ -759,6 +761,7 @@
+ 
+ 	    case '\n':
+ 	    case '\r':
++	    case ' ':
+ 	    case GRUB_TERM_KEY_RIGHT:
+ 	    case GRUB_TERM_CTRL | 'f':
+ 	      menu_fini ();

@@ -198,6 +198,10 @@ spec:
             - name: themes
               mountPath: /var/lib/gitea/custom/public/assets/css
               readOnly: true
+            # the logo and favicon, over Forgejo's custom assets dir too
+            - name: logo
+              mountPath: /var/lib/gitea/custom/public/assets/img
+              readOnly: true
           securityContext: *security
           resources:
             requests:
@@ -215,6 +219,10 @@ spec:
         - name: themes
           hostPath:
             path: "@forgejo.themes@"
+            type: Directory
+        - name: logo
+          hostPath:
+            path: "@forgejo.logo@"
             type: Directory
 ---
 apiVersion: v1

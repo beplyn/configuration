@@ -117,7 +117,8 @@
     ];
   };
 
-  environment.systemPackages = [ pkgs.kitty.terminfo pkgs.rsync ];
+  # kitty's terminfo for ssh, and both image CLIs: `kitten icat` (kitty protocol), `wezterm imgcat` (iTerm2 protocol)
+  environment.systemPackages = [ pkgs.kitty pkgs.kitty.terminfo pkgs.wezterm pkgs.rsync ];
 
   system.stateVersion = "27.05";
 }
