@@ -14,7 +14,7 @@ import urllib.request
 
 SEARCH = ("https://store.steampowered.com/search/results/"
           "?query=&start=0&count=100&specials=1&maxprice=free&cc=us&infinite=1&json=1")
-IPC = "http://127.0.0.1:1242/Api/Command/"
+IPC = "http://127.0.0.1:1242/Api/Command"
 PORT = 1242
 
 state_dir = os.environ.get("STATE_DIRECTORY", "/var/lib/asf-free")
@@ -57,8 +57,10 @@ def wait_for_port(timeout=30):
 
 
 def send(app_id):
-    command = urllib.parse.quote(f"addlicense ASF app/{app_id}", safe="")
-    with urllib.request.urlopen(IPC + command, data=b"", timeout=120) as resp:
+    body = json.dumps({"Command": f"addlicense ASF app/{app_id}"}).encode()
+    req = urllib.request.Request(IPC, data=body, method="POST",
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
         return resp.status, resp.read().decode(errors="replace")
 
 
