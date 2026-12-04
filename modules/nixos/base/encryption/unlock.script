@@ -120,15 +120,17 @@ fun password(prompt_text, count)
 {
   show_form(prompt_text);
 
-  # one dot per character; once the field is full, the newest stay visible
+  # one dot per character; once the field is full, the newest stay visible and the oldest scroll out
   max = Math.Int((box.image.GetWidth() - Math.Int(48 * s)) / (dot.size + Math.Int(8 * s)));
   shown = Math.Min(count, max);
+  first = count - shown;
   step = dot.size + Math.Int(8 * s);
   x = col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - (shown * step - Math.Int(8 * s)) / 2;
   bullets = null;
   for (i = 0; i < shown; i++)
   {
-    bullets[i] = Sprite(dot[0]);
+    # each dot keeps its palette colour from its place in the passphrase, so the colours keep changing
+    bullets[i] = Sprite(dot[(first + i) % 7]);
     bullets[i].SetPosition(x + i * step, card_top + Math.Int(70 * s) + (box.image.GetHeight() - dot.size) / 2, 6);
   }
 }
