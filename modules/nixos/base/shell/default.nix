@@ -1,11 +1,20 @@
 {
   config,
   lib,
+  pkgs,
   themes,
   headless,
   ...
 }:
 
+let
+  # kitten or wezterm, whichever the terminal provides on PATH
+  icat = pkgs.writeShellApplication
+  {
+    name = "icat";
+    text = builtins.readFile ./icat.sh;
+  };
+in
 {
   programs.fish =
   {
@@ -15,7 +24,6 @@
       g = "git";
       tree = "eza --icons --tree --color=auto";
       trel = "eza --icons --tree -a -I \".git\" --color=auto --level=2";
-      icat = "wezterm imgcat";
       gc = "sudo nix-collect-garbage ${config.nix.gc.options} && sudo /run/current-system/bin/switch-to-configuration boot";
       ll = "eza -la --icons";
       flu = "nix flake update && git add . && git commit -m \"flake update\"";
@@ -43,6 +51,8 @@
     '';
     interactiveShellInit = builtins.readFile ./init.fish;
   };
+  environment.systemPackages = [ icat ];
+
   # system-wide, fish skips the home session vars; beats nano's mkDefault
   environment.variables =
   {
