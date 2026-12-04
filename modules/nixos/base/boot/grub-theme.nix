@@ -22,7 +22,9 @@ let
   {
     inherit (screen) width height;
     host = config.networking.hostName;
-    fontDir = config.stylix.fonts.monospace.package;
+    # the menu's own font, JetBrains Mono Nerd Font (regular and bold files)
+    fontRegular = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf";
+    fontBold = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Bold.ttf";
     # the random wallpaper, picked and recoloured by rebuild (see flake.nix bootwall)
     bootImage = "${inputs.bootwall}/boot.png";
   };

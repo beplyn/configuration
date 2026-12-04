@@ -48,7 +48,7 @@ terminal-height: "@px480@"
   item_font = "Maple Regular @px28@"
   item_color = "@foreground@"
   selected_item_font = "Maple Bold @px28@"
-  selected_item_color = "@background@"
+  selected_item_color = "@foreground@"
   selected_item_pixmap_style = "select_*.png"
 
   icon_width = @px36@
