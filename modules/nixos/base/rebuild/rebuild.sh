@@ -28,12 +28,12 @@ while (( $# )); do
 done
 [ -f "$flake/hosts/$host/default.nix" ] || { err "no host $host in $flake/hosts"; exit 1; }
 
-# "catppuccin" as the argument: one of the catppuccin variants, at random
+# "catppuccin" as the argument: one of the catppuccin-* variants, at random (not the base one)
 if [ "$theme" = catppuccin ]; then
-  pool="$(nix eval --raw --impure --expr "let t = import $flake/lib/themes.nix; in builtins.concatStringsSep \"\\n\" (builtins.filter (n: builtins.match \"catppuccin.*\" n != null) (builtins.attrNames t))")"
+  pool="$(nix eval --raw --impure --expr "let t = import $flake/lib/themes.nix; in builtins.concatStringsSep \"\\n\" (builtins.filter (n: builtins.match \"catppuccin-.*\" n != null) (builtins.attrNames t))")"
   theme="$(printf '%s\n' "$pool" | shuf -n1)"
   [ -n "$theme" ] || { err "no catppuccin theme found in lib/themes.nix"; exit 1; }
-  info "catppuccin: $theme"
+  info "catppuccin: ${theme#catppuccin-}"
 fi
 
 # read_hidden VAR PROMPT: read -s with a * per character; backspace works
