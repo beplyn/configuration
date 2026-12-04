@@ -32,4 +32,14 @@ in
     extraEntries = builtins.readFile ./grub-removable.cfg;
     theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
+
+  # the boot menu in a window, to look at the theme without rebooting
+  environment.systemPackages =
+  [
+    (import ./grub-preview.nix
+    {
+      inherit pkgs subst screen;
+      theme = config.boot.loader.grub.theme;
+    })
+  ];
 }
