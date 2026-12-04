@@ -36,6 +36,6 @@ Scope {
     DeskWindow {
         atBottom: true
         atRight: true
-        NowPlaying {}
+        CommitMap {}
     }
 }
