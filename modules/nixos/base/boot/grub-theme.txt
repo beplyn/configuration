@@ -5,7 +5,7 @@ desktop-image: "background.png"
 desktop-image-scale-method: "crop"
 desktop-color: "@background@"
 
-terminal-font: "Maple Regular @px20@"
+terminal-font: "JetBrains Regular @px24@"
 terminal-box: "panel_*.png"
 terminal-left: "6%"
 terminal-top: "24%"
@@ -20,7 +20,7 @@ terminal-height: "@px480@"
   height = @px96@
   align = "left"
   text = "@host@"
-  font = "Maple Bold @px60@"
+  font = "JetBrains Bold @px60@"
   color = "@accent@"
 }
 
@@ -32,7 +32,7 @@ terminal-height: "@px480@"
   height = @px36@
   align = "left"
   text = "choose a system"
-  font = "Maple Regular @px24@"
+  font = "JetBrains Regular @px28@"
   color = "@subtext@"
 }
 
@@ -45,9 +45,9 @@ terminal-height: "@px480@"
   height = @px480@
   menu_pixmap_style = "panel_*.png"
 
-  item_font = "Maple Regular @px28@"
+  item_font = "JetBrains Regular @px36@"
   item_color = "@foreground@"
-  selected_item_font = "Maple Bold @px28@"
+  selected_item_font = "JetBrains Bold @px36@"
   selected_item_color = "@foreground@"
   selected_item_pixmap_style = "select_*.png"
 
@@ -84,10 +84,10 @@ terminal-height: "@px480@"
   left = 6%
   top = 24%+@px480@+@px44@
   width = @px400@
-  height = @px24@
+  height = @px36@
   align = "left"
   text = "booting in %d s"
-  font = "Maple Regular @px20@"
+  font = "JetBrains Regular @px24@"
   color = "@subtext@"
 }
 
@@ -96,9 +96,9 @@ terminal-height: "@px480@"
   left = 6%+@px24@
   top = 100%-@px56@
   width = 60%
-  height = @px24@
+  height = @px36@
   align = "left"
   text = "up/down select    enter boot    e edit    c console"
-  font = "Maple Regular @px20@"
+  font = "JetBrains Regular @px24@"
   color = "@muted@"
 }
