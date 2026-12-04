@@ -14,6 +14,7 @@ in
   imports =
   [
     ./apps.nix
+    ./asf-free
     ./backup
     ./glance.nix
   ];

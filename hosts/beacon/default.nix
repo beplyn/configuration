@@ -92,6 +92,8 @@
   xmpp.enable = true;
   # app state and the cluster to the backup disk, daily
   k3s.backup.enable = true;
+  # free-to-keep Steam games into ASF, every 6 hours
+  k3s.asfFree.enable = true;
   # Beszel and Scrutiny on the host, at metrics. and disks.
   monitoring.enable = true;
 
