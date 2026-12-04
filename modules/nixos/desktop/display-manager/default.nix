@@ -3,6 +3,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
@@ -48,11 +49,12 @@ let
         readonly property string mono: "${config.stylix.fonts.monospace.name}"
     }
   '';
-  # sddm looks for themes under share/sddm/themes
+  # sddm looks for themes under share/sddm/themes; the background is the boot wallpaper
   theme = pkgs.runCommand "sddm-theme-rice" { } ''
     dir=$out/share/sddm/themes/rice
     mkdir -p $dir
     cp ${./sddm-theme/Main.qml} $dir/Main.qml
+    cp ${inputs.bootwall}/boot.png $dir/background.png
     cp ${themeQml} $dir/Theme.qml
     cp ${./sddm-theme/metadata.desktop} $dir/metadata.desktop
     cp ${./sddm-theme/theme.conf} $dir/theme.conf
@@ -86,13 +88,6 @@ in
 {
   # the greeter's cursor theme has to be installed system-wide, the same as the shell's
   environment.systemPackages = [ theme preview config.stylix.cursor.package ];
-
-  # rebuild fills these (the greeter can't read homes); Stylix art until then
-  systemd.tmpfiles.rules =
-  [
-    "d /var/lib/wallpaper 0755 root root -"
-    "C /var/lib/wallpaper/current.jpg 0644 root root - ${config.stylix.image}"
-  ];
 
   # weston reads the cursor from its environment, not from sddm's config
   systemd.services.display-manager.environment =

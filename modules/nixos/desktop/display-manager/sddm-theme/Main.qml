@@ -189,7 +189,8 @@ Rectangle
     {
         id: wallpaper
         anchors.fill: parent
-        source: "file:///var/lib/wallpaper/current.jpg"
+        // the boot wallpaper, as GRUB and LUKS show it
+        source: Qt.resolvedUrl("background.png")
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: root.intro
@@ -203,7 +204,7 @@ Rectangle
         width: 32
         height: 32
         opacity: 0
-        property string src: "file:///var/lib/wallpaper/current.jpg"
+        property string src: Qt.resolvedUrl("background.png")
         Component.onCompleted: loadImage(src)
 
         onImageLoaded: requestPaint()
