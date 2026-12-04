@@ -22,11 +22,18 @@ DeskCard {
         for (let i = 0; i < weeks * 7; i++) {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - (weeks - 1) * 7 - wd)
             const key = Qt.formatDate(d, "yyyy-MM-dd")
-            out.push({ future: d > now, count: counts[key] || 0 })
+            out.push({ date: d, future: d > now, count: counts[key] || 0 })
         }
         return out
     }
     readonly property int total: cells.reduce((sum, c) => sum + c.count, 0)
+    // the cell under the mouse, or null
+    property var hovered: null
+
+    function dayLabel(c) {
+        const n = c.count === 1 ? "commit" : "commits"
+        return c.count + " " + n + " on " + Qt.formatDate(c.date, "ddd d MMM yyyy")
+    }
 
     function cellColor(c) {
         if (c.future) return "transparent"
@@ -61,13 +68,25 @@ DeskCard {
                 height: root.cell
                 radius: 2
                 color: root.cellColor(modelData)
+                border.width: 1
+                border.color: root.hovered === modelData ? Theme.foreground : "transparent"
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !parent.modelData.future
+                    hoverEnabled: true
+                    onEntered: root.hovered = parent.modelData
+                    onExited: root.hovered = null
+                }
             }
         }
     }
 
     Text {
-        text: root.total + " in the last " + root.weeks + " weeks"
-        color: Theme.subtext
+        Layout.fillWidth: true
+        text: root.hovered ? root.dayLabel(root.hovered) : root.total + " in the last " + root.weeks + " weeks"
+        elide: Text.ElideRight
+        color: root.hovered ? Theme.foreground : Theme.subtext
         font.family: Theme.font
         font.pointSize: Theme.micro
     }

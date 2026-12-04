@@ -14,6 +14,8 @@ PanelWindow {
     property bool atBottom: false
     property bool atLeft: false
     property bool atRight: false
+    // takes the mouse (hover, clicks) instead of passing it through to the wallpaper
+    property bool interactive: false
     default property alias content: column.data
 
     screen: Quickshell.screens[0] ?? null
@@ -41,7 +43,8 @@ PanelWindow {
     // bottom, not background: hyprpaper draws on the background and would cover the cards on each new wallpaper
     WlrLayershell.layer: WlrLayer.Bottom
 
-    mask: Region {}
+    // an empty region lets the mouse through; the card's own area when interactive
+    mask: Region { item: root.interactive ? column : null }
 
     ColumnLayout {
         id: column

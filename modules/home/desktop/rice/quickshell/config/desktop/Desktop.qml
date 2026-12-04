@@ -36,6 +36,7 @@ Scope {
     DeskWindow {
         atBottom: true
         atRight: true
+        interactive: true
         CommitMap {}
     }
 }
