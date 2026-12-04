@@ -15,12 +15,8 @@ magick "@bootImage@" -resize 2560x1440^ -gravity center -extent 2560x1440 -blur 
   -crop 1178x1440+0+0 +repage -fill "@background@" -colorize 45 glass.png
 
 # the greeter's font: fixed text is drawn here, so it matches the greeter exactly
-font() {
-  find "@fontDir@" -name "*-$1.ttf" | sort | head -n1
-}
-regular="$(font Regular)"
-bold="$(font Bold)"
-bold="${bold:-$regular}"
+regular="@fontRegular@"
+bold="@fontBold@"
 magick -background none -font "$bold" -pointsize 132 -fill "@accent@" \
   label:"@host@" -trim +repage PNG32:title.png
 magick -background none -font "$regular" -pointsize 18 -fill "@subtext@" \
