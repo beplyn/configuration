@@ -98,7 +98,7 @@ terminal-height: "@px480@"
   width = 60%
   height = @px24@
   align = "left"
-  text = "↑↓ select   •   enter boot   •   e edit   •   c console"
+  text = "up/down select    enter boot    e edit    c console"
   font = "Maple Regular @px16@"
   color = "@muted@"
 }
