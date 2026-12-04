@@ -71,7 +71,7 @@ hint.sprite = Sprite(hint.image);
 hint.sprite.SetPosition(col_x + Math.Int(4 * s), h - Math.Int(72 * s), 4);
 hint.sprite.SetOpacity(0);
 
-wipe.image = Image("wipe.png").Scale(w, h);
+wipe.image = Image("wipe.png").Scale(Math.Int(w * 0.3), h);
 wipe.sprite = Sprite(wipe.image);
 wipe.sprite.SetPosition(-w, 0, 30);
 wipe.sprite.SetOpacity(0);
@@ -145,9 +145,10 @@ fun refresh()
   if (wipe_t > 0)
   {
     wipe_t++;
-    wipe.sprite.SetPosition(Math.Int(w * (Math.Min(wipe_t, 20) / 20 - 1)), 0, 30);
-    wipe.sprite.SetOpacity(0.6 * (1 - Math.Max(wipe_t - 20, 0) / 28));
-    if (wipe_t >= 48)
+    bw = wipe.image.GetWidth();
+    wipe.sprite.SetPosition(Math.Int(-bw + (w + bw) * Math.Min(wipe_t, 20) / 20), 0, 30);
+    wipe.sprite.SetOpacity(0.35 * (1 - Math.Max(wipe_t - 20, 0) / 10));
+    if (wipe_t >= 30)
     {
       wipe_t = 0;
       wipe.sprite.SetOpacity(0);
