@@ -30,8 +30,22 @@ in
     useOSProber = true;
     # anything with an EFI loader, found at boot time (USB sticks too)
     extraEntries = builtins.readFile ./grub-removable.cfg;
+    # the detected ones on top, the NixOS generations below them
+    extraEntriesBeforeNixOS = true;
     theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
+
+  # j, k and space in the menu, as well as the arrows: NixOS builds its GRUB from grub2
+  nixpkgs.overlays =
+  [
+    (final: prev:
+    {
+      grub2 = prev.grub2.overrideAttrs (old:
+      {
+        patches = (old.patches or [ ]) ++ [ ./grub-menu-keys.patch ];
+      });
+    })
+  ];
 
   # the boot menu in a window, to look at the theme without rebooting
   environment.systemPackages =
