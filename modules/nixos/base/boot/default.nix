@@ -46,15 +46,33 @@ in
         patches = (old.patches or [ ]) ++ [ ./grub-menu-keys.patch ];
       });
 
-      # the generations submenu is titled "previous generations" instead of "... - All configurations"
+      # the installer, with exact text edits (each must match, so a NixOS change shows up as an error):
+      # the generations submenu is "previous generations", each generation reads "17th gen 26-09-19 17:09"
       replaceVars = path: args:
-        prev.replaceVars
-          (if baseNameOf (toString path) == "install-grub.pl" then
-            prev.runCommand "install-grub.pl" { } ''
-              sed -e 's/@distroName@ - All configurations/previous generations/' -e 's/@distroName@ - Configuration /generation /' ${path} > $out
-            ''
-          else path)
-          args;
+        if baseNameOf (toString path) != "install-grub.pl" then prev.replaceVars path args
+        else
+        let
+          edits =
+          [
+            {
+              from = "@distroName@ - All configurations";
+              to = "previous generations";
+            }
+            {
+              from = ''addGeneration("@distroName@ - Configuration " . nrFromGen($link), " ($date - $version)", $link, $subEntryOptions, 0);'';
+              to = ''
+                my $gen = nrFromGen($link);
+                my $ord = ($gen % 100 >= 11 && $gen % 100 <= 13) ? "th" : ($gen % 10 == 1) ? "st" : ($gen % 10 == 2) ? "nd" : ($gen % 10 == 3) ? "rd" : "th";
+                my $when = strftime("%y-%m-%d %H:%M", localtime(lstat($link)->mtime));
+                addGeneration("$gen$ord gen", " $when", $link, $subEntryOptions, 0);'';
+            }
+          ];
+          patched = builtins.foldl' (s: e:
+            if prev.lib.hasInfix e.from s then builtins.replaceStrings [ e.from ] [ e.to ] s
+            else throw "installer changed: '${e.from}' not found")
+            (builtins.readFile path) edits;
+        in
+        prev.replaceVars (prev.writeText "install-grub.pl" patched) args;
     })
   ];
 
