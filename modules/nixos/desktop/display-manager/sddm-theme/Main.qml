@@ -1,6 +1,8 @@
-// Keyboard-first SDDM greeter: a left column with the date, clock and card over a slow wallpaper.
-// Colours and fonts come from Theme.qml, which default.nix generates from the Stylix palette.
+// Keyboard-first SDDM greeter: press any key to reveal a card in a left column,
+// over a slow wallpaper. Colours and fonts come from Theme.qml, which default.nix
+// generates from the Stylix palette.
 import QtQuick 2.15
+import QtQuick.Effects
 import SddmComponents 2.0
 
 Rectangle
@@ -14,31 +16,20 @@ Rectangle
     // 0 to 1, eased in on start; everything fades and rises with it
     property real intro: 0
     Behavior on intro { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-    Component.onCompleted:
-    {
-        intro = 1;
-        arrive.start();
-    }
+    Component.onCompleted: intro = 1
 
-    // the card's parts arrive one after another, after the card has risen
-    SequentialAnimation
-    {
-        id: arrive
-        PauseAnimation { duration: 450 }
-        NumberAnimation { targets: [carousel]; property: "opacity"; to: 1; duration: 380; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 90 }
-        NumberAnimation { targets: [nameRow, hint]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 90 }
-        NumberAnimation { targets: [field]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
-        PauseAnimation { duration: 90 }
-        NumberAnimation { targets: [session, powerRow]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
-    }
+    // the accent: the palette's primary, or the wallpaper's colour when autoAccent is on
+    property bool autoAccent: false
+    property color wallAccent: theme.primary
+    readonly property color accent: autoAccent ? wallAccent : theme.primary
 
-    property int current: Math.max(0, userModel.lastIndex)
+    // the lock state: the wallpaper, the clock and "press any key"; the card comes after
+    property bool locked: true
     property bool busy: false
     property bool failed: false
     // a short red flash on the field after a wrong password
     property bool flashing: false
+    property int current: Math.max(0, userModel.lastIndex)
 
     readonly property string userName: nameAt(current)
 
@@ -53,6 +44,15 @@ Rectangle
         if (userModel.count === 0) return "";
         var real = userModel.data(userModel.index(i, 0), Qt.UserRole + 2);
         return real ? String(real) : nameAt(i);
+    }
+
+    // the first key or click reveals the card and puts the cursor in the field
+    function unlock()
+    {
+        if (!root.locked) return;
+        root.locked = false;
+        arrive.restart();
+        pass.forceActiveFocus();
     }
 
     // the carousel slides to the next or previous user; the new one is in the middle
@@ -80,23 +80,32 @@ Rectangle
 
     function doLogin()
     {
+        if (root.locked) { root.unlock(); return; }
         if (root.busy) return;
         root.busy = true;
         sddm.login(root.userName, pass.text, session.index);
     }
 
-    // Enter logs in from anywhere in the greeter, not only from the field
+    // while locked, any key reveals the card; Enter logs in from anywhere once it is shown
+    Keys.onPressed: (event) =>
+    {
+        if (root.locked)
+        {
+            root.unlock();
+            event.accepted = true;
+        }
+    }
     Keys.onReturnPressed: root.doLogin()
     Keys.onEnterPressed: root.doLogin()
 
-    // put the cursor in the password field as the greeter starts; the window
+    // put the cursor in the password field once the card is shown; the window
     // may not hold the keyboard yet, so keep asking for a few seconds
     Timer
     {
         id: focusOnStart
         interval: 150
         repeat: true
-        running: true
+        running: !root.locked
         property int tries: 0
         onTriggered:
         {
@@ -140,6 +149,71 @@ Rectangle
         NumberAnimation on scale { from: 1.08; to: 1.0; duration: 20000; easing.type: Easing.OutQuad; running: true }
     }
 
+    // the wallpaper's colour, sampled for the accent when autoAccent is on
+    Canvas
+    {
+        id: sampler
+        width: 32
+        height: 32
+        opacity: 0
+        property string src: "file:///var/lib/wallpaper/current.jpg"
+        Component.onCompleted: loadImage(src)
+
+        onImageLoaded: requestPaint()
+
+        onPaint:
+        {
+            var ctx = getContext("2d");
+            ctx.reset();
+            if (!isImageLoaded(src)) return;
+            ctx.drawImage(src, 0, 0, width, height);
+            var d = ctx.getImageData(0, 0, width, height).data;
+            var r = 0, g = 0, b = 0, n = 0;
+            for (var i = 0; i < d.length; i += 4)
+            {
+                var hi = Math.max(d[i], d[i + 1], d[i + 2]);
+                var lo = Math.min(d[i], d[i + 1], d[i + 2]);
+                // only the colourful pixels: greys would average to a muddy colour
+                if (hi - lo > 40 && hi > 90)
+                {
+                    r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+                }
+            }
+            if (n > 0) root.wallAccent = Qt.rgba(r / n / 255, g / n / 255, b / n / 255, 1);
+        }
+    }
+
+    // the column's half of the screen: the wallpaper, blurred, under a dark tint
+    Item
+    {
+        id: glass
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: parent.width * 0.46
+        clip: true
+        opacity: root.intro
+
+        MultiEffect
+        {
+            source: wallpaper
+            x: 0
+            y: 0
+            width: root.width
+            height: root.height
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 48
+        }
+
+        Rectangle
+        {
+            anchors.fill: parent
+            color: theme.scrimBottom
+            opacity: 0.6
+        }
+    }
+
     // darker towards the bottom
     Rectangle
     {
@@ -150,17 +224,6 @@ Rectangle
             GradientStop { position: 0.0; color: theme.scrimTop }
             GradientStop { position: 1.0; color: theme.scrimBottom }
         }
-    }
-
-    // the column's half of the screen: solid, so the card reads on any wallpaper
-    Rectangle
-    {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: parent.width * 0.46
-        color: theme.scrimBottom
-        opacity: root.intro
     }
 
     Timer
@@ -214,22 +277,74 @@ Rectangle
             }
         }
 
-        // the keyboard layout, and num lock when it is off, at the foot of the column
+        // "press any key", where the card will be; it breathes while the greeter is locked
         Text
+        {
+            id: pressHint
+            x: stage.width * 0.06
+            y: stage.height * 0.14 + 214
+            width: 400
+            horizontalAlignment: Text.AlignLeft
+            opacity: root.locked ? 0.9 : 0
+            color: theme.subtext
+            font.family: theme.sans
+            font.pixelSize: 18
+            text: "Press any key"
+
+            Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+
+            SequentialAnimation on opacity
+            {
+                running: root.locked
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.35; duration: 1400; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.9; duration: 1400; easing.type: Easing.InOutSine }
+            }
+        }
+
+        // the keyboard indicators at the foot of the column: CAPS and NUM lit when on, the layout beside
+        Row
         {
             id: keyInfo
             x: stage.width * 0.06
             y: stage.height - 64
+            spacing: 14
             opacity: root.intro
-            color: theme.subtext
-            font.family: theme.sans
-            font.pixelSize: 14
-            text: {
-                var layout = root.layoutName();
-                var numOff = !keyboard.numLock;
-                if (layout !== "" && numOff) return layout + "   ·   Num Lock off";
-                if (numOff) return "Num Lock off";
-                return layout;
+
+            Text
+            {
+                id: capsLabel
+                anchors.verticalCenter: parent.verticalCenter
+                color: keyboard.capsLock ? root.accent : theme.muted
+                font.family: theme.sans
+                font.pixelSize: 14
+                font.bold: keyboard.capsLock
+                text: "CAPS"
+
+                Behavior on color { ColorAnimation { duration: 200 } }
+            }
+
+            Text
+            {
+                id: numLabel
+                anchors.verticalCenter: parent.verticalCenter
+                color: keyboard.numLock ? root.accent : theme.muted
+                font.family: theme.sans
+                font.pixelSize: 14
+                font.bold: keyboard.numLock
+                text: "NUM"
+
+                Behavior on color { ColorAnimation { duration: 200 } }
+            }
+
+            Text
+            {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.layoutName() !== ""
+                color: theme.subtext
+                font.family: theme.sans
+                font.pixelSize: 14
+                text: root.layoutName()
             }
         }
 
@@ -244,9 +359,10 @@ Rectangle
             color: theme.card
             border.width: 1
             // the edge takes the accent while you type
-            border.color: pass.activeFocus ? theme.primary : theme.surface
+            border.color: pass.activeFocus ? root.accent : theme.surface
             Behavior on border.color { ColorAnimation { duration: 200 } }
-            opacity: root.intro
+            opacity: root.locked ? 0 : root.intro
+            Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
             transform: Translate { id: shift }
 
             SequentialAnimation
@@ -278,6 +394,20 @@ Rectangle
                 anchors.topMargin: 40
                 width: 336
                 spacing: 16
+
+                // the card's parts arrive one after another, once the card is shown
+                SequentialAnimation
+                {
+                    id: arrive
+                    PauseAnimation { duration: 250 }
+                    NumberAnimation { targets: [carousel]; property: "opacity"; to: 1; duration: 380; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 90 }
+                    NumberAnimation { targets: [nameRow, hint]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 90 }
+                    NumberAnimation { targets: [field]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: 90 }
+                    NumberAnimation { targets: [session, powerRow]; property: "opacity"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+                }
 
                 // the users, as a carousel: the selected one in the middle, the others faded
                 // to either side and cut off at the edges; the wheel or the arrows move it
@@ -315,7 +445,7 @@ Rectangle
                             radius: 72
                             color: theme.mantle
                             border.width: 3
-                            border.color: theme.primary
+                            border.color: root.accent
                             clip: true
 
                             Behavior on x { NumberAnimation { duration: 380; easing.type: Easing.OutBack; easing.overshoot: 0.5 } }
@@ -336,7 +466,7 @@ Rectangle
                             {
                                 anchors.centerIn: parent
                                 visible: picture.status !== Image.Ready
-                                color: theme.primary
+                                color: root.accent
                                 font.family: theme.sans
                                 font.pixelSize: 52
                                 font.bold: true
@@ -382,7 +512,7 @@ Rectangle
                             ctx.reset();
                             ctx.lineWidth = 3;
                             ctx.lineCap = "round";
-                            ctx.strokeStyle = String(theme.primary);
+                            ctx.strokeStyle = String(root.accent);
                             ctx.beginPath();
                             ctx.arc(width / 2, height / 2, 80, angle, angle + 1.4);
                             ctx.stroke();
@@ -404,7 +534,7 @@ Rectangle
                         width: 34
                         visible: userModel.count > 1
                         horizontalAlignment: Text.AlignHCenter
-                        color: prevArea.containsMouse ? theme.primary : theme.subtext
+                        color: prevArea.containsMouse ? root.accent : theme.subtext
                         font.family: theme.sans
                         font.pixelSize: 30
                         text: "‹"
@@ -429,7 +559,7 @@ Rectangle
                         font.pixelSize: 26
                         font.bold: true
                         elide: Text.ElideRight
-                        color: theme.primary
+                        color: root.accent
                         text: root.labelAt(root.current)
                     }
 
@@ -439,7 +569,7 @@ Rectangle
                         width: 34
                         visible: userModel.count > 1
                         horizontalAlignment: Text.AlignHCenter
-                        color: nextArea.containsMouse ? theme.primary : theme.subtext
+                        color: nextArea.containsMouse ? root.accent : theme.subtext
                         font.family: theme.sans
                         font.pixelSize: 30
                         text: "›"
@@ -479,7 +609,7 @@ Rectangle
                     radius: theme.innerRadius
                     color: theme.mantle
                     border.width: 1
-                    border.color: root.flashing ? theme.red : (pass.activeFocus ? theme.primary : theme.surface)
+                    border.color: root.flashing ? theme.red : (pass.activeFocus ? root.accent : theme.surface)
 
                     Behavior on border.color { ColorAnimation { duration: 150 } }
 
@@ -508,7 +638,7 @@ Rectangle
                         font.pixelSize: 18
                         echoMode: TextInput.Password
                         passwordCharacter: "•"
-                        enabled: !root.busy
+                        enabled: !root.busy && !root.locked
                         focus: true
                         onTextChanged: root.failed = false
                         Keys.onReturnPressed: root.doLogin()
@@ -527,7 +657,7 @@ Rectangle
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.right: parent.right
                         anchors.rightMargin: 8
-                        color: theme.primary
+                        color: root.accent
                         scale: submitArea.pressed ? 0.94 : (submitArea.containsMouse ? 1.08 : 1)
 
                         Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
@@ -577,7 +707,7 @@ Rectangle
                     index: sessionModel.lastIndex
                     color: theme.mantle
                     borderColor: theme.surface
-                    focusColor: theme.primary
+                    focusColor: root.accent
                     hoverColor: theme.hover
                     textColor: theme.subtext
                     menuColor: theme.mantle
@@ -610,7 +740,7 @@ Rectangle
                             radius: theme.innerRadius
                             color: powerArea.containsMouse ? theme.hover : "transparent"
                             border.width: 1
-                            border.color: powerArea.containsMouse ? theme.primary : "transparent"
+                            border.color: powerArea.containsMouse ? root.accent : "transparent"
                             scale: powerArea.pressed ? 0.96 : 1
 
                             Behavior on color { ColorAnimation { duration: 150 } }
@@ -621,7 +751,7 @@ Rectangle
                             {
                                 id: powerLabel
                                 anchors.centerIn: parent
-                                color: powerArea.containsMouse ? theme.primary : theme.subtext
+                                color: powerArea.containsMouse ? root.accent : theme.subtext
                                 font.family: theme.sans
                                 font.pixelSize: 14
                                 text: modelData.label
@@ -644,5 +774,13 @@ Rectangle
                 }
             }
         }
+    }
+
+    // while locked, a click anywhere reveals the card; once shown, this stops covering the greeter
+    MouseArea
+    {
+        anchors.fill: parent
+        enabled: root.locked
+        onClicked: root.unlock()
     }
 }
