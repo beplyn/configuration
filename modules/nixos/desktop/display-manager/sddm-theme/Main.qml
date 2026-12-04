@@ -78,6 +78,53 @@ Rectangle
         }
     }
 
+    // the power actions: the first press (or Alt+letter) arms the button, the second runs it
+    property int armedPower: -1
+    function runPower(i)
+    {
+        if (armedPower !== i)
+        {
+            armedPower = i;
+            disarm.restart();
+            return;
+        }
+        armedPower = -1;
+        var action = powerActions[i].action;
+        if (action === "suspend") sddm.suspend();
+        else if (action === "reboot") sddm.reboot();
+        else sddm.powerOff();
+    }
+
+    readonly property var powerActions: [
+        { label: "Suspend", action: "suspend", key: "S" },
+        { label: "Reboot", action: "reboot", key: "R" },
+        { label: "Shut down", action: "powerOff", key: "P" }
+    ]
+
+    // a second press only counts for a few seconds
+    Timer
+    {
+        id: disarm
+        interval: 3000
+        onTriggered: root.armedPower = -1
+    }
+
+    // Alt+S, Alt+R, Alt+P, from anywhere in the greeter
+    Shortcut { sequence: "Alt+S"; onActivated: root.runPower(0) }
+    Shortcut { sequence: "Alt+R"; onActivated: root.runPower(1) }
+    Shortcut { sequence: "Alt+P"; onActivated: root.runPower(2) }
+
+    // the login went through: the greeter fades out before the session takes over
+    property bool leaving: false
+    Connections
+    {
+        target: sddm
+        function onLoginSucceeded()
+        {
+            root.leaving = true;
+        }
+    }
+
     function doLogin()
     {
         if (root.locked) { root.unlock(); return; }
@@ -726,35 +773,55 @@ Rectangle
 
                     Repeater
                     {
-                        model: [
-                            { label: "Suspend", action: "suspend" },
-                            { label: "Reboot", action: "reboot" },
-                            { label: "Shut down", action: "powerOff" }
-                        ]
+                        model: root.powerActions
 
                         Rectangle
                         {
                             id: power
-                            width: powerLabel.implicitWidth + 20
+                            required property var modelData
+                            required property int index
+                            readonly property bool armed: root.armedPower === index
+                            width: powerRowContent.implicitWidth + 20
                             height: 32
                             radius: theme.innerRadius
-                            color: powerArea.containsMouse ? theme.hover : "transparent"
+                            color: armed ? root.accent : (powerArea.containsMouse ? theme.hover : "transparent")
                             border.width: 1
-                            border.color: powerArea.containsMouse ? root.accent : "transparent"
+                            border.color: (powerArea.containsMouse || armed) ? root.accent : "transparent"
                             scale: powerArea.pressed ? 0.96 : 1
 
                             Behavior on color { ColorAnimation { duration: 150 } }
                             Behavior on border.color { ColorAnimation { duration: 150 } }
                             Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                            Text
+                            Row
                             {
-                                id: powerLabel
+                                id: powerRowContent
                                 anchors.centerIn: parent
-                                color: powerArea.containsMouse ? root.accent : theme.subtext
-                                font.family: theme.sans
-                                font.pixelSize: 14
-                                text: modelData.label
+                                spacing: 8
+
+                                Text
+                                {
+                                    id: powerLabel
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: power.armed ? theme.background : (powerArea.containsMouse ? root.accent : theme.subtext)
+                                    font.family: theme.sans
+                                    font.pixelSize: 14
+                                    text: power.armed ? "Press again" : modelData.label
+                                }
+
+                                // the shortcut, dim, until the button is hovered
+                                Text
+                                {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: !power.armed
+                                    opacity: powerArea.containsMouse ? 0.9 : 0.5
+                                    color: theme.muted
+                                    font.family: theme.sans
+                                    font.pixelSize: 11
+                                    text: "Alt+" + modelData.key
+
+                                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                                }
                             }
 
                             MouseArea
@@ -762,18 +829,22 @@ Rectangle
                                 id: powerArea
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked:
-                                {
-                                    if (modelData.action === "suspend") sddm.suspend();
-                                    else if (modelData.action === "reboot") sddm.reboot();
-                                    else sddm.powerOff();
-                                }
+                                onClicked: root.runPower(power.index)
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    // after a successful login: everything dissolves into the background colour
+    Rectangle
+    {
+        anchors.fill: parent
+        color: theme.background
+        opacity: root.leaving ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     }
 
     // while locked, a click anywhere reveals the card; once shown, this stops covering the greeter
