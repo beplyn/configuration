@@ -11,7 +11,7 @@ in
     {
       logo =
       {
-        type = "chafa";
+        type = "kitty-direct";
         source = "${config.themes.logo}/logo.png";
         height = 20;
         padding.right = 3;
