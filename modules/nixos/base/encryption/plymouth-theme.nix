@@ -20,6 +20,8 @@ let
   vars = p //
   {
     inherit fontFile;
+    # the greeter's own font, for the text that is fixed at build time (regular and bold)
+    fontDir = config.stylix.fonts.monospace.package;
     host = config.networking.hostName;
     font = config.stylix.fonts.monospace.name;
     snowflake = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
