@@ -138,13 +138,13 @@ fun refresh()
 Plymouth.SetRefreshFunction(refresh);
 
 # text at the given size, smaller if needed so it fits in the field's width
-fun fit_text(text, rgb, size, maxw)
+fun fit_text(text, size, maxw)
 {
-  img = Image.Text(text, rgb, 1, font + " " + size);
+  img = Image.Text(text, @subtextRgb@, 1, font + " " + size);
   for (k = 0; k < 3 && img.GetWidth() > maxw && size > 8; k++)
   {
     size = Math.Int(size * maxw / img.GetWidth());
-    img = Image.Text(text, rgb, 1, font + " " + size);
+    img = Image.Text(text, @subtextRgb@, 1, font + " " + size);
   }
   return img;
 }
@@ -160,7 +160,7 @@ fun show_form(prompt_text)
   form.card.SetPosition(col_x, card_top, 2);
   form.card.SetOpacity(0);
 
-  form.prompt_image = fit_text(prompt_text, @subtextRgb@, Math.Int(16 * s), box.image.GetWidth());
+  form.prompt_image = fit_text(prompt_text, Math.Int(16 * s), box.image.GetWidth());
   form.prompt = Sprite(form.prompt_image);
   form.prompt.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(28 * s), 5);
   form.prompt.SetOpacity(0);
