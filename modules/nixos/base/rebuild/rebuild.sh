@@ -184,12 +184,7 @@ fi
 
 # new random wallpaper in the theme's colours (desktop hosts only)
 if command -v wallpaper >/dev/null; then
-  if wallpaper random; then
-    # copy for the greeter, which can't read homes
-    sudo install -Dm644 "$(readlink -f "$cache/wallpapers/current.jpg")" /var/lib/wallpaper/current.jpg
-  else
-    warn "wallpaper random failed, keeping the current wallpaper"
-  fi
+  wallpaper random || warn "wallpaper random failed, keeping the current wallpaper"
 fi
 
 # the greeter's avatar is ~/.pfp; it can't read homes, so the rebuild copies it
