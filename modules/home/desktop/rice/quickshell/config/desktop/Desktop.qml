@@ -16,11 +16,11 @@ Scope {
     }
     DeskWindow {
         atLeft: true
-        Moon {}
+        Murmuration {}
     }
     DeskWindow {
         atRight: true
-        Season {}
+        Pet {}
     }
     DeskWindow {
         atBottom: true
@@ -31,9 +31,5 @@ Scope {
         atBottom: true
         atRight: true
         NowPlaying {}
-    }
-    DeskWindow {
-        atBottom: true
-        Tip {}
     }
 }
