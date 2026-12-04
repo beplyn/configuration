@@ -8,15 +8,15 @@ desktop-color: "@background@"
 terminal-font: "JetBrains Regular @px24@"
 terminal-box: "panel_*.png"
 terminal-left: "6%"
-terminal-top: "24%"
-terminal-width: "@px400@"
+terminal-top: "27%"
+terminal-width: "@px520@"
 terminal-height: "@px480@"
 
 + label
 {
   left = 6%+@px24@
   top = 14%
-  width = @px400@
+  width = @px520@
   height = @px96@
   align = "left"
   text = "@host@"
@@ -28,7 +28,7 @@ terminal-height: "@px480@"
 {
   left = 6%+@px24@
   top = 14%+@px96@
-  width = @px400@
+  width = @px520@
   height = @px36@
   align = "left"
   text = "choose a system"
@@ -40,14 +40,14 @@ terminal-height: "@px480@"
 + boot_menu
 {
   left = 6%
-  top = 24%
-  width = @px400@
+  top = 27%
+  width = @px520@
   height = @px480@
   menu_pixmap_style = "panel_*.png"
 
-  item_font = "JetBrains Regular @px36@"
+  item_font = "JetBrains Regular @px28@"
   item_color = "@foreground@"
-  selected_item_font = "JetBrains Bold @px36@"
+  selected_item_font = "JetBrains Bold @px28@"
   selected_item_color = "@foreground@"
   selected_item_pixmap_style = "select_*.png"
 
@@ -70,8 +70,8 @@ terminal-height: "@px480@"
 {
   id = "__timeout__"
   left = 6%
-  top = 24%+@px480@+@px12@
-  width = @px400@
+  top = 27%+@px480@+@px12@
+  width = @px520@
   height = @px28@
   bar_style = "track_*.png"
   highlight_style = "fill_*.png"
@@ -82,8 +82,8 @@ terminal-height: "@px480@"
 {
   id = "__timeout__"
   left = 6%
-  top = 24%+@px480@+@px44@
-  width = @px400@
+  top = 27%+@px480@+@px44@
+  width = @px520@
   height = @px36@
   align = "left"
   text = "booting in %d s"
