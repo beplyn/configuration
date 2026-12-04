@@ -47,6 +47,8 @@ magick -size 336x60 xc:none -fill "@background@" -stroke "@surface@" -strokewidt
 # the same field, edged red, for a wrong passphrase
 magick -size 336x60 xc:none -fill "@background@" -stroke "@red@" -strokewidth 2 \
   -draw "roundrectangle 1,1 334,58 14,14" PNG32:box-error.png
+# the unlock wipe, scaled to the screen by unlock.script
+magick -size 16x16 xc:"@accent@" PNG32:wipe.png
 
 cp "@script@" palette.script
 cat > palette.plymouth <<EOF
