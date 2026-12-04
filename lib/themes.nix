@@ -131,6 +131,8 @@
   gruvbox =
   {
     scheme = "gruvbox-dark-hard";
+    # gruvbox's own orange, not its purple
+    primary = "fe8019";
     folder = "pink";
     leds = { main = "b04a08"; keyboard = "b04a08"; };
   };
@@ -138,6 +140,7 @@
   gruvbox-soft =
   {
     scheme = "gruvbox-dark-soft";
+    primary = "fe8019";
     folder = "pink";
     leds = { main = "b04a08"; keyboard = "b04a08"; };
   };
