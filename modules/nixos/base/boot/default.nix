@@ -46,27 +46,12 @@ in
         patches = (old.patches or [ ]) ++ [ ./grub-menu-keys.patch ];
       });
 
-      # the installer, with two changes: the generations submenu is titled "previous generations",
-      # and the reboot and shut down entries are added last, after the OS-prober entries
+      # the generations submenu is titled "previous generations" instead of "... - All configurations"
       replaceVars = path: args:
         prev.replaceVars
           (if baseNameOf (toString path) == "install-grub.pl" then
-            let
-              tail = prev.writeText "grub-power-tail.pl" ''
-                # the reboot and shut down entries, last in the menu
-                open(my $pw, "<", "${./grub-power.cfg}") or die "cannot read the power entries: $!\n";
-                my $powerText = do { local $/; <$pw> };
-                close $pw;
-                open(my $tf, ">>", $tmpFile) or die "cannot append to $tmpFile: $!\n";
-                print $tf $powerText;
-                close $tf;
-
-              '';
-            in
-            prev.runCommand "install-grub.pl" { nativeBuildInputs = [ prev.gawk ]; } ''
-              grep -q '^# Atomically switch to the new config' ${path} || { echo "installer changed: no anchor for the power entries" >&2; exit 1; }
-              sed -e 's/@distroName@ - All configurations/previous generations/' ${path} > installer.pl
-              awk -v snip="${tail}" '/^# Atomically switch to the new config/ { while ((getline line < snip) > 0) print line } { print }' installer.pl > $out
+            prev.runCommand "install-grub.pl" { } ''
+              sed -e 's/@distroName@ - All configurations/previous generations/' ${path} > $out
             ''
           else path)
           args;
