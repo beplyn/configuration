@@ -282,8 +282,11 @@ Rectangle
         triggeredOnStart: true
         onTriggered:
         {
-            clock.text = Qt.formatTime(new Date(), "HH:mm");
-            date.text = Qt.formatDate(new Date(), "dddd, d MMMM");
+            var now = new Date();
+            var h = now.getHours();
+            greet.text = h < 5 ? "good night" : h < 12 ? "good morning" : h < 18 ? "good afternoon" : "good evening";
+            clock.text = Qt.formatTime(now, "HH:mm");
+            date.text = Qt.formatDate(now, "dddd, d MMMM");
         }
     }
 
@@ -305,6 +308,14 @@ Rectangle
             width: 400
             spacing: 0
             opacity: root.intro
+
+            Text
+            {
+                id: greet
+                color: theme.subtext
+                font.family: theme.sans
+                font.pixelSize: 18
+            }
 
             Text
             {
@@ -748,8 +759,10 @@ Rectangle
                 ComboBox
                 {
                     id: session
+                    // only shown when there is more than one session to pick from
+                    visible: sessionModel.rowCount() > 1
                     width: parent.width
-                    height: 34
+                    height: visible ? 34 : 0
                     opacity: 0
                     model: sessionModel
                     index: sessionModel.lastIndex
