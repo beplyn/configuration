@@ -63,6 +63,8 @@ spinner.shown = 1;
 card.image = scaled("card.png");
 box.image = scaled("box.png");
 box.error = scaled("box-error.png");
+try_on.image = scaled("try-on.png");
+try_off.image = scaled("try-off.png");
 
 # the warnings under the field, and the hint at the bottom
 caps.image = Image.Text("Caps Lock is on", @warningRgb@, 1, font + " " + Math.Int(14 * s));
@@ -293,6 +295,13 @@ fun show_message(text)
     tries.image = Image.Text(tries_text(max_tries - attempts), @warningRgb@, 1, font + " " + Math.Int(14 * s));
     tries.sprite = Sprite(tries.image);
     tries_shown = 1;
+    # one dot per try: filled while it is still there
+    for (i = 0; i < max_tries; i++)
+    {
+      if (i < max_tries - attempts) tryd[i] = Sprite(try_on.image);
+      else tryd[i] = Sprite(try_off.image);
+      tryd[i].SetPosition(col_x + Math.Int(32 * s) + i * Math.Int(24 * s), card_top + Math.Int(196 * s), 5);
+    }
   }
   message.image = Image.Text(text, @warningRgb@, 1, font + " " + Math.Int(15 * s));
   message.sprite = Sprite(message.image);
@@ -316,6 +325,7 @@ fun normal()
   if (tries_shown == 1)
   {
     tries.sprite.SetOpacity(0);
+    for (i = 0; i < max_tries; i++) tryd[i].SetOpacity(0);
     tries_shown = 0;
   }
 }
