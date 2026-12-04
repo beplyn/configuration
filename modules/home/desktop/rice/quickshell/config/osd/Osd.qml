@@ -20,7 +20,7 @@ PanelWindow {
         : Icons.level(Icons.backlight, Brightness.percent)
 
     function show(k) {
-        if (!armed || Panels.current === "control") return
+        if (!armed || Panels.current === "dashboard") return
         kind = k
         shown = true
         hide.restart()
