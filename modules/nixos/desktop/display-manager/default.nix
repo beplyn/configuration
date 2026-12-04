@@ -60,12 +60,26 @@ let
   # `sddm-preview`: the greeter in a window on this session, with the rice theme, to
   # look at changes without logging out. Test mode: its login and power calls
   # don't reach the system, but leave the power buttons alone all the same.
+  # the preview's copy of the theme: the power calls only print a line, so a preview
+  # never suspends or shuts anything down
+  previewTheme = pkgs.runCommand "sddm-theme-rice-preview" { }
+  ''
+    mkdir -p $out/share/sddm/themes/rice
+    cp ${theme}/share/sddm/themes/rice/* $out/share/sddm/themes/rice/
+    chmod -R u+w $out
+    sed -i \
+      -e 's/sddm\.suspend();/console.log("preview: suspend (not run)");/' \
+      -e 's/sddm\.reboot();/console.log("preview: reboot (not run)");/' \
+      -e 's/sddm\.powerOff();/console.log("preview: shut down (not run)");/' \
+      $out/share/sddm/themes/rice/Main.qml
+  '';
+
   preview = pkgs.writeShellApplication
   {
     name = "sddm-preview";
     text = ''
       export QT_QPA_PLATFORM="''${QT_QPA_PLATFORM:-wayland}"
-      exec ${config.services.displayManager.sddm.package}/bin/sddm-greeter-qt6 --test-mode --theme ${theme}/share/sddm/themes/rice "$@"
+      exec ${config.services.displayManager.sddm.package}/bin/sddm-greeter-qt6 --test-mode --theme ${previewTheme}/share/sddm/themes/rice "$@"
     '';
   };
 in
