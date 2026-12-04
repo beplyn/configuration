@@ -18,7 +18,24 @@ let
   })
   [ 3 4 6 8 10 12 16 17 20 22 24 28 30 36 40 44 48 56 60 64 96 160 180 300 360 400 480 520 760 900 1000 1020 ]);
 
-  vars = config.themes.palette // px //
+  # each OS icon gets one palette colour, picked from its name so it stays the same between
+  # rebuilds; the primary is left out, it is the selected row's colour
+  iconNames = [ "nixos" "submenu" "efi" "windows" "gnu-linux" "linux" "os" "arch" "debian" "ubuntu" "fedora" "manjaro" "opensuse" "gentoo" "macosx" ];
+  iconPool = builtins.filter (c: lib.toLower (lib.removePrefix "#" c) != lib.toLower config.themes.palette.primary)
+    (map (n: config.themes.palette.${n}) [ "red" "orange" "yellow" "green" "cyan" "blue" "purple" ]);
+  iconColour = name:
+    let
+      h = lib.fromHexString (builtins.substring 0 6 (builtins.hashString "md5" name));
+      n = builtins.length iconPool;
+    in builtins.elemAt iconPool (h - (h / n) * n);
+  iconColours = lib.listToAttrs (map (n:
+  {
+    name = "ic_${builtins.replaceStrings [ "-" ] [ "_" ] n}";
+    value = iconColour n;
+  })
+  iconNames);
+
+  vars = config.themes.palette // px // iconColours //
   {
     inherit (screen) width height;
     host = config.networking.hostName;

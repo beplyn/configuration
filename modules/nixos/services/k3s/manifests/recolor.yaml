@@ -35,6 +35,9 @@ spec:
     metadata:
       labels:
         app: recolor
+      annotations:
+        # a new preset list restarts the pod, which reads it once at startup
+        checksum/presets: "@presets.checksum@"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
