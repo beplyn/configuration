@@ -6,20 +6,16 @@ export LC_ALL=C.UTF-8
 mkdir -p "$out/icons"
 cd "$out"
 
-font() {
-  find "@fontDir@" -name "*-$1.ttf" | sort | head -n1
-}
-regular="$(font Regular)"
-bold="$(font Bold)"
-bold="${bold:-$regular}"
+regular="@fontRegular@"
+bold="@fontBold@"
 
 # ascii, latin-1, arrows, bullets: the whole font would take seconds to load
 range=0x20-0x7E,0xA0-0xFF,0x2190-0x21FF,0x2022-0x2022
-grub-mkfont -n Maple -s @px20@ -r "$range" -o maple-20.pf2 "$regular"
-grub-mkfont -n Maple -s @px24@ -r "$range" -o maple-24.pf2 "$regular"
-grub-mkfont -n Maple -s @px28@ -r "$range" -o maple-28.pf2 "$regular"
-grub-mkfont -n Maple -s @px28@ -r "$range" -o maple-bold-28.pf2 "$bold"
-grub-mkfont -n Maple -s @px60@ -r "$range" -o maple-bold-60.pf2 "$bold"
+grub-mkfont -n JetBrains -s @px24@ -r "$range" -o font-24.pf2 "$regular"
+grub-mkfont -n JetBrains -s @px28@ -r "$range" -o font-28.pf2 "$regular"
+grub-mkfont -n JetBrains -s @px36@ -r "$range" -o font-36.pf2 "$regular"
+grub-mkfont -n JetBrains -s @px36@ -r "$range" -o font-bold-36.pf2 "$bold"
+grub-mkfont -n JetBrains -s @px60@ -r "$range" -o font-bold-60.pf2 "$bold"
 
 # slice <file> <name> <size> <corner>: cut a square into GRUB's nine box parts
 slice() {
