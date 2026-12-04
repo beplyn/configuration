@@ -76,9 +76,15 @@ wipe.sprite = Sprite(wipe.image);
 wipe.sprite.SetPosition(-w, 0, 30);
 wipe.sprite.SetOpacity(0);
 
+# under the spinner once the passphrase is accepted, while the wipe runs
+starting.image = Image.Text("starting...", @subtextRgb@, 1, font + " " + Math.Int(16 * s));
+starting.sprite = Sprite(starting.image);
+starting.sprite.SetPosition(spinner.x + (7 * dot.size + 6 * spinner.gap - starting.image.GetWidth()) / 2, spinner.y + Math.Int(28 * s), 4);
+starting.sprite.SetOpacity(0);
+
 fun tries_text(n)
 {
-  if (n <= 0) return "no tries left";
+  if (n <= 0) return "no tries left, reboot to retry";
   if (n == 1) return "last try";
   return n + " tries left";
 }
@@ -148,10 +154,12 @@ fun refresh()
     bw = wipe.image.GetWidth();
     wipe.sprite.SetPosition(Math.Int(-bw + (w + bw) * Math.Min(wipe_t, 20) / 20), 0, 30);
     wipe.sprite.SetOpacity(0.35 * (1 - Math.Max(wipe_t - 20, 0) / 10));
+    starting.sprite.SetOpacity(0.8 * (1 - Math.Max(wipe_t - 20, 0) / 10));
     if (wipe_t >= 30)
     {
       wipe_t = 0;
       wipe.sprite.SetOpacity(0);
+      starting.sprite.SetOpacity(0);
     }
   }
 
