@@ -18,6 +18,15 @@ let
   uid = 3000;
   alertTopic = "alerts";
   forgejoThemes = import ./forgejo-themes.nix { inherit pkgs themeTable; };
+  # forgejo's img/ assets: the NixOS logo in the palette, also as the favicon
+  forgejoLogo = pkgs.runCommand "forgejo-logo" { }
+  ''
+    mkdir $out
+    cp ${config.themes.logo}/logo.svg $out/logo.svg
+    cp ${config.themes.logo}/logo.png $out/logo.png
+    cp ${config.themes.logo}/logo.svg $out/favicon.svg
+    cp ${config.themes.logo}/logo.png $out/favicon.png
+  '';
 
   # tmpfiles entries; "v" is a btrfs subvolume (a plain dir elsewhere)
   own = type: mode: user: group: path: "${type} ${path} ${mode} ${user} ${group} -";
@@ -695,6 +704,7 @@ let
     "chat.host" = "chat.${config.proxy.domain}";
     # one theme CSS per scheme in lib/themes.nix, the only ones offered; the host's own scheme is the default
     "forgejo.themes" = forgejoThemes;
+    "forgejo.logo" = forgejoLogo;
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
     "forgejo.defaultTheme" = themeName;
   }
