@@ -97,16 +97,19 @@ DeskCard {
         ctx.strokeStyle = color
         ctx.lineCap = "round"
 
-        // legs, only while running
-        if (o.running) {
-            ctx.lineWidth = 3
-            for (const lx of [-9, -3, 3, 9]) {
-                const swing = Math.sin(o.legPhase + (lx > 0 ? 0 : Math.PI)) * 0.5
-                ctx.beginPath()
-                ctx.moveTo(lx, 14)
-                ctx.lineTo(lx + swing * 8, 24)
-                ctx.stroke()
-            }
+        // four legs with paws: they stride when running, stand still otherwise
+        ctx.lineWidth = 3
+        const tip = o.running ? 24 : 22
+        for (const lx of [-9, -3, 3, 9]) {
+            const swing = o.running ? Math.sin(o.legPhase + (lx > 0 ? 0 : Math.PI)) * 0.5 : 0
+            const px = lx + swing * 8
+            ctx.beginPath()
+            ctx.moveTo(lx, 14)
+            ctx.lineTo(px, tip)
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.arc(px + 1, tip + 1, 2.5, 0, Math.PI * 2)
+            ctx.fill()
         }
 
         // tail: up and swaying while running, low and swaying when sitting
