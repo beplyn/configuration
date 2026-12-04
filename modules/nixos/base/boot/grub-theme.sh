@@ -65,6 +65,10 @@ magick "@bootImage@" -resize @width@x@height@^ -gravity center -extent @width@x@
 magick -size @width@x@height@ gradient:"rgba(0,0,0,0.25)"-"rgba(0,0,0,0.7)" scrim.png
 magick bg.png scrim.png -composite grid.png
 rm scrim.png
+# the glass column behind the menu: the wallpaper blurred and tinted, as on the LUKS screen
+magick grid.png \( grid.png -blur 0x$((40 * @height@ / 1440)) \
+  -crop $((@width@ * 46 / 100))x@height@+0+0 +repage -fill "@background@" -colorize 45 \) \
+  -composite grid.png
 # a rainbow foot along the bottom edge, one colour per palette accent
 stripe=()
 for c in "@red@" "@orange@" "@yellow@" "@green@" "@cyan@" "@blue@" "@purple@"; do
