@@ -30,7 +30,7 @@ done
 cat >> "$iso/boot/grub/grub.cfg" <<'EOF'
 
 menuentry "NixOS" --class nixos { echo "preview: not booting"; sleep 2 }
-menuentry "NixOS - All configurations" --class submenu { echo "preview: not booting"; sleep 2 }
+menuentry "previous generations" --class submenu { echo "preview: not booting"; sleep 2 }
 menuentry "UEFI Firmware Settings" --class efi { echo "preview: not booting"; sleep 2 }
 menuentry "Windows Boot Manager" --class windows { echo "preview: not booting"; sleep 2 }
 EOF
