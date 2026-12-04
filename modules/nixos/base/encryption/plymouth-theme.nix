@@ -20,8 +20,9 @@ let
   vars = p //
   {
     inherit fontFile;
-    # the greeter's own font, for the text that is fixed at build time (regular and bold)
-    fontDir = config.stylix.fonts.monospace.package;
+    # the greeter's own font, for the text that is fixed at build time (regular and bold files)
+    fontRegular = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Regular.ttf";
+    fontBold = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-Bold.ttf";
     host = config.networking.hostName;
     font = config.stylix.fonts.monospace.name;
     logo = "${config.themes.logo}";
