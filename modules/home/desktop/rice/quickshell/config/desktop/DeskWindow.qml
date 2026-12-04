@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import qs.services
 
 // One spot on the wallpaper: anchored to the edges given, so a card sits in a
-// corner, on a side or centred. Background layer and click-through, so windows
+// corner, on a side or centred. Bottom layer and click-through, so windows
 // and the bar sit above it.
 PanelWindow {
     id: root
@@ -38,7 +38,8 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.namespace: "haku-desktop"
-    WlrLayershell.layer: WlrLayer.Background
+    // bottom, not background: hyprpaper draws on the background and would cover the cards on each new wallpaper
+    WlrLayershell.layer: WlrLayer.Bottom
 
     mask: Region {}
 
