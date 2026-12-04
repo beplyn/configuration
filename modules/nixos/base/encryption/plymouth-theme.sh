@@ -14,11 +14,23 @@ magick "@bootImage@" -resize 2560x1440^ -gravity center -extent 2560x1440 \
 magick "@bootImage@" -resize 2560x1440^ -gravity center -extent 2560x1440 -blur 0x40 \
   -crop 1178x1440+0+0 +repage -fill "@background@" -colorize 45 glass.png
 
-# the snowflake, one accent colour, and the thin ring it sits in
-magick -background none -density 600 "@snowflake@" -resize 144x144 \
+# the greeter's font: fixed text is drawn here, so it matches the greeter exactly
+font() {
+  find "@fontDir@" -name "*-$1.ttf" | sort | head -n1
+}
+regular="$(font Regular)"
+bold="$(font Bold)"
+bold="${bold:-$regular}"
+magick -background none -font "$bold" -pointsize 132 -fill "@accent@" \
+  label:"@host@" -trim +repage PNG32:title.png
+magick -background none -font "$regular" -pointsize 18 -fill "@subtext@" \
+  label:"encrypted disk" -trim +repage PNG32:subtitle.png
+
+# the snowflake, one accent colour, smaller, and the thin ring it sits in
+magick -background none -density 600 "@snowflake@" -resize 112x112 \
   -fill "@accent@" -colorize 100 PNG32:logo.png
-magick -size 200x200 xc:none -fill none -stroke "@accent@" -strokewidth 3 \
-  -draw "circle 100,100 100,4" PNG32:ring.png
+magick -size 176x176 xc:none -fill none -stroke "@accent@" -strokewidth 3 \
+  -draw "circle 88,88 88,4" PNG32:ring.png
 
 # spinner dots: one accent colour
 for i in 0 1 2 3 4 5 6; do

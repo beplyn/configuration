@@ -23,23 +23,26 @@ fun scaled(file)
 }
 
 col_x = Math.Int(w * 0.06);
-card_top = Math.Int(680 * s);
 
-# the host name, large, where the clock is in the greeter
-title.image = Image.Text("@host@", @accentRgb@, 1, font + " " + Math.Int(132 * s));
+# the host name, large, where the clock is in the greeter; drawn at build time in the greeter's font
+title.image = scaled("title.png");
 title.sprite = Sprite(title.image);
 title.sprite.SetPosition(col_x, Math.Int(h * 0.14), 4);
 
-subtitle.image = Image.Text("encrypted disk", @subtextRgb@, 1, font + " " + Math.Int(18 * s));
+subtitle.image = scaled("subtitle.png");
 subtitle.sprite = Sprite(subtitle.image);
-subtitle.sprite.SetPosition(col_x + Math.Int(4 * s), Math.Int(h * 0.14) + title.image.GetHeight() + Math.Int(4 * s), 4);
+subtitle.y = Math.Int(h * 0.14) + title.image.GetHeight() + Math.Int(8 * s);
+subtitle.sprite.SetPosition(col_x + Math.Int(4 * s), subtitle.y, 4);
 
 # the snowflake in its ring, breathing; the spinner waits under it
 ring.image = scaled("ring.png");
 ring.sprite = Sprite(ring.image);
 ring.x = col_x + (Math.Int(400 * s) - ring.image.GetWidth()) / 2;
-ring.y = Math.Int(416 * s);
+ring.y = subtitle.y + subtitle.image.GetHeight() + Math.Int(56 * s);
 ring.sprite.SetPosition(ring.x, ring.y, 3);
+
+# the card sits under the ring, below the text, so nothing overlaps
+card_top = ring.y + ring.image.GetHeight() + Math.Int(64 * s);
 
 logo.image = scaled("logo.png");
 logo.sprite = Sprite(logo.image);
