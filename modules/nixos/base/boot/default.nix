@@ -35,15 +35,26 @@ in
     theme = import ./grub-theme.nix { inherit config lib pkgs subst screen inputs; };
   };
 
-  # j, k and space in the menu, as well as the arrows: NixOS builds its GRUB from grub2
+  # the NixOS installer patched in its own file, from the module's own source
   nixpkgs.overlays =
   [
     (final: prev:
     {
+      # j, k and space in the menu, as well as the arrows: NixOS builds its GRUB from grub2
       grub2 = prev.grub2.overrideAttrs (old:
       {
         patches = (old.patches or [ ]) ++ [ ./grub-menu-keys.patch ];
       });
+
+      # the generations submenu is titled "previous generations" instead of "... - All configurations"
+      replaceVars = path: args:
+        prev.replaceVars
+          (if baseNameOf (toString path) == "install-grub.pl" then
+            prev.runCommand "install-grub.pl" { } ''
+              sed -e 's/@distroName@ - All configurations/previous generations/' ${path} > $out
+            ''
+          else path)
+          args;
     })
   ];
 
