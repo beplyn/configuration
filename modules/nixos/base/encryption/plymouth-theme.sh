@@ -42,6 +42,9 @@ magick -size 400x220 xc:none -fill "@mantle@e6" -stroke "@accent@66" -strokewidt
   -draw "roundrectangle 1,1 398,218 16,16" PNG32:card.png
 magick -size 336x60 xc:none -fill "@background@" -stroke "@surface@" -strokewidth 2 \
   -draw "roundrectangle 1,1 334,58 14,14" PNG32:box.png
+# the same field, edged red, for a wrong passphrase
+magick -size 336x60 xc:none -fill "@background@" -stroke "@red@" -strokewidth 2 \
+  -draw "roundrectangle 1,1 334,58 14,14" PNG32:box-error.png
 
 cp "@script@" palette.script
 cat > palette.plymouth <<EOF

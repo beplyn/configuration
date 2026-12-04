@@ -9,8 +9,9 @@ font = "@font@";
 Window.SetBackgroundTopColor(@backgroundRgb@);
 Window.SetBackgroundBottomColor(@backgroundRgb@);
 
-# the wallpaper, and the glass column over its left side
-bg.sprite = Sprite(Image("background.png").Scale(w, h));
+# the wallpaper, a little larger than the screen, so it can drift into place
+bg.image = Image("background.png").Scale(Math.Int(w * 1.08), Math.Int(h * 1.08));
+bg.sprite = Sprite(bg.image);
 bg.sprite.SetZ(-100);
 glass.sprite = Sprite(Image("glass.png").Scale(Math.Int(w * 0.46), h));
 glass.sprite.SetPosition(0, 0, -50);
@@ -62,6 +63,7 @@ spinner.shown = 1;
 # the card, and the passphrase field inside it
 card.image = scaled("card.png");
 box.image = scaled("box.png");
+box.error = scaled("box-error.png");
 card.h = card.image.GetHeight();
 
 # globals, so the sprites outlive the callbacks
@@ -70,27 +72,95 @@ bullets = null;
 message = null;
 form_shown = 0;
 reveal = 0;
-
+shake = 0;
+flash = 0;
+flash_shown = 0;
+pop = 1;
+last_count = 0;
+bullet_n = 0;
+quitting = 0;
+fade = 1;
+drift = 0;
 t = 0;
+
+fun set_fade(alpha)
+{
+  title.sprite.SetOpacity(alpha);
+  subtitle.sprite.SetOpacity(alpha);
+  logo.sprite.SetOpacity(alpha);
+  glass.sprite.SetOpacity(alpha);
+  if (form_shown == 1)
+  {
+    form.card.SetOpacity(alpha * reveal);
+    form.prompt.SetOpacity(alpha * reveal);
+    form.box.SetOpacity(alpha * reveal);
+  }
+}
+
 fun refresh()
 {
   t++;
+
+  # the background drifts slowly into place, from a slight offset
+  if (drift < 1) drift = Math.Min(1, drift + 0.0008);
+  bg.sprite.SetPosition(Math.Int(-w * 0.08 * (1 - drift)), Math.Int(-h * 0.08 * (1 - drift)), -100);
+
   # the ring breathes
-  ring.sprite.SetOpacity(0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(t / 30)));
+  ring.sprite.SetOpacity(fade * (0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(t / 30))));
+
   # the spinner's wave, while idle
   for (i = 0; i < 7; i++)
   {
     lift = Math.Max(Math.Sin(t / 9 - i * 0.6), 0);
     spinner[i].SetPosition(spinner.x + i * (dot.size + spinner.gap), spinner.y - lift * Math.Int(8 * s), 3);
-    spinner[i].SetOpacity(spinner.shown * (0.3 + 0.7 * lift));
+    spinner[i].SetOpacity(fade * spinner.shown * (0.3 + 0.7 * lift));
   }
-  # the card rises in once, when the prompt first appears
-  if (form_shown == 1 && reveal < 1)
+
+  if (form_shown == 1)
   {
-    reveal = Math.Min(1, reveal + 0.07);
-    form.card.SetOpacity(reveal);
-    form.prompt.SetOpacity(reveal);
-    form.box.SetOpacity(reveal);
+    # the card rises in once, when the prompt first appears
+    if (reveal < 1) reveal = Math.Min(1, reveal + 0.07);
+
+    # after a wrong passphrase the card shakes, and the field flashes red
+    dx = 0;
+    if (shake > 0)
+    {
+      shake--;
+      dx = Math.Int(Math.Sin(shake * 2.2) * 14 * s * shake / 24);
+    }
+    form.card.SetPosition(col_x + dx, card_top, 2);
+    form.prompt.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(28 * s), 5);
+    form.box.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 5);
+    for (i = 0; i < bullet_n; i++)
+    {
+      bullets[i].SetPosition(bullet_x + i * bullet_step + dx, bullet_y, 6);
+    }
+
+    if (flash > 0) flash--;
+    if ((flash > 0) != (flash_shown == 1))
+    {
+      flash_shown = (flash > 0);
+      if (flash_shown == 1) form.box.SetImage(box.error);
+      else form.box.SetImage(box.image);
+    }
+
+    # the newest dot pops in as you type
+    if (pop < 1 && bullet_n > 0)
+    {
+      pop = Math.Min(1, pop + 0.25);
+      bullets[bullet_n - 1].SetOpacity(fade * pop);
+    }
+
+    set_fade(fade);
+  }
+
+  # on success, everything fades out before the desktop takes over
+  if (quitting == 1 && fade > 0)
+  {
+    fade = Math.Max(0, fade - 0.04);
+    set_fade(fade);
+    ring.sprite.SetOpacity(fade);
+    logo.sprite.SetOpacity(fade);
   }
 }
 Plymouth.SetRefreshFunction(refresh);
@@ -120,16 +190,22 @@ fun password(prompt_text, count)
 {
   show_form(prompt_text);
 
+  # a new dot pops in; the older ones are already there
+  if (count > last_count) pop = 0;
+  last_count = count;
+
   # one dot per character; once the field is full, the newest stay visible
   max = Math.Int((box.image.GetWidth() - Math.Int(48 * s)) / (dot.size + Math.Int(8 * s)));
   shown = Math.Min(count, max);
-  step = dot.size + Math.Int(8 * s);
-  x = col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - (shown * step - Math.Int(8 * s)) / 2;
+  bullet_step = dot.size + Math.Int(8 * s);
+  bullet_x = col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - (shown * bullet_step - Math.Int(8 * s)) / 2;
+  bullet_y = card_top + Math.Int(70 * s) + (box.image.GetHeight() - dot.size) / 2;
+  bullet_n = shown;
   bullets = null;
   for (i = 0; i < shown; i++)
   {
     bullets[i] = Sprite(dot[0]);
-    bullets[i].SetPosition(x + i * step, card_top + Math.Int(70 * s) + (box.image.GetHeight() - dot.size) / 2, 6);
+    bullets[i].SetPosition(bullet_x + i * bullet_step, bullet_y, 6);
   }
 }
 Plymouth.SetDisplayPasswordFunction(password);
@@ -138,15 +214,24 @@ fun question(prompt_text, entry)
 {
   show_form(prompt_text);
   answer.image = Image.Text(entry, @foregroundRgb@, 1, font + " " + Math.Int(18 * s));
+  bullet_n = 1;
+  bullet_step = 0;
+  bullet_x = col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - answer.image.GetWidth() / 2;
+  bullet_y = card_top + Math.Int(70 * s) + (box.image.GetHeight() - answer.image.GetHeight()) / 2;
   bullets = null;
   bullets[0] = Sprite(answer.image);
-  bullets[0].SetPosition(col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - answer.image.GetWidth() / 2, card_top + Math.Int(70 * s) + (box.image.GetHeight() - answer.image.GetHeight()) / 2, 6);
+  bullets[0].SetPosition(bullet_x, bullet_y, 6);
 }
 Plymouth.SetDisplayQuestionFunction(question);
 
-# systemd status lines, e.g. a wrong passphrase, under the card
+# systemd status lines, e.g. a wrong passphrase, under the card; a wrong one also shakes the card
 fun show_message(text)
 {
+  if (form_shown == 1)
+  {
+    shake = 24;
+    flash = 24;
+  }
   message.image = Image.Text(text, @warningRgb@, 1, font + " " + Math.Int(15 * s));
   message.sprite = Sprite(message.image);
   message.sprite.SetPosition(col_x + Math.Int(4 * s), card_top + card.h + Math.Int(16 * s), 5);
@@ -160,14 +245,16 @@ fun normal()
   message = null;
   form_shown = 0;
   reveal = 0;
+  bullet_n = 0;
+  last_count = 0;
   spinner.shown = 1;
 }
 Plymouth.SetDisplayNormalFunction(normal);
 
 fun quit()
 {
-  form = null;
-  bullets = null;
+  # keep the form: it fades with the rest rather than vanishing
   spinner.shown = 0;
+  quitting = 1;
 }
 Plymouth.SetQuitFunction(quit);
