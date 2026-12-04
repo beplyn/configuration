@@ -144,6 +144,8 @@ let
     # set, random, current (wallpaper.nix)
     wallpaper = config.lib.haku.wallpaper.bin;
     systemctl = lib.getExe' osConfig.systemd.package "systemctl";
+    # failed units' logs (dashboard/Health.qml)
+    journalctl = lib.getExe' osConfig.systemd.package "journalctl";
     pkill = lib.getExe' pkgs.procps "pkill";
     # stay awake (services/Awake.qml)
     systemdInhibit = lib.getExe' osConfig.systemd.package "systemd-inhibit";

@@ -121,6 +121,10 @@ Panel {
                 active: root.open
             }
 
+            SystemHealth {
+                Layout.fillWidth: true
+            }
+
             Surface {
                 Layout.fillWidth: true
                 padding: Theme.padMd
