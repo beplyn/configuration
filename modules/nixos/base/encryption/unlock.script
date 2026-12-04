@@ -62,6 +62,13 @@ spinner.shown = 1;
 # the card, and the passphrase field inside it
 card.image = scaled("card.png");
 box.image = scaled("box.png");
+box.error = scaled("box-error.png");
+
+# where the dots sit, so they can move with the card
+bullet_n = 0;
+bullet_x = 0;
+bullet_y = 0;
+bullet_step = 0;
 card.h = card.image.GetHeight();
 
 # globals, so the sprites outlive the callbacks
@@ -72,6 +79,17 @@ form_shown = 0;
 reveal = 0;
 
 t = 0;
+progress = 0;
+shake = 0;
+flash = 0;
+
+# boot progress, from 0 to 1: the spinner's dots light up as the system starts
+fun boot_progress(duration, p)
+{
+  progress = p;
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
 fun refresh()
 {
   t++;
@@ -82,7 +100,10 @@ fun refresh()
   {
     lift = Math.Max(Math.Sin(t / 9 - i * 0.6), 0);
     spinner[i].SetPosition(spinner.x + i * (dot.size + spinner.gap), spinner.y - lift * Math.Int(8 * s), 3);
-    spinner[i].SetOpacity(spinner.shown * (0.3 + 0.7 * lift));
+    # the dots up to the boot progress are lit, the rest dim
+    level = 0.25;
+    if ((i + 1) / 7 <= progress) level = 1;
+    spinner[i].SetOpacity(spinner.shown * level * (0.7 + 0.3 * lift));
   }
   # the card rises in once, when the prompt first appears
   if (form_shown == 1 && reveal < 1)
@@ -91,6 +112,27 @@ fun refresh()
     form.card.SetOpacity(reveal);
     form.prompt.SetOpacity(reveal);
     form.box.SetOpacity(reveal);
+  }
+
+  # after a wrong passphrase the card and its dots shake, and the field flashes red
+  if (form_shown == 1)
+  {
+    dx = 0;
+    if (shake > 0)
+    {
+      shake--;
+      dx = Math.Int(Math.Sin(shake * 2.2) * 14 * s * shake / 24);
+    }
+    if (flash > 0) flash--;
+    form.card.SetPosition(col_x + dx, card_top, 2);
+    form.prompt.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(28 * s), 5);
+    form.box.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 5);
+    form.errbox.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 6);
+    form.errbox.SetOpacity(reveal * flash / 24);
+    for (i = 0; i < bullet_n; i++)
+    {
+      bullets[i].SetPosition(bullet_x + i * bullet_step + dx, bullet_y, 6);
+    }
   }
 }
 Plymouth.SetRefreshFunction(refresh);
@@ -114,6 +156,11 @@ fun show_form(prompt_text)
   form.box = Sprite(box.image);
   form.box.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(70 * s), 5);
   form.box.SetOpacity(0);
+
+  # the same field edged red, shown briefly after a wrong passphrase
+  form.errbox = Sprite(box.error);
+  form.errbox.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(70 * s), 6);
+  form.errbox.SetOpacity(0);
 }
 
 fun password(prompt_text, count)
@@ -126,12 +173,16 @@ fun password(prompt_text, count)
   first = count - shown;
   step = dot.size + Math.Int(8 * s);
   x = col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - (shown * step - Math.Int(8 * s)) / 2;
+  bullet_x = x;
+  bullet_y = card_top + Math.Int(70 * s) + (box.image.GetHeight() - dot.size) / 2;
+  bullet_step = step;
+  bullet_n = shown;
   bullets = null;
   for (i = 0; i < shown; i++)
   {
     # each dot keeps its palette colour from its place in the passphrase, so the colours keep changing
     bullets[i] = Sprite(dot[(first + i) % 7]);
-    bullets[i].SetPosition(x + i * step, card_top + Math.Int(70 * s) + (box.image.GetHeight() - dot.size) / 2, 6);
+    bullets[i].SetPosition(bullet_x + i * bullet_step, bullet_y, 6);
   }
 }
 Plymouth.SetDisplayPasswordFunction(password);
@@ -140,6 +191,7 @@ fun question(prompt_text, entry)
 {
   show_form(prompt_text);
   answer.image = Image.Text(entry, @foregroundRgb@, 1, font + " " + Math.Int(18 * s));
+  bullet_n = 0;
   bullets = null;
   bullets[0] = Sprite(answer.image);
   bullets[0].SetPosition(col_x + Math.Int(32 * s) + box.image.GetWidth() / 2 - answer.image.GetWidth() / 2, card_top + Math.Int(70 * s) + (box.image.GetHeight() - answer.image.GetHeight()) / 2, 6);
@@ -149,6 +201,12 @@ Plymouth.SetDisplayQuestionFunction(question);
 # systemd status lines, e.g. a wrong passphrase, under the card
 fun show_message(text)
 {
+  # a status line while the prompt is up means the passphrase was refused
+  if (form_shown == 1)
+  {
+    shake = 24;
+    flash = 24;
+  }
   message.image = Image.Text(text, @warningRgb@, 1, font + " " + Math.Int(15 * s));
   message.sprite = Sprite(message.image);
   message.sprite.SetPosition(col_x + Math.Int(4 * s), card_top + card.h + Math.Int(16 * s), 5);
@@ -159,6 +217,7 @@ fun normal()
 {
   form = null;
   bullets = null;
+  bullet_n = 0;
   message = null;
   form_shown = 0;
   reveal = 0;
