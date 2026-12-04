@@ -64,6 +64,25 @@ card.image = scaled("card.png");
 box.image = scaled("box.png");
 box.error = scaled("box-error.png");
 
+# the warnings under the field, and the hint at the bottom
+caps.image = Image.Text("Caps Lock is on", @warningRgb@, 1, font + " " + Math.Int(14 * s));
+hint.image = Image.Text("enter to unlock", @subtextRgb@, 1, font + " " + Math.Int(14 * s));
+hint.sprite = Sprite(hint.image);
+hint.sprite.SetPosition(col_x + Math.Int(4 * s), h - Math.Int(72 * s), 4);
+hint.sprite.SetOpacity(0);
+
+wipe.image = Image("wipe.png").Scale(w, h);
+wipe.sprite = Sprite(wipe.image);
+wipe.sprite.SetPosition(-w, 0, 30);
+wipe.sprite.SetOpacity(0);
+
+fun tries_text(n)
+{
+  if (n <= 0) return "no tries left";
+  if (n == 1) return "last try";
+  return n + " tries left";
+}
+
 # where the dots sit, so they can move with the card
 bullet_n = 0;
 bullet_x = 0;
@@ -82,6 +101,14 @@ t = 0;
 progress = 0;
 shake = 0;
 flash = 0;
+# typing: the newest dot jumps for a moment; wrong passphrases are counted
+pop = 0;
+last_count = 0;
+attempts = 0;
+tries_shown = 0;
+max_tries = 3;
+# on unlock: an accent wipe crosses the screen once
+wipe_t = 0;
 
 # boot progress, from 0 to 1: the spinner's dots light up as the system starts
 fun boot_progress(duration, p)
@@ -114,6 +141,19 @@ fun refresh()
     form.box.SetOpacity(reveal);
   }
 
+  # on unlock the wipe crosses the screen, then fades
+  if (wipe_t > 0)
+  {
+    wipe_t++;
+    wipe.sprite.SetPosition(Math.Int(w * (Math.Min(wipe_t, 20) / 20 - 1)), 0, 30);
+    wipe.sprite.SetOpacity(0.6 * (1 - Math.Max(wipe_t - 20, 0) / 28));
+    if (wipe_t >= 48)
+    {
+      wipe_t = 0;
+      wipe.sprite.SetOpacity(0);
+    }
+  }
+
   # after a wrong passphrase the card and its dots shake, and the field flashes red
   if (form_shown == 1)
   {
@@ -129,9 +169,26 @@ fun refresh()
     form.box.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 5);
     form.errbox.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(70 * s), 6);
     form.errbox.SetOpacity(reveal * flash / 24);
+
+    # the caps lock warning, while Caps Lock is on
+    form.caps.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(144 * s), 5);
+    if (Plymouth.GetCapslockState()) form.caps.SetOpacity(reveal);
+    else form.caps.SetOpacity(0);
+
+    if (tries_shown == 1)
+    {
+      tries.sprite.SetPosition(col_x + Math.Int(32 * s) + dx, card_top + Math.Int(172 * s), 5);
+      tries.sprite.SetOpacity(reveal);
+    }
+    hint.sprite.SetOpacity(reveal * 0.7);
+
+    # the newest dot jumps up for a moment as it is typed
+    if (pop > 0) pop--;
     for (i = 0; i < bullet_n; i++)
     {
-      bullets[i].SetPosition(bullet_x + i * bullet_step + dx, bullet_y, 6);
+      jump = 0;
+      if (pop > 0 && i == bullet_n - 1) jump = Math.Int(6 * s * pop / 6);
+      bullets[i].SetPosition(bullet_x + i * bullet_step + dx, bullet_y - jump, 6);
     }
   }
 }
@@ -173,10 +230,15 @@ fun show_form(prompt_text)
   form.errbox = Sprite(box.error);
   form.errbox.SetPosition(col_x + Math.Int(32 * s), card_top + Math.Int(70 * s), 6);
   form.errbox.SetOpacity(0);
+
+  form.caps = Sprite(caps.image);
+  form.caps.SetOpacity(0);
 }
 
 fun password(prompt_text, count)
 {
+  if (count > last_count) pop = 6;
+  last_count = count;
   show_form(prompt_text);
 
   # one dot per character; once the field is full, the newest stay visible and the oldest scroll out
@@ -218,6 +280,10 @@ fun show_message(text)
   {
     shake = 24;
     flash = 24;
+    attempts++;
+    tries.image = Image.Text(tries_text(max_tries - attempts), @warningRgb@, 1, font + " " + Math.Int(14 * s));
+    tries.sprite = Sprite(tries.image);
+    tries_shown = 1;
   }
   message.image = Image.Text(text, @warningRgb@, 1, font + " " + Math.Int(15 * s));
   message.sprite = Sprite(message.image);
@@ -227,13 +293,22 @@ Plymouth.SetMessageFunction(show_message);
 
 fun normal()
 {
+  # the prompt was answered, so the passphrase was accepted
+  if (form_shown == 1) wipe_t = 1;
   form = null;
   bullets = null;
   bullet_n = 0;
+  last_count = 0;
   message = null;
   form_shown = 0;
   reveal = 0;
   spinner.shown = 1;
+  hint.sprite.SetOpacity(0);
+  if (tries_shown == 1)
+  {
+    tries.sprite.SetOpacity(0);
+    tries_shown = 0;
+  }
 }
 Plymouth.SetDisplayNormalFunction(normal);
 
