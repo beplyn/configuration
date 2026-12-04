@@ -31,7 +31,7 @@ let
   ''
     mkdir -p $out
     sed ${recolour} ${logoSrc} > logo.svg
-    magick -background none -density 600 logo.svg -resize 512x512 PNG32:$out/logo.png
+    magick -background none -density 600 logo.svg -trim +repage -resize 512x512 PNG32:$out/logo.png
   '';
 in
 {
