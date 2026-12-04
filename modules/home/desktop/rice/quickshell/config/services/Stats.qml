@@ -25,6 +25,12 @@ Singleton {
     property var cpuHistory: []
     property var memHistory: []
     property var tempHistory: []
+    // network, all interfaces but lo: KB/s down and up, and their history
+    property real netDown: 0
+    property real netUp: 0
+    property var downHistory: []
+    property var upHistory: []
+    property var lastNet: null
 
     // A new array each time, so bindings on the history update.
     function push(list, v) {
@@ -44,6 +50,7 @@ Singleton {
             meminfo.reload()
             loadavg.reload()
             uptimeFile.reload()
+            netdev.reload()
             if (root.hasTemperature) thermal.reload()
         }
     }
@@ -101,6 +108,32 @@ Singleton {
             const mins = Math.floor(Number(text().split(" ")[0]) / 60)
             const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60
             root.uptime = (d > 0 ? d + "d " : "") + (d > 0 || h > 0 ? h + "h " : "") + m + "m"
+        }
+    }
+
+    FileView {
+        id: netdev
+        path: "/proc/net/dev"
+        onLoaded: {
+            let rx = 0, tx = 0
+            for (const line of text().split("\n").slice(2)) {
+                const i = line.indexOf(":")
+                if (i < 0 || line.slice(0, i).trim() === "lo") continue
+                const f = line.slice(i + 1).trim().split(/\s+/).map(Number)
+                rx += f[0]
+                tx += f[8]
+            }
+            const now = Date.now()
+            if (root.lastNet) {
+                const dt = (now - root.lastNet.t) / 1000
+                if (dt > 0) {
+                    root.netDown = Math.max(0, (rx - root.lastNet.rx) / dt / 1024)
+                    root.netUp = Math.max(0, (tx - root.lastNet.tx) / dt / 1024)
+                }
+                root.downHistory = root.push(root.downHistory, root.netDown)
+                root.upHistory = root.push(root.upHistory, root.netUp)
+            }
+            root.lastNet = { t: now, rx, tx }
         }
     }
 

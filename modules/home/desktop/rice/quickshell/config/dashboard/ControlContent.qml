@@ -9,19 +9,17 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// Quick settings, dropped from waybar's cog and status pills: session
-// header, toggle tiles, sliders and launch shortcuts.
-Panel {
+// The quick settings half of the dashboard: session header, toggle tiles,
+// sliders, Wi-Fi and Bluetooth lists and shortcuts. Shown by Dashboard.qml.
+ColumnLayout {
     id: root
 
-    name: "control"
-    align: Qt.AlignRight
-    cardWidth: 420
-    compactWidth: 56
+    // the dashboard's open state, from its panel
+    property bool open: false
+    spacing: Theme.gapMd
+    Layout.fillWidth: true
 
     property bool sessionOpen: false
-    // which view is showing: "quick", "audio" or "network"
-    property string tab: "quick"
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
@@ -91,7 +89,6 @@ Panel {
 
     onOpenChanged: {
         sessionOpen = false
-        tab = "quick"
         networksOpen = false
         pskTarget = null
         btOpen = false
@@ -302,71 +299,12 @@ Panel {
         }
     }
 
-    // --- tabs: one view at a time -------------------------------------------
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.gapMd
-
-        Repeater {
-            model: [
-                { key: "quick", label: "Quick" },
-                { key: "audio", label: "Audio" },
-                { key: "network", label: "Network" }
-            ]
-
-            Item {
-                id: tabItem
-                required property var modelData
-                readonly property bool current: root.tab === modelData.key
-
-                Layout.fillWidth: true
-                implicitHeight: tabLabel.implicitHeight + Theme.gapSm
-
-                Text {
-                    id: tabLabel
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    text: tabItem.modelData.label
-                    color: tabItem.current ? Theme.foreground : Theme.muted
-                    font.family: Theme.font
-                    font.pointSize: Theme.popupFontSize
-                    font.bold: tabItem.current
-
-                    Behavior on color { ColorAnimation { duration: Theme.fast } }
-                }
-
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width * 0.4
-                    height: Theme.trackHeight
-                    radius: 1
-                    color: Theme.accent
-                    opacity: tabItem.current ? 1 : 0
-
-                    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.tab = tabItem.modelData.key
-                }
-            }
-        }
-    }
-
-    // --- now playing: moved here from the bar -------------------------------
-    NowPlaying {
-        Layout.fillWidth: true
-        visible: root.tab === "quick" && Session.player !== null
-    }
 
     // --- quick toggles: the four used most, two by two ----------------------
     GridLayout {
         Layout.fillWidth: true
         columns: 2
-        visible: root.tab === "quick"
+        visible: true
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
 
@@ -420,7 +358,7 @@ Panel {
     // --- vpn: its switch, and details while wg0 is up -------------------------
     IconButton {
         Layout.fillWidth: true
-        visible: root.tab === "network" && VPN.available
+        visible: true && VPN.available
         icon: Icons.vpn
         label: VPN.active ? "VPN on" : "VPN off"
         filled: VPN.active
@@ -428,7 +366,7 @@ Panel {
     }
     Surface {
         Layout.fillWidth: true
-        visible: root.tab === "network" && VPN.active
+        visible: true && VPN.active
         spacing: Theme.gapXs
 
         Heading { text: "VPN" }
@@ -444,7 +382,7 @@ Panel {
     // --- wi-fi networks ------------------------------------------------------
     Surface {
         Layout.fillWidth: true
-        visible: root.tab === "network" && root.wifi !== null && Networking.wifiEnabled
+        visible: true && root.wifi !== null && Networking.wifiEnabled
         spacing: Theme.gapXs
 
         // Click to fold the list open.
@@ -624,7 +562,7 @@ Panel {
     // --- bluetooth devices --------------------------------------------------
     Surface {
         Layout.fillWidth: true
-        visible: root.tab === "network" && (root.adapter?.enabled ?? false)
+        visible: true && (root.adapter?.enabled ?? false)
         spacing: Theme.gapXs
 
         Item {
@@ -788,7 +726,7 @@ Panel {
     // --- power profile, on laptops ---------------------------------------------
     IconButton {
         Layout.fillWidth: true
-        visible: root.tab === "audio" && Theme.laptop
+        visible: true && Theme.laptop
         readonly property var profile: PowerProfiles.profile
         icon: profile === PowerProfile.Performance ? Icons.performance
             : profile === PowerProfile.PowerSaver ? Icons.powerSaver
@@ -801,7 +739,7 @@ Panel {
     // --- sliders -------------------------------------------------------------
     Surface {
         Layout.fillWidth: true
-        visible: root.tab === "audio"
+        visible: true
         spacing: Theme.padXs
 
         Heading { text: "Sound" }
@@ -842,7 +780,7 @@ Panel {
     // --- shortcuts -----------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
-        visible: root.tab === "quick"
+        visible: true
         spacing: Theme.gapSm
 
         IconButton {
@@ -862,12 +800,6 @@ Panel {
                 Panels.close()
                 Session.mixer()
             }
-        }
-        IconButton {
-            Layout.fillWidth: true
-            icon: Icons.dashboard
-            label: "Dashboard"
-            onClicked: Panels.open("dashboard")
         }
     }
 }
