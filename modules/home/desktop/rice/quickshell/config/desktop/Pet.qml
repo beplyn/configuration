@@ -87,6 +87,87 @@ DeskCard {
         ctx.fillStyle = color
     }
 
+    // a kitten standing or sitting, drawn in its own space so it can turn and tilt.
+    // o: facing (1 or -1), running, tailSway (-1..1), headTilt, blink, legPhase, squash
+    function standing(ctx, x, y, s, color, o) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(o.facing * s, s)
+        ctx.fillStyle = color
+        ctx.strokeStyle = color
+        ctx.lineCap = "round"
+
+        // legs, only while running
+        if (o.running) {
+            ctx.lineWidth = 3
+            for (const lx of [-9, -3, 3, 9]) {
+                const swing = Math.sin(o.legPhase + (lx > 0 ? 0 : Math.PI)) * 0.5
+                ctx.beginPath()
+                ctx.moveTo(lx, 14)
+                ctx.lineTo(lx + swing * 8, 24)
+                ctx.stroke()
+            }
+        }
+
+        // tail: up and swaying while running, low and swaying when sitting
+        ctx.lineWidth = 4
+        ctx.beginPath()
+        ctx.moveTo(12, 12)
+        if (o.running)
+            ctx.quadraticCurveTo(22, 2, 16 + o.tailSway * 4, -14)
+        else
+            ctx.quadraticCurveTo(30 + o.tailSway * 6, 10, 26 + o.tailSway * 6, -6)
+        ctx.stroke()
+
+        // body, squashed or stretched around its base
+        ctx.save()
+        ctx.translate(0, 20)
+        ctx.scale(1 - o.squash * 0.5, 1 + o.squash)
+        ctx.translate(0, -20)
+        ctx.beginPath()
+        ctx.ellipse(-16, -20, 32, 40)
+        ctx.fill()
+        ctx.restore()
+
+        // head, tilting on the neck
+        ctx.save()
+        ctx.translate(0, -14)
+        ctx.rotate(o.headTilt)
+        ctx.translate(0, -10)
+        ctx.beginPath()
+        ctx.arc(0, 0, 10, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.beginPath()
+        ctx.moveTo(-9, -5)
+        ctx.lineTo(-8, -17)
+        ctx.lineTo(-1, -8)
+        ctx.moveTo(1, -8)
+        ctx.lineTo(8, -17)
+        ctx.lineTo(9, -5)
+        ctx.fill()
+
+        // eyes: closed while blinking, wide when running
+        ctx.strokeStyle = Theme.mantle
+        ctx.fillStyle = Theme.mantle
+        ctx.lineWidth = 2
+        for (const ex of [-4, 4]) {
+            ctx.beginPath()
+            if (o.blink) {
+                ctx.arc(ex, -1, 2.5, 0.1 * Math.PI, 0.9 * Math.PI)
+                ctx.stroke()
+            } else {
+                ctx.arc(ex, -1, o.running ? 3 : 2.2, 0, Math.PI * 2)
+                ctx.fill()
+            }
+        }
+        ctx.beginPath()
+        ctx.arc(0, 4, 2.5, 0.1 * Math.PI, 0.9 * Math.PI)
+        ctx.stroke()
+        ctx.restore()
+
+        ctx.restore()
+    }
+
     Canvas {
         id: pet
         Layout.alignment: Qt.AlignHCenter
@@ -111,16 +192,36 @@ DeskCard {
                 ctx.fillText("♥", cx + 2, cy - 28 - breathe)
                 ctx.globalAlpha = 1
             } else if (root.mood === "awake") {
-                // side by side, tails swaying
-                const bob = Math.sin(root.t * 0.2) * 2
-                root.kitten(ctx, cx - 28, cy + 14 + bob, 1, Theme.accent, "sit")
-                root.kitten(ctx, cx + 28, cy + 14 - bob, 1, Theme.orange, "sit")
+                // sitting side by side, facing each other: breathing, tilting, blinking
+                const breathe = Math.sin(root.t * 0.1) * 0.03
+                for (const side of [-1, 1]) {
+                    const cat = side < 0 ? Theme.accent : Theme.orange
+                    root.standing(ctx, cx + side * 28, cy + 14, 1, cat, {
+                        facing: -side,
+                        running: false,
+                        tailSway: Math.sin(root.t * 0.12 + side),
+                        headTilt: Math.sin(root.t * 0.05 + side * 1.3) * 0.15,
+                        blink: ((root.t + (side > 0 ? 35 : 0)) % 70) < 3,
+                        legPhase: 0,
+                        squash: breathe
+                    })
+                }
             } else {
-                // hopping out of step, tails up
-                const a = Math.sin(root.t * 0.6) * 9
-                const b = Math.sin(root.t * 0.6 + Math.PI) * 9
-                root.kitten(ctx, cx - 28, cy + 14 + a, 1, Theme.accent, "alert")
-                root.kitten(ctx, cx + 28, cy + 14 + b, 1, Theme.orange, "alert")
+                // zoomies: both run the same loop, out of step, flipping at each turn
+                for (let i = 0; i < 2; i++) {
+                    const th = root.t * 0.12 + i * Math.PI
+                    const hop = Math.abs(Math.sin(th * 2))
+                    const dir = -Math.sign(Math.sin(th)) || 1
+                    root.standing(ctx, cx + 50 * Math.cos(th), cy + 14 - 14 * hop, 1, i ? Theme.orange : Theme.accent, {
+                        facing: dir,
+                        running: true,
+                        tailSway: Math.sin(root.t * 0.4 + i),
+                        headTilt: 0.1 * dir,
+                        blink: false,
+                        legPhase: th * 8,
+                        squash: 0.12 * (1 - hop) - 0.05 * hop
+                    })
+                }
             }
         }
     }
