@@ -32,9 +32,11 @@ magick -background none -density 600 "@snowflake@" -resize 112x112 \
 magick -size 176x176 xc:none -fill none -stroke "@accent@" -strokewidth 3 \
   -draw "circle 88,88 88,4" PNG32:ring.png
 
-# spinner dots: one accent colour
-for i in 0 1 2 3 4 5 6; do
-  magick -size 16x16 xc:none -fill "@accent@" -draw "circle 8,8 8,2" "PNG32:dot-$i.png"
+# dots: one per palette colour, in the spinner and the passphrase
+i=0
+for c in "@red@" "@orange@" "@yellow@" "@green@" "@cyan@" "@blue@" "@purple@"; do
+  magick -size 16x16 xc:none -fill "$c" -draw "circle 8,8 8,2" "PNG32:dot-$i.png"
+  i=$((i + 1))
 done
 
 # the card, as in the greeter, and the passphrase field inside it
