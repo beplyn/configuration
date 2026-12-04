@@ -33,6 +33,8 @@ menuentry "NixOS" --class nixos { echo "preview: not booting"; sleep 2 }
 menuentry "previous generations" --class submenu { echo "preview: not booting"; sleep 2 }
 menuentry "UEFI Firmware Settings" --class efi { echo "preview: not booting"; sleep 2 }
 menuentry "Windows Boot Manager" --class windows { echo "preview: not booting"; sleep 2 }
+menuentry "Reboot" --class reboot { echo "preview: not booting"; sleep 2 }
+menuentry "Shut down" --class poweroff { echo "preview: not booting"; sleep 2 }
 EOF
 
 grub-mkrescue -o "$work/preview.iso" "$iso" >/dev/null 2>&1
