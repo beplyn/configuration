@@ -1,4 +1,4 @@
-# The NixOS logomark in the palette's colours: $logo/logo.png (fastfetch, LUKS).
+# The NixOS logomark in the palette's colours: $logo/logo.{png,svg} (fastfetch, LUKS, forgejo).
 { config, lib, pkgs, ... }:
 
 let
@@ -30,8 +30,8 @@ let
   }
   ''
     mkdir -p $out
-    sed ${recolour} ${logoSrc} > logo.svg
-    magick -background none -density 600 logo.svg -trim +repage -resize 256x256 PNG32:$out/logo.png
+    sed ${recolour} ${logoSrc} > $out/logo.svg
+    magick -background none -density 600 $out/logo.svg -trim +repage -resize 256x256 PNG32:$out/logo.png
   '';
 in
 {
@@ -39,7 +39,7 @@ in
   {
     type = lib.types.package;
     readOnly = true;
-    description = "The NixOS logomark as logo.png, in the palette's colours.";
+    description = "The NixOS logomark as logo.png and logo.svg, in the palette's colours.";
   };
 
   config.themes.logo = logo;
