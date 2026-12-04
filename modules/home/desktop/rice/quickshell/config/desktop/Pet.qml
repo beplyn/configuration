@@ -97,18 +97,23 @@ DeskCard {
         ctx.strokeStyle = color
         ctx.lineCap = "round"
 
-        // four legs with paws: they stride when running, stand still otherwise
-        ctx.lineWidth = 3
-        const tip = o.running ? 24 : 22
-        for (const lx of [-9, -3, 3, 9]) {
-            const swing = o.running ? Math.sin(o.legPhase + (lx > 0 ? 0 : Math.PI)) * 0.5 : 0
-            const px = lx + swing * 8
+        // legs: a front and a hind pair, each with a knee and a round paw.
+        // they stride when running and stay planted when sitting.
+        const legs = o.running
+            ? [[6, 0], [2, Math.PI], [-6, Math.PI], [-10, 0]]
+            : [[6, 0], [1, 0]]
+        ctx.lineWidth = 4.5
+        for (const [lx, phase] of legs) {
+            const swing = o.running ? Math.sin(o.legPhase + phase) * 0.6 : 0
+            const kx = lx + swing * 3
+            const fx = lx + swing * 7 + 1
             ctx.beginPath()
-            ctx.moveTo(lx, 14)
-            ctx.lineTo(px, tip)
+            ctx.moveTo(lx, 12)
+            ctx.lineTo(kx, 18)
+            ctx.lineTo(fx, 23)
             ctx.stroke()
             ctx.beginPath()
-            ctx.arc(px + 1, tip + 1, 2.5, 0, Math.PI * 2)
+            ctx.arc(fx + 2, 22, 3, 0, Math.PI * 2)
             ctx.fill()
         }
 
@@ -131,6 +136,11 @@ DeskCard {
         ctx.ellipse(-16, -20, 32, 40)
         ctx.fill()
         ctx.restore()
+
+        // haunch: the rounded hind thigh at the back, where a cat's weight sits
+        ctx.beginPath()
+        ctx.ellipse(-16, -6, 20, 22)
+        ctx.fill()
 
         // head, tilting on the neck
         ctx.save()
