@@ -12,10 +12,6 @@ Scope {
     }
     DeskWindow {
         atTop: true
-        WordClock {}
-    }
-    DeskWindow {
-        atTop: true
         atRight: true
         DayYear {}
     }
