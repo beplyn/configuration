@@ -97,7 +97,5 @@ icon manjaro    $'' "@subtext@"
 icon opensuse   $'' "@subtext@"
 icon gentoo     $'' "@subtext@"
 icon macosx     $'' "@subtext@"
-icon reboot     $'\uf021' "@subtext@"
-icon poweroff   $'\uf011' "@subtext@"
 
 cp "@themeTxt@" theme.txt
