@@ -237,7 +237,7 @@ in
         tooltip-format-linked = "Ethernet · {ifname} · no address";
         tooltip-format-disconnected = "Offline";
         tooltip-format-disabled = "Offline";
-        on-click = panel "control";
+        on-click = panel "dashboard";
       };
       # only shown while a device is connected
       bluetooth =
@@ -249,7 +249,7 @@ in
         format-no-controller = "";
         tooltip-format-connected = "{device_enumerate}";
         tooltip-format-enumerate-connected = "{device_alias}";
-        on-click = panel "control";
+        on-click = panel "dashboard";
       };
       battery =
       {
@@ -306,14 +306,14 @@ in
       {
         format = "${glyph 983376}  {:%a %d  %H:%M}"; # clock-outline
         tooltip = false;
-        on-click = panel "calendar";
+        on-click = panel "dashboard";
       };
 
       "custom/control" =
       {
         format = glyph 984211; # cog
         tooltip = false;
-        on-click = panel "control";
+        on-click = panel "dashboard";
       };
     };
 
