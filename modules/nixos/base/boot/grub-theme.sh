@@ -55,7 +55,7 @@ pill() {
 # the card is the menu's own box; the selection is a soft accent tint with a hairline
 box panel @px96@ @px12@ "@mantle@e6" "@accent@59" 2 @px12@
 # the selected entry is a solid accent; the others are rounded rows of the card's mantle
-box select @px56@ @px10@ "@accent@" "@accent@" 2 @px10@
+box select @px56@ @px10@ "@accent@66" "@accent@" 2 @px10@
 box item @px56@ @px10@ "@mantle@d9" "@surface@" 2 @px10@
 pill track "@surface@"
 pill fill "@accent@"

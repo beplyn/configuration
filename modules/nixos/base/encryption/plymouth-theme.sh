@@ -27,7 +27,7 @@ magick -background none -font "$regular" -pointsize 18 -fill "@subtext@" \
   label:"encrypted disk" -trim +repage PNG32:subtitle.png
 
 # the NixOS logo in the palette's colours, smaller, and the thin ring it sits in
-magick "@logo@/logo.png" -resize 112x112 PNG32:logo.png
+magick "@logo@/logo.png" -resize 60x60 PNG32:logo.png
 magick -size 176x176 xc:none -fill none -stroke "@accent@" -strokewidth 3 \
   -draw "circle 88,88 88,4" PNG32:ring.png
 
