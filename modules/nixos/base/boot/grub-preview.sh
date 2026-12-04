@@ -20,6 +20,14 @@ set gfxpayload=keep
 terminal_output gfxterm
 set theme=/boot/grub/themes/rice/theme.txt
 export theme
+EOF
+
+# the theme's fonts, loaded as the installed GRUB config loads them: without these the menu falls back to GRUB's 16px font
+for f in "$iso/boot/grub/themes/rice"/*.pf2; do
+  echo "loadfont /boot/grub/themes/rice/$(basename "$f")" >> "$iso/boot/grub/grub.cfg"
+done
+
+cat >> "$iso/boot/grub/grub.cfg" <<'EOF'
 
 menuentry "NixOS" --class nixos { echo "preview: not booting"; sleep 2 }
 menuentry "NixOS, generation 9" --class nixos { echo "preview: not booting"; sleep 2 }

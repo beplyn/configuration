@@ -13,8 +13,7 @@ bold="@fontBold@"
 range=0x20-0x7E,0xA0-0xFF,0x2190-0x21FF,0x2022-0x2022
 grub-mkfont -n JetBrains -s @px24@ -r "$range" -o font-24.pf2 "$regular"
 grub-mkfont -n JetBrains -s @px28@ -r "$range" -o font-28.pf2 "$regular"
-grub-mkfont -n JetBrains -s @px36@ -r "$range" -o font-36.pf2 "$regular"
-grub-mkfont -n JetBrains -s @px36@ -r "$range" -o font-bold-36.pf2 "$bold"
+grub-mkfont -n JetBrains -s @px28@ -r "$range" -o font-bold-28.pf2 "$bold"
 grub-mkfont -n JetBrains -s @px60@ -r "$range" -o font-bold-60.pf2 "$bold"
 
 # slice <file> <name> <size> <corner>: cut a square into GRUB's nine box parts
