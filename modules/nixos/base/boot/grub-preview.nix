@@ -12,7 +12,7 @@ pkgs.writeShellApplication
   runtimeInputs = with pkgs;
   [
     coreutils
-    grub2
+    grub2_efi
     mtools
     qemu
     xorriso
