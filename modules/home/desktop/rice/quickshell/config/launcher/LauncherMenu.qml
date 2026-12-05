@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.services
@@ -314,6 +315,13 @@ Panel {
             asynchronous: true
             smooth: true
             mipmap: true
+
+            // app icons keep their shape, in one colour
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                colorization: 1
+                colorizationColor: root.iconTint
+            }
         }
     }
 
