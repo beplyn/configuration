@@ -103,6 +103,10 @@ Panel {
                     active: root.open
                 }
             }
+
+            SystemHealth {
+                Layout.fillWidth: true
+            }
         }
 
         // --- right: controls, media, stats ----------------------------------
@@ -119,10 +123,6 @@ Panel {
             MediaPlayer {
                 Layout.fillWidth: true
                 active: root.open
-            }
-
-            SystemHealth {
-                Layout.fillWidth: true
             }
 
             Surface {
