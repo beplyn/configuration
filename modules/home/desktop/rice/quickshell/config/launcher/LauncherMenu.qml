@@ -25,11 +25,13 @@ Panel {
     // nothing typed: only the search bar, until l or ? asks for more
     readonly property bool minimal: query === "" && tab === "apps" && !showKeys
 
+    // one tint for every kind's icon, so the list reads as one set
+    readonly property color iconTint: Theme.accent
     readonly property var kinds: ({
-        app: { icon: Icons.apps, label: "App", tint: Theme.accent },
-        calc: { icon: Icons.calculator, label: "Calc", tint: Theme.green },
-        run: { icon: Icons.terminal, label: "Run", tint: Theme.yellow },
-        web: { icon: Icons.web, label: "Web", tint: Theme.blue }
+        app: { icon: Icons.apps, label: "App", tint: iconTint },
+        calc: { icon: Icons.calculator, label: "Calc", tint: iconTint },
+        run: { icon: Icons.terminal, label: "Run", tint: iconTint },
+        web: { icon: Icons.web, label: "Web", tint: iconTint }
     })
 
     // The (i) tab, and the footer's picks from it.
