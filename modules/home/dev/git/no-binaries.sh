@@ -1,5 +1,5 @@
 # no-binaries: global pre-commit hook. newly added files git sees as binary
-# (images excepted) get unstaged and written to .git/info/exclude
+# (images and video excepted) get unstaged and written to .git/info/exclude
 exclude="$(git rev-parse --git-path info/exclude)"
 mkdir -p "$(dirname "$exclude")"
 
@@ -8,7 +8,7 @@ while IFS=$'\t' read -r -d '' added _ path
 do
   [[ $added == "-" ]] || continue
   mime="$(git cat-file blob ":$path" | file -b --mime-type - || true)"
-  [[ $mime == image/* ]] && continue
+  [[ $mime == image/* || $mime == video/* ]] && continue
 
   git rm -q --cached -- "$path"
   grep -qxF "/$path" "$exclude" 2>/dev/null || printf '/%s\n' "$path" >> "$exclude"
