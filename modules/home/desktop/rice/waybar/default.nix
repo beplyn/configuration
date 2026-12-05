@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  pkgs,
   osConfig,
   ...
 }:
@@ -10,6 +11,12 @@ let
   t = config.themes.shell;
   signals = config.lib.haku.waybarSignals;
   laptop = osConfig.laptop.enable;
+  gpu =
+    pkgs.writeShellApplication
+    {
+      name = "waybar-gpu";
+      text = builtins.readFile ./gpu.sh;
+    };
 
   # qs ipc call as an on-click string
   ipc = target: fn: args: lib.escapeShellArgs (config.lib.haku.ipc target fn ++ args);
@@ -140,6 +147,7 @@ in
         [
           "cpu"
           "memory"
+          "custom/gpu"
           "temperature"
           "disk"
         ];
@@ -179,6 +187,17 @@ in
           critical = 90;
         };
         on-click = panel "memory";
+      };
+      # busy % of the biggest card; hidden where there is no amdgpu (gpu.sh)
+      "custom/gpu" =
+      {
+        exec = "${gpu}/bin/waybar-gpu";
+        return-type = "json";
+        interval = 2;
+        hide-empty-text = true;
+        # nf-md-expansion-card
+        format = "${glyph 985262} {}";
+        on-click = panel "gpu";
       };
       temperature =
       {
