@@ -63,7 +63,7 @@ in
     vramHeadroom = lib.mkOption
     {
       type = lib.types.ints.unsigned;
-      default = 3;
+      default = 5;
       description = "GiB of VRAM kept free for the desktop; bigger models spill to RAM instead. Same card as the display: filling it hangs the screen.";
     };
 
