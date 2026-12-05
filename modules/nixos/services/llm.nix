@@ -60,6 +60,13 @@ in
       description = "Default context window; agentic coding needs at least 32k.";
     };
 
+    vramHeadroom = lib.mkOption
+    {
+      type = lib.types.ints.unsigned;
+      default = 3;
+      description = "GiB of VRAM kept free for the desktop; bigger models spill to RAM instead. Same card as the display: filling it hangs the screen.";
+    };
+
     searxPort = lib.mkOption
     {
       type = lib.types.port;
@@ -90,6 +97,8 @@ in
         OLLAMA_MAX_LOADED_MODELS = "2";
         OLLAMA_NUM_PARALLEL = "1";
         OLLAMA_KEEP_ALIVE = "30m";
+        # bytes of VRAM left free on the card the display also uses
+        OLLAMA_GPU_OVERHEAD = toString (cfg.vramHeadroom * 1073741824);
       }
       // lib.optionalAttrs (cfg.gpu != null)
       {
