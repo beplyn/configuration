@@ -190,7 +190,7 @@ let
     {
       host = "photos";
       port = 30283;
-      body = "100m";
+      body = "400m";
       secrets = [ "DB_PASSWORD" ];
       oidc = true;
       dirs =
@@ -491,7 +491,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # TV & anime: mounts @bulk@/video so .downloads hardlinks to /video/series and /video/animes
+    # TV & anime: mounts @bulk@/video so downloads hardlinks to /video/series and /video/animes
     sonarr =
     {
       host = "sonarr";
@@ -504,7 +504,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # movies: mounts @bulk@/video so .downloads hardlinks to /video/movies
+    # movies: mounts @bulk@/video so downloads hardlinks to /video/movies
     radarr =
     {
       host = "radarr";

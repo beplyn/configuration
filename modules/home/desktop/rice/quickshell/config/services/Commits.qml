@@ -24,7 +24,7 @@ Singleton {
 
     Process {
         id: read
-        command: ["sh", "-c", "git -C \"$HOME/dotfiles\" log --all --since=\"$1 days ago\" --date=short --pretty=format:%ad 2>/dev/null", "sh", String(root.span + 1)]
+        command: ["sh", "-c", "git -C \"$HOME/dotfiles\" log --since=\"$1 days ago\" --date=short --pretty=format:%ad 2>/dev/null", "sh", String(root.span + 1)]
         stdout: StdioCollector {
             onStreamFinished: {
                 const m = {}

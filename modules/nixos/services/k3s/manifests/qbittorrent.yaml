@@ -32,9 +32,9 @@ data:
     {
       "movies": { "name": "movies", "savePath": "/video/movies" },
       "series": { "name": "series", "savePath": "/video/series" },
-      "radarr": { "name": "radarr", "savePath": "/video/.downloads/movies" },
-      "tv-sonarr": { "name": "tv-sonarr", "savePath": "/video/.downloads/series" },
-      "animes": { "name": "animes", "savePath": "/video/.downloads/animes" },
+      "radarr": { "name": "radarr", "savePath": "/video/downloads/movies" },
+      "tv-sonarr": { "name": "tv-sonarr", "savePath": "/video/downloads/series" },
+      "animes": { "name": "animes", "savePath": "/video/downloads/animes" },
       "general": { "name": "general", "savePath": "/torrents" }
     }
 ---
