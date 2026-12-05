@@ -97,7 +97,6 @@ in
         "group/status"
         "tray"
         "custom/notifications"
-        "custom/control"
       ];
 
       "custom/launcher" =
@@ -309,12 +308,6 @@ in
         on-click = panel "dashboard";
       };
 
-      "custom/control" =
-      {
-        format = glyph 984211; # cog
-        tooltip = false;
-        on-click = panel "dashboard";
-      };
     };
 
     # palette, fonts, radius; layout in style.css
