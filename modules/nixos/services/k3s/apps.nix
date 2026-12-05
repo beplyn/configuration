@@ -190,7 +190,7 @@ let
     {
       host = "photos";
       port = 30283;
-      body = "300m";
+      body = "400m";
       secrets = [ "DB_PASSWORD" ];
       oidc = true;
       dirs =
