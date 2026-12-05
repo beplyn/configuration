@@ -197,6 +197,7 @@ in
         hide-empty-text = true;
         # nf-md-expansion-card
         format = "${glyph 985262} {}";
+        on-click = panel "gpu";
       };
       temperature =
       {
