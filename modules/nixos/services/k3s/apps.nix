@@ -491,7 +491,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # TV & anime: mounts @bulk@/video so .downloads hardlinks to /video/series and /video/animes
+    # TV & anime: mounts @bulk@/video so downloads hardlinks to /video/series and /video/animes
     sonarr =
     {
       host = "sonarr";
@@ -504,7 +504,7 @@ let
       auth = true;
       authSkip = [ "^~ /api/" ];
     };
-    # movies: mounts @bulk@/video so .downloads hardlinks to /video/movies
+    # movies: mounts @bulk@/video so downloads hardlinks to /video/movies
     radarr =
     {
       host = "radarr";
