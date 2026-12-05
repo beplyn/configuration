@@ -2,6 +2,8 @@
 
 ![The desktop: Hyprland with quickshell widgets over a wallpaper](docs/screenshots/desktop.png)
 
+[15-second clip of the desktop](docs/screenshots/desktop.mp4), with a terminal in the repo.
+
 NixOS config for beacon (home server), anvil and shulker (desktops). Every host and theme is one
 flake output, `<host>-<theme>`.
 
