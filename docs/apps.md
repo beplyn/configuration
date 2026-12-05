@@ -35,7 +35,7 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Linkding          | `links`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`. The extension uses an API token                            |
 | Radicale          | `cal`     | Own                         | `<username>` / `ADMIN_PASSWORD`, for CalDAV/CardDAV                                         |
 | MeTube            | `dl`      | Tinyauth                    | Paste a link, pick Audio for Navidrome (`/music`), Video for Jellyfin (`/video`)            |
-| qBittorrent       | `torrent`  | Tinyauth                    | Categories: `radarr` (`/video/.downloads/movies`), `tv-sonarr` (`/video/.downloads/series`), `animes` (`/video/.downloads/animes`), `general` (`/torrents`). Forward 6881 tcp/udp on the router to seed |
+| qBittorrent       | `torrent`  | Tinyauth                    | Categories: `radarr` (`/video/downloads/movies`), `tv-sonarr` (`/video/downloads/series`), `animes` (`/video/downloads/animes`), `general` (`/torrents`). Forward 6881 tcp/udp on the router to seed |
 | Navidrome         | `music`    | Tinyauth                    | `admin` / `ADMIN_PASSWORD`, rename it in the app                                            |
 | Vikunja           | `tasks`    | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD` (see `manifests/vikunja.yaml`)                              |
 | Immich            | `photos`   | Own, Pocket ID              | The first user you create is admin                                                          |
