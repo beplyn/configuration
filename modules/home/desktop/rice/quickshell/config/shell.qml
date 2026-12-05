@@ -60,6 +60,18 @@ ShellRoot {
         ]
     }
     Monitor {
+        name: "gpu"
+        icon: Icons.gpu
+        title: "Graphics"
+        reading: Stats.gpu + "%"
+        color: Theme.green
+        values: Stats.gpuHistory
+        details: [
+            { label: "VRAM", value: Stats.vramUsedGiB.toFixed(1) + " / " + Stats.vramTotalGiB.toFixed(1) + " GiB" },
+            { label: "VRAM used", value: Stats.vramTotalGiB > 0 ? Math.round(100 * Stats.vramUsedGiB / Stats.vramTotalGiB) + "%" : "0%" }
+        ]
+    }
+    Monitor {
         name: "temperature"
         icon: Icons.temperature
         title: "Temperature"

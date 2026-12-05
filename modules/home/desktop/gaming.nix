@@ -19,6 +19,9 @@ in
       settings =
       {
         IconTheme = "flat";
+        # the system locale is empty under this session, so Prism asks every launch
+        UseSystemLocale = false;
+        Language = "en_GB";
         MaxMemAlloc = 18432;
         MenuBarInsteadOfToolBar = false;
       };
