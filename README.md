@@ -5,8 +5,6 @@ flake output, `<host>-<theme>`.
 
 Start with [docs/install.md](docs/install.md) for a fresh machine, or [docs/layout.md](docs/layout.md) to find your way around.
 
-[docs/showcase](docs/showcase/README.md) has a one-minute video of the setup and screenshots in six colour schemes.
-
 ## Docs
 
 | Guide                                        | About                                                    |
