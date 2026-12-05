@@ -383,10 +383,6 @@ data:
                     url: "https://@disks.host@"
                     check-url: https://@disks.host@/
                     icon: di:scrutiny
-                  - title: XMPP chat
-                    url: "https://@chat.host@"
-                    check-url: https://@chat.host@/
-                    icon: mdi:chat
           - size: small
             widgets:
               - type: server-stats
