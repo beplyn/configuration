@@ -5,7 +5,7 @@ import qs.services
 import qs.widgets
 
 // The one panel for the bar: the time and date, calendar and agenda on the
-// left; quick settings, media and system stats on the right. Opens from the
+// left; quick settings and media on the right. Opens from the
 // centre clock, and from the bar's pills and the hotkey.
 Panel {
     id: root
@@ -109,7 +109,7 @@ Panel {
             }
         }
 
-        // --- right: controls, media, stats ----------------------------------
+        // --- right: controls, media ------------------------------------------
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
@@ -123,42 +123,6 @@ Panel {
             MediaPlayer {
                 Layout.fillWidth: true
                 active: root.open
-            }
-
-            Surface {
-                Layout.fillWidth: true
-                padding: Theme.padMd
-
-                RowLayout {
-                    Layout.fillWidth: true
-
-                    StatRing {
-                        Layout.fillWidth: true
-                        icon: Icons.cpu
-                        label: "CPU"
-                        value: Stats.cpu / 100
-                        text: Stats.cpu + "%"
-                        color: Stats.cpu >= 90 ? Theme.red : Stats.cpu >= 70 ? Theme.yellow : Theme.blue
-                    }
-                    StatRing {
-                        Layout.fillWidth: true
-                        icon: Icons.memory
-                        label: Stats.memUsedGiB.toFixed(1) + " GiB"
-                        value: Stats.memory / 100
-                        text: Stats.memory + "%"
-                        color: Stats.memory >= 90 ? Theme.red : Stats.memory >= 75 ? Theme.yellow : Theme.cyan
-                    }
-                    StatRing {
-                        Layout.fillWidth: true
-                        visible: Stats.hasTemperature
-                        icon: Icons.temperature
-                        label: "Temp"
-                        // 30–100 °C mapped onto the ring
-                        value: (Stats.temperature - 30) / 70
-                        text: Stats.temperature + "°"
-                        color: Stats.temperature >= 85 ? Theme.red : Theme.orange
-                    }
-                }
             }
         }
     }
