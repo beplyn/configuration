@@ -705,7 +705,6 @@ let
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
-    "chat.host" = "chat.${config.proxy.domain}";
     # one theme CSS per scheme in lib/themes.nix, the only ones offered; the host's own scheme is the default
     "forgejo.themes" = forgejoThemes;
     "forgejo.logo" = forgejoLogo;
@@ -818,7 +817,7 @@ in
     {
       type = lib.types.listOf lib.types.str;
       readOnly = true;
-      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled)) ++ config.xmpp.dnsOnly;
+      default = lib.concatMap (a: a.dnsOnly) (lib.attrValues (lib.filterAttrs (_: a: a ? dnsOnly) enabled));
       description = "Subdomains of the enabled apps that ddns points here without Cloudflare's proxy.";
     };
 

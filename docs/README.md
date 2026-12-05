@@ -19,4 +19,3 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 | [drive.md](drive.md)                         | Self-hosted files (ownCloud oCIS), logins through Pocket ID |
 | [networking.md](networking.md)               | Public names, LAN DNS (AdGuard Home), WireGuard, ports   |
 | [minecraft.md](minecraft.md)                 | Pelican Panel, Wings, mc-router, wake-on-join, idle stop |
-| [xmpp.md](xmpp.md)                           | Prosody chat server on beacon, Dino client, OMEMO        |
