@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   themes,
@@ -14,6 +13,11 @@ let
     name = "icat";
     text = builtins.readFile ./icat.sh;
   };
+  garbageCollect = pkgs.writeShellApplication
+  {
+    name = "garbage-collect";
+    text = builtins.readFile ./garbage-collect.sh;
+  };
 in
 {
   programs.fish =
@@ -24,7 +28,7 @@ in
       g = "git";
       tree = "eza --icons --tree --color=auto";
       trel = "eza --icons --tree -a -I \".git\" --color=auto --level=2";
-      gc = "sudo nix-collect-garbage ${config.nix.gc.options} && sudo /run/current-system/bin/switch-to-configuration boot";
+      gc = "garbage-collect && sudo /run/current-system/bin/switch-to-configuration boot";
       ll = "eza -la --icons";
       flu = "nix flake update && git add . && git commit -m \"flake update\"";
       ".." = "cd ..";
@@ -51,7 +55,7 @@ in
     '';
     interactiveShellInit = builtins.readFile ./init.fish;
   };
-  environment.systemPackages = [ icat ];
+  environment.systemPackages = [ icat garbageCollect ];
 
   # system-wide, fish skips the home session vars; beats nano's mkDefault
   environment.variables =
