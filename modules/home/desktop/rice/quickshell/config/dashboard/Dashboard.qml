@@ -103,6 +103,10 @@ Panel {
                     active: root.open
                 }
             }
+
+            SystemHealth {
+                Layout.fillWidth: true
+            }
         }
 
         // --- right: controls, media, stats ----------------------------------
