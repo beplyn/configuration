@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// cpu / memory / temperature / uptime from procfs and sysfs every 2s;
+// cpu / memory / temperature / gpu / uptime from procfs and sysfs every 2s;
 // two minutes of history for the graphs.
 Singleton {
     id: root
@@ -52,6 +52,11 @@ Singleton {
             uptimeFile.reload()
             netdev.reload()
             if (root.hasTemperature) thermal.reload()
+            if (root.hasGpu) {
+                gpuBusy.reload()
+                vramUsed.reload()
+                vramTotal.reload()
+            }
         }
     }
 
@@ -161,5 +166,42 @@ Singleton {
             root.temperature = Math.round(Number(text()) / 1000)
             root.tempHistory = root.push(root.tempHistory, root.temperature)
         }
+    }
+
+    // The amdgpu card with the most VRAM (the discrete one), busy % and VRAM.
+    property string gpuDir: ""
+    readonly property bool hasGpu: gpuDir !== ""
+    property int gpu: 0
+    property var gpuHistory: []
+    property real vramUsedGiB: 0
+    property real vramTotalGiB: 0
+
+    Process {
+        running: true
+        command: ["sh", "-c", "best=''; max=-1; for d in /sys/class/drm/card*/device; do [ -r \"$d/gpu_busy_percent\" ] || continue; v=$(cat \"$d/mem_info_vram_total\" 2>/dev/null || echo 0); [ \"$v\" -gt \"$max\" ] && { best=$d; max=$v; }; done; echo \"$best\""]
+        stdout: StdioCollector {
+            onStreamFinished: root.gpuDir = text.trim()
+        }
+    }
+
+    FileView {
+        id: gpuBusy
+        path: root.hasGpu ? root.gpuDir + "/gpu_busy_percent" : ""
+        onLoaded: {
+            root.gpu = Number(text())
+            root.gpuHistory = root.push(root.gpuHistory, root.gpu)
+        }
+    }
+
+    FileView {
+        id: vramUsed
+        path: root.hasGpu ? root.gpuDir + "/mem_info_vram_used" : ""
+        onLoaded: root.vramUsedGiB = Number(text()) / 1073741824
+    }
+
+    FileView {
+        id: vramTotal
+        path: root.hasGpu ? root.gpuDir + "/mem_info_vram_total" : ""
+        onLoaded: root.vramTotalGiB = Number(text()) / 1073741824
     }
 }

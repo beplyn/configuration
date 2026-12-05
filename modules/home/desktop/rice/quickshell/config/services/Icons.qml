@@ -21,6 +21,7 @@ Singleton {
     readonly property string cpu: g(0xF2DB)
     readonly property string memory: g(0xEFC5)
     readonly property string temperature: g(0xF2C9)
+    readonly property string gpu: g(0xF08AE)
     readonly property string uptime: g(0xF0150)
     readonly property string today: g(0xF00F6)
     readonly property string plus: g(0xF0415)
