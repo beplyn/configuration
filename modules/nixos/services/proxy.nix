@@ -63,10 +63,8 @@ let
   errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
 
   # "=" keeps the upstream's status code; the page body comes from /_errors/
-  errorPageDirectives = host:
-  lib.concatMapStrings (code: "error_page ${toString code} = /_errors/${toString code}.html;\n") errorCodes
-  # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
-  + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
+  errorPageDirectives =
+  lib.concatMapStrings (code: "error_page ${toString code} = /_errors/${toString code}.html;\n") errorCodes;
 
   errorLocations =
   {
@@ -85,7 +83,9 @@ let
     proxyPass = "http://${host.address}:${toString host.port}";
     # Upgrade + Connection
     proxyWebsockets = host.websockets;
-    extraConfig = extra + errorPageDirectives host;
+    extraConfig = extra + errorPageDirectives
+    # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
+    + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
   };
 
   noRemoteUser = ''
@@ -218,7 +218,7 @@ in
       default = true;
       description = ''
         Answer only Cloudflare and proxy.lanSubnets. Off, anyone asking for one of the hosts by
-        name gets in, for DNS-only (unproxied) records; a bare IP or unknown name is still dropped.
+        name gets in, for DNS-only (unproxied) records; a bare IP or non-Cloudflare peer is still dropped.
       '';
     };
 
@@ -443,12 +443,20 @@ in
 
       virtualHosts =
       {
-        # bare IP / unknown Host: drop, no cert handed out
-        "_" =
+        # unknown Host (no service behind it): 404 page; bare IPs and non-Cloudflare peers still dropped
+        "_" = tls //
         {
           default = true;
-          rejectSSL = true;
-          locations."/".return = "444";
+          forceSSL = true;
+          locations =
+          {
+            "/".return = "404";
+          }
+          // errorLocations;
+          extraConfig = lib.optionalString cfg.cloudflareOnly ''
+            if ($allowed_peer = 0) { return 444; }
+          ''
+          + errorPageDirectives;
         };
       }
       // lib.mapAttrs' vhost cfg.hosts;
