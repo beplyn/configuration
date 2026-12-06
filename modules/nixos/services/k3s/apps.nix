@@ -114,8 +114,8 @@ let
       dirs = [ (app "${st.state}/adguard") ];
       lan =
       {
-        tcp = [ 53 ];
-        udp = [ 53 ];
+        tcp = [ 53 853 ];
+        udp = [ 53 853 ];
       };
       auth = true;
     };
@@ -693,6 +693,9 @@ let
     gpu = cfg.gpuResource;
     # AdGuard's rewrites list, as YAML
     "adguard.rewrites" = lib.concatStrings rewrites;
+    # AdGuard's DoT/DoQ cert: NixOS ACME's directory, read by nginx's group (see the adguard manifest)
+    certdir = "/var/lib/acme/${config.proxy.domain}";
+    nginxgid = config.ids.gids.nginx;
     lanAddress = if cfg.lanAddress != null then cfg.lanAddress else "127.0.0.1";
     inherit (st) state cache scratch bulk;
     # the recolor pod's ConfigMap, indented for the block scalar in manifests/recolor.yaml
@@ -857,6 +860,10 @@ in
         message = "k3s.apps are reached through nginx: enable proxy";
       }
       {
+        assertion = !(enabled ? adguard) || config.proxy.tls == "acme";
+        message = "adguard's DoT/DoQ cert is the ACME one: set proxy.tls to acme";
+      }
+      {
         assertion = cfg.lanAddress == null || config.proxy.lanSubnets != [ ];
         message = "k3s.lanAddress sends LAN clients to nginx directly: set proxy.lanSubnets so it lets them in";
       }
@@ -924,6 +931,15 @@ in
     # hostPorts bypass INPUT anyway; listed so the firewall shows what is open
     networking.firewall.allowedTCPPorts = lanPorts "tcp";
     networking.firewall.allowedUDPPorts = lanPorts "udp";
+
+    # AdGuard reads the cert from a hostPath, so restart it after each renewal
+    security.acme.certs = lib.mkIf ((enabled ? adguard) && config.proxy.tls == "acme")
+    {
+      ${config.proxy.domain}.postRun = ''
+        ${config.services.k3s.package}/bin/k3s kubectl -n adguard rollout restart deployment/adguard \
+          || echo "adguard: restart failed, run: kubectl -n adguard rollout restart deployment/adguard" >&2
+      '';
+    };
 
     environment.systemPackages = lib.optional (lib.any (a: a.oidc or false) (lib.attrValues enabled)) sealOidc;
 

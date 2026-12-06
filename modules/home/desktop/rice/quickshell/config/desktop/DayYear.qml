@@ -71,8 +71,8 @@ DeskCard {
         label: "day"
         fraction: root.dayFraction
         fill: Theme.yellow
-        trailing: "sunrise " + Qt.formatTime(NightLight.sunrise(clock.date), "HH:mm")
-            + "   sunset " + Qt.formatTime(NightLight.sunset(clock.date), "HH:mm")
+        trailing: "sunrise " + Qt.formatTime(NightLight.sunriseAt, "HH:mm")
+            + "   sunset " + Qt.formatTime(NightLight.sunsetAt, "HH:mm")
     }
     Bar {
         label: "year"
