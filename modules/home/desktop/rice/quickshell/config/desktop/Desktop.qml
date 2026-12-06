@@ -17,7 +17,7 @@ Scope {
     }
     DeskWindow {
         atLeft: true
-        Murmuration {}
+        Sun {}
     }
     DeskWindow {
         atRight: true

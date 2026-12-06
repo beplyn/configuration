@@ -30,6 +30,10 @@ Singleton {
     // what hyprsunset is set to right now
     property int temperature: neutral
     property string sunsetText: ""
+    // today's sunrise and sunset, worked out in the same minute tick as the ramp
+    property date sunriseAt: new Date()
+    property date sunsetAt: new Date()
+    property date nextSunriseAt: new Date()
     property int applied: -1
 
     function sunset(date) { return solarEvent(date, -1) }
@@ -73,7 +77,10 @@ Singleton {
         const now = new Date()
         const t = enabled ? temperatureAt(now) : neutral
         temperature = t
-        sunsetText = Qt.formatTime(sunset(now), "HH:mm")
+        sunsetAt = sunset(now)
+        sunriseAt = sunrise(now)
+        nextSunriseAt = now < sunriseAt ? sunriseAt : sunrise(new Date(now.getTime() + 86400000))
+        sunsetText = Qt.formatTime(sunsetAt, "HH:mm")
         if (t === applied) return
         applied = t
         Quickshell.execDetached([Theme.bin.hyprctl, "hyprsunset", "temperature", String(t)])
