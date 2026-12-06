@@ -45,6 +45,7 @@ let
   # postgres: what to pg_dumpall           oidc: Pocket ID login (manifests/oidc)
   # auth: tinyauth in front                authSkip(Token): paths left to the app's login
   # dnsOnly: unproxied subdomain (ddns)
+  # anubis: scraper wall on "/" (default on; false for websockets or app clients)
   # apps with phone or CLI clients skip tinyauth and log in themselves
   apps =
   {
@@ -447,13 +448,14 @@ let
       dirs = [ (app "${st.state}/asf") ];
     };
     # hostNetwork for LAN device discovery; companion app logs in directly, so no tinyauth
-    # HA 400s on X-Forwarded-For from its own host, so nginx doesn't send it
+    # HA 400s on X-Forwarded-For from its own host, so nginx doesn't send it; no anubis for the app's websockets
     home-assistant =
     {
       host = "ha";
       port = 30112;
       body = "100m";
       forwardedFor = false;
+      anubis = false;
       dirs = [ (root "${st.state}/home-assistant") ];
     };
     # comics, manga and ebooks; native Pocket ID OIDC and OPDS/basic auth for reader apps
@@ -923,6 +925,7 @@ in
       auth = a.auth or false;
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
+      anubis = a.anubis or true;
     }) proxied;
 
     proxy.authRequest = lib.mkIf (enabled ? tinyauth) "http://127.0.0.1:${toString apps.tinyauth.port}/api/auth/nginx";
