@@ -31,6 +31,14 @@ data:
         - 1.1.1.1
         - 9.9.9.9
       rewrites:@adguard.rewrites@
+    # encrypted DNS on 853, with the wildcard cert nginx uses (NixOS ACME, mounted below)
+    tls:
+      enabled: true
+      server_name: dns.@domain@
+      port_dns_over_tls: 853
+      port_dns_over_quic: 853
+      certificate_path: /opt/adguardhome/certs/fullchain.pem
+      private_key_path: /opt/adguardhome/certs/key.pem
     filters:
       - enabled: true
         id: 1001
@@ -72,6 +80,9 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # the cert's key is group nginx, root-only otherwise; read it as that group
+      securityContext:
+        supplementalGroups: [@nginxgid@]
       initContainers:
         # the bcrypt hash comes from the Secret, so it's written in at start
         - name: render
@@ -115,6 +126,15 @@ spec:
               containerPort: 5353
               hostPort: 53
               protocol: TCP
+            # DoT and DoQ: the container binds 853 itself (NET_BIND_SERVICE is kept below)
+            - name: dns-tls
+              containerPort: 853
+              hostPort: 853
+              protocol: TCP
+            - name: dns-quic
+              containerPort: 853
+              hostPort: 853
+              protocol: UDP
             - name: http
               containerPort: 3000
           readinessProbe:
@@ -127,6 +147,9 @@ spec:
               mountPath: /opt/adguardhome/work
             - name: tmp
               mountPath: /tmp
+            - name: certs
+              mountPath: /opt/adguardhome/certs
+              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: @uid@
@@ -153,6 +176,10 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        - name: certs
+          hostPath:
+            path: "@certdir@"
+            type: Directory
         - name: data
           hostPath:
             path: "@state@/adguard"
