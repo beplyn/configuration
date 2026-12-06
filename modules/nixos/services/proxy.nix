@@ -88,6 +88,15 @@ let
     + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
   };
 
+  # "@" is no valid instance name
+  anubisName = name: if name == "@" then "apex" else name;
+  anubisSocket = name: "/run/anubis/anubis-${anubisName name}/anubis.sock";
+
+  # anubis hosts: "/" goes to their anubis socket, which forwards to the upstream
+  front = name: host: extra:
+  (upstream host extra)
+  // lib.optionalAttrs host.anubis { proxyPass = "http://unix:${anubisSocket name}"; };
+
   noRemoteUser = ''
     proxy_set_header Remote-User "";
     proxy_set_header Remote-Email "";
@@ -104,7 +113,7 @@ let
         # logged out: redirect to login. Remote-* are overwritten, so clients can't fake them
         # fake them (cleared without auth)
         # no forwardedFor: the recommended headers add X-Forwarded-For back, so set the rest by hand
-        "/" = (upstream host ((if !host.auth then noRemoteUser else ''
+        "/" = (front name host ((if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
           auth_request_set $auth_user $upstream_http_remote_user;
@@ -308,6 +317,12 @@ in
             example = [ "^~ /api/v1/" ];
             description = "nginx locations (modifier and match) left to the app's own login, with no Remote-*.";
           };
+          anubis = lib.mkOption
+          {
+            type = lib.types.bool;
+            default = false;
+            description = "Put Anubis in front of \"/\" to block AI scrapers; authSkip paths skip it.";
+          };
           authSkipToken = lib.mkOption
           {
             type = lib.types.bool;
@@ -337,6 +352,17 @@ in
     ];
 
     networking.firewall.allowedTCPPorts = [ 80 443 ];
+
+    # one instance per anubis host, forwarding to its upstream over a socket nginx can reach
+    services.anubis.instances = lib.mapAttrs' (name: host: lib.nameValuePair (anubisName name)
+    {
+      settings =
+      {
+        BIND = anubisSocket name;
+        TARGET = "http://${host.address}:${toString host.port}";
+      };
+    }) (lib.filterAttrs (_: h: h.anubis) cfg.hosts);
+    users.users.nginx.extraGroups = lib.optional (lib.any (h: h.anubis) (lib.attrValues cfg.hosts)) "anubis";
 
     # rebuild asks for whichever are missing
     rebuild.secrets =
