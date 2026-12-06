@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   email,
   ...
 }:
@@ -51,14 +52,50 @@ let
         sslCertificateKey = "${creds}/key.pem";
       };
 
+  # cats theme of https://github.com/tarampampam/error-pages, pre-rendered, served from the store
+  catsPages = pkgs.fetchzip
+  {
+    url = "https://github.com/tarampampam/error-pages/releases/download/v4.2.8/error-pages-static.zip";
+    hash = "sha256-Il2DSxlu/fsmAm1e2huCwHZXH92EKXUHQj9TjQVWfwo=";
+    stripRoot = false;
+  };
+
+  errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
+
+  # "=" keeps the upstream's status code; the page body comes from /_errors/
+  errorPageDirectives =
+  lib.concatMapStrings (code: "error_page ${toString code} = /_errors/${toString code}.html;\n") errorCodes;
+
+  errorLocations =
+  {
+    "/_errors/" =
+    {
+      extraConfig = ''
+        internal;
+        alias ${catsPages}/cats/;
+      '';
+    };
+  };
+
   # Host, X-Real-IP, X-Forwarded-* via recommendedProxySettings
   upstream = host: extra:
   {
     proxyPass = "http://${host.address}:${toString host.port}";
     # Upgrade + Connection
     proxyWebsockets = host.websockets;
-    extraConfig = extra;
+    extraConfig = extra + errorPageDirectives
+    # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
+    + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
   };
+
+  # "@" is no valid instance name
+  anubisName = name: if name == "@" then "apex" else name;
+  anubisSocket = name: "/run/anubis/anubis-${anubisName name}/anubis.sock";
+
+  # anubis hosts: "/" goes to their anubis socket, which forwards to the upstream
+  front = name: host: extra:
+  (upstream host extra)
+  // lib.optionalAttrs host.anubis { proxyPass = "http://unix:${anubisSocket name}"; };
 
   noRemoteUser = ''
     proxy_set_header Remote-User "";
@@ -76,7 +113,7 @@ let
         # logged out: redirect to login. Remote-* are overwritten, so clients can't fake them
         # fake them (cleared without auth)
         # no forwardedFor: the recommended headers add X-Forwarded-For back, so set the rest by hand
-        "/" = (upstream host ((if !host.auth then noRemoteUser else ''
+        "/" = (front name host ((if !host.auth then noRemoteUser else ''
           auth_request /tinyauth;
           auth_request_set $auth_location $upstream_http_x_tinyauth_location;
           auth_request_set $auth_user $upstream_http_remote_user;
@@ -114,7 +151,8 @@ let
         };
       }
       # apps with their own clients log in themselves; still no Remote-User from here
-      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser);
+      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser)
+      // errorLocations;
       extraConfig = lib.optionalString cfg.cloudflareOnly ''
         # skipped Cloudflare and isn't on the LAN
         if ($allowed_peer = 0) { return 444; }
@@ -189,7 +227,7 @@ in
       default = true;
       description = ''
         Answer only Cloudflare and proxy.lanSubnets. Off, anyone asking for one of the hosts by
-        name gets in, for DNS-only (unproxied) records; a bare IP or unknown name is still dropped.
+        name gets in, for DNS-only (unproxied) records; a bare IP or non-Cloudflare peer is still dropped.
       '';
     };
 
@@ -279,6 +317,12 @@ in
             example = [ "^~ /api/v1/" ];
             description = "nginx locations (modifier and match) left to the app's own login, with no Remote-*.";
           };
+          anubis = lib.mkOption
+          {
+            type = lib.types.bool;
+            default = false;
+            description = "Put Anubis in front of \"/\" to block AI scrapers; authSkip paths skip it.";
+          };
           authSkipToken = lib.mkOption
           {
             type = lib.types.bool;
@@ -308,6 +352,17 @@ in
     ];
 
     networking.firewall.allowedTCPPorts = [ 80 443 ];
+
+    # one instance per anubis host, forwarding to its upstream over a socket nginx can reach
+    services.anubis.instances = lib.mapAttrs' (name: host: lib.nameValuePair (anubisName name)
+    {
+      settings =
+      {
+        BIND = anubisSocket name;
+        TARGET = "http://${host.address}:${toString host.port}";
+      };
+    }) (lib.filterAttrs (_: h: h.anubis) cfg.hosts);
+    users.users.nginx.extraGroups = lib.optional (lib.any (h: h.anubis) (lib.attrValues cfg.hosts)) "anubis";
 
     # rebuild asks for whichever are missing
     rebuild.secrets =
@@ -414,12 +469,20 @@ in
 
       virtualHosts =
       {
-        # bare IP / unknown Host: drop, no cert handed out
-        "_" =
+        # unknown Host (no service behind it): 404 page; bare IPs and non-Cloudflare peers still dropped
+        "_" = tls //
         {
           default = true;
-          rejectSSL = true;
-          locations."/".return = "444";
+          forceSSL = true;
+          locations =
+          {
+            "/".return = "404";
+          }
+          // errorLocations;
+          extraConfig = lib.optionalString cfg.cloudflareOnly ''
+            if ($allowed_peer = 0) { return 444; }
+          ''
+          + errorPageDirectives;
         };
       }
       // lib.mapAttrs' vhost cfg.hosts;
