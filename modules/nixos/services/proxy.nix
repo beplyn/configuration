@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   email,
   ...
 }:
@@ -51,13 +52,40 @@ let
         sslCertificateKey = "${creds}/key.pem";
       };
 
+  # cats theme of https://github.com/tarampampam/error-pages, pre-rendered, served from the store
+  catsPages = pkgs.fetchzip
+  {
+    url = "https://github.com/tarampampam/error-pages/releases/download/v4.2.8/error-pages-static.zip";
+    hash = "sha256-Il2DSxlu/fsmAm1e2huCwHZXH92EKXUHQj9TjQVWfwo=";
+    stripRoot = false;
+  };
+
+  errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
+
+  # "=" keeps the upstream's status code; the page body comes from /_errors/
+  errorPageDirectives = host:
+  lib.concatMapStrings (code: "error_page ${toString code} = /_errors/${toString code}.html;\n") errorCodes
+  # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
+  + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
+
+  errorLocations =
+  {
+    "/_errors/" =
+    {
+      extraConfig = ''
+        internal;
+        alias ${catsPages}/cats/;
+      '';
+    };
+  };
+
   # Host, X-Real-IP, X-Forwarded-* via recommendedProxySettings
   upstream = host: extra:
   {
     proxyPass = "http://${host.address}:${toString host.port}";
     # Upgrade + Connection
     proxyWebsockets = host.websockets;
-    extraConfig = extra;
+    extraConfig = extra + errorPageDirectives host;
   };
 
   noRemoteUser = ''
@@ -114,7 +142,8 @@ let
         };
       }
       # apps with their own clients log in themselves; still no Remote-User from here
-      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser);
+      // lib.genAttrs (lib.optionals host.auth host.authSkip) (_: upstream host noRemoteUser)
+      // errorLocations;
       extraConfig = lib.optionalString cfg.cloudflareOnly ''
         # skipped Cloudflare and isn't on the LAN
         if ($allowed_peer = 0) { return 444; }
