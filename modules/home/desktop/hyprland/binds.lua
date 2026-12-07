@@ -32,6 +32,38 @@ function haku.scrolling(b)
     end
 end
 
+-- scrolling's column widths (settings.nix); dwindle has no columns, so the
+-- window's width cycles through the same fractions of the screen
+local widths = { 1 / 3, 1 / 2, 2 / 3 }
+function haku.cycle_width()
+    return function()
+        if scrolling() then
+            hl.dispatch(hl.dsp.layout("colresize +conf"))
+            return
+        end
+        local w = hl.get_active_window()
+        if not w then
+            return
+        end
+        local m = hl.get_active_monitor()
+        local screen = m.width / m.scale
+        local current = w.size.x / screen
+        -- the first one wider than this, or back to the narrowest
+        local target = widths[1]
+        for _, f in ipairs(widths) do
+            if f > current + 0.02 then
+                target = f
+                break
+            end
+        end
+        hl.dispatch(hl.dsp.window.resize({
+            x = math.floor(target * screen) - w.size.x,
+            y = 0,
+            relative = true,
+        }))
+    end
+end
+
 -- the next of these layouts, for every workspace; a reload starts over at
 -- look.lua's
 function haku.cycle_layout(layouts)

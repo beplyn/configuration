@@ -11,6 +11,8 @@
   lan,
   # wg0 public keys by host name, from the vars file; empty until filled in
   wgKeys,
+  # public profile names (leetcode, typemonkey) for the dashboard streaks
+  accounts,
   # every theme in the flake, for the rebuild shortcuts
   themes,
   # per-theme data, see lib/themes.nix
@@ -38,6 +40,7 @@ let
       repo
       lan
       wgKeys
+      accounts
       forgejoHost
       themes
       themeTable

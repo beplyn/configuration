@@ -84,6 +84,8 @@ hl.config({
         focus_on_activate = true,
         animate_manual_resizes = true,
         mouse_move_enables_dpms = true,
+        -- a fullscreen game keeps focus when the pointer crosses to another monitor
+        mouse_move_focuses_monitor = false,
         key_press_enables_dpms = true,
     },
 

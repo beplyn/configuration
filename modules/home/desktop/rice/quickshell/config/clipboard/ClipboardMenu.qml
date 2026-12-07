@@ -11,6 +11,7 @@ Panel {
 
     name: "clipboard"
     align: Qt.AlignHCenter
+    exclusiveKeys: true
     // nothing copied and nothing pinned: only the title line
     readonly property bool minimal: Clipboard.history.length === 0 && Clipboard.pinned.length === 0 && !showKeys
 

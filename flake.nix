@@ -30,12 +30,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    millennium =
-    {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     netspd =
     {
       url = "github:TarunVishwakarma1/netspd";
@@ -91,6 +85,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    # the CachyOS kernels, packaged for nix
+    nix-cachyos-kernel =
+    {
+      url = "github:xddxdd/nix-cachyos-kernel";
+    };
   };
 
   outputs =
@@ -123,6 +123,7 @@
         # lan.* is asked for only on hosts with staticLan (hosts/<name>/meta.nix)
         lan = vars.lan or { address = ""; gateway = ""; subnet = ""; };
         wgKeys = vars.wireguard or { };
+        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };
       };
     in
     {

@@ -12,6 +12,7 @@ Panel {
 
     name: "launcher"
     align: Qt.AlignHCenter
+    exclusiveKeys: true
     cardWidth: 800
     spacing: Theme.gapMd
 
