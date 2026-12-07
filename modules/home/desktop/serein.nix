@@ -1,13 +1,16 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 
 # Serein reads themes only from imported .serein-extension files (Settings > Themes > Import),
 # so the Stylix palette is written as one here. Re-import it after the palette changes.
+# Not on shulker: the Rust build is too slow to redo on every rebuild there.
 let
+  enabled = osConfig.networking.hostName != "shulker";
   c = config.lib.stylix.colors.withHashtag;
   p = config.themes.palette;
   shell = config.themes.shell;
@@ -68,11 +71,11 @@ let
   });
 in
 {
-  home.packages =
-  [
-    # native Discord client in Rust, via lib/mkHost.nix's overlay
-    pkgs.serein
-  ];
+  # native Discord client in Rust, via lib/mkHost.nix's overlay
+  home.packages = lib.optional enabled pkgs.serein;
 
-  home.file.".local/share/serein-themes/stylix.serein-extension".source = themeFile;
+  home.file = lib.mkIf enabled
+  {
+    ".local/share/serein-themes/stylix.serein-extension".source = themeFile;
+  };
 }
