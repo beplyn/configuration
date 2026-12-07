@@ -68,6 +68,8 @@ Singleton {
     readonly property string wallpapers: Stylix.wallpapers
 
     readonly property var bin: Stylix.bin
+    // usernames from vars.toml (docs/vars.md)
+    readonly property var accounts: Stylix.accounts
     readonly property var signals: Stylix.signals
     // [{ name, binds: [{ key, title }] }], titled binds by section
     readonly property var hotkeys: Stylix.hotkeys

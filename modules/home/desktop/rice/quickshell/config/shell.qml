@@ -7,6 +7,7 @@ import qs.desktop
 import qs.hotkeys
 import qs.launcher
 import qs.monitor
+import qs.network
 import qs.notifications
 import qs.osd
 import qs.overview
@@ -28,6 +29,7 @@ ShellRoot {
     PowerMenu {}
     Hotkeys {}
     BatteryMenu {}
+    NetworkMenu {}
     ClipboardMenu {}
     LauncherMenu {}
     SharePickerMenu {}
