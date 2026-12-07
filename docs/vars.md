@@ -15,6 +15,8 @@ value that file doesn't have yet.
 | `lan.address` | beacon's static address (only asked on beacon, the rest use DHCP)  |
 | `lan.gateway` | the router: gateway and DNS for beacon                             |
 | `lan.subnet`  | the LAN, let straight in past Cloudflare                           |
+| `accounts.leetcode`   | your LeetCode username, for the dashboard streak tile      |
+| `accounts.typemonkey` | your Monkeytype username, for the dashboard streak tile    |
 
 The template is marked `placeholder = true`, so a build without the real values fails instead
 of making `user` at `example.com`; CI builds a copy without the marker.

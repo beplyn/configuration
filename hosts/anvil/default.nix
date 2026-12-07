@@ -1,9 +1,17 @@
-{ domain, wgKeys, ... }:
+{ domain, wgKeys, inputs, ... }:
 
 {
   imports = [ ./hardware.nix ./hardware-extra.nix ];
 
   networking.hostName = "anvil";
+  # CachyOS kernel, from the nix-cachyos-kernel input
+  boot.kernelPackages = inputs.nix-cachyos-kernel.legacyPackages.x86_64-linux.linuxPackages-cachyos-latest;
+  # prebuilt kernel, so nix does not compile it here
+  nix.settings =
+  {
+    extra-substituters = [ "https://cache.lantian.pub/lantian" ];
+    extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+  };
   # beacon's wg0 peer; it is reached at its DDNS name
   wireguard =
   {

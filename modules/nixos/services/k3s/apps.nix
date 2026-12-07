@@ -93,6 +93,8 @@ let
       port = 30141;
       secrets = [ "ENCRYPTION_KEY" ];
       dirs = [ (app "${st.state}/pocket-id") ];
+      # anubis challenges the token POST, which a JSON API can't pass
+      anubis = false;
     };
     # forward auth in front of the auth apps, Pocket ID its only login
     tinyauth =
@@ -315,6 +317,8 @@ let
       secrets = [ "OCIS_JWT_SECRET" "OCIS_TRANSFER_SECRET" "OCIS_MACHINE_AUTH_API_KEY" "OCIS_SERVICE_ACCOUNT_SECRET" "OCIS_SYSTEM_USER_API_KEY" ];
       dirs = [ (app "${st.state}/ocis") ];
       oidc = true;
+      # the login's callback page sits under "/", where anubis stalls the code
+      anubis = false;
     };
     # CalDAV/CardDAV clients log in with basic auth
     radicale =
