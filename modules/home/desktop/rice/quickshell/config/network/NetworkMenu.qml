@@ -106,6 +106,11 @@ Panel {
         onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
     }
 
+    WifiList {
+        Layout.fillWidth: true
+        open: root.open
+    }
+
     IconButton {
         Layout.fillWidth: true
         visible: true && VPN.available
