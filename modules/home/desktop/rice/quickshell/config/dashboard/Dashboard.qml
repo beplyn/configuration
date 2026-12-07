@@ -17,6 +17,9 @@ Panel {
     islandText: "󰅐  " + Qt.formatDateTime(clock.date, "ddd dd  HH:mm")
     spacing: Theme.gapMd
 
+    // 0: calendar, agenda, failed units; 1: the daily stats. Kept until quickshell restarts.
+    property int view: 0
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -80,9 +83,53 @@ Panel {
                 }
             }
 
+            // one view at a time: the calendar, or the daily stats
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.gapXs
+
+                Repeater {
+                    model: ["Calendar", "Daily"]
+
+                    Rectangle {
+                        required property string modelData
+                        required property int index
+                        readonly property bool selected: index === root.view
+
+                        Layout.fillWidth: true
+                        implicitHeight: 32
+                        radius: Theme.innerRadius - 2
+                        color: selected ? Theme.alpha(Theme.accent, 0.18)
+                            : choiceArea.containsMouse ? Theme.hover : "transparent"
+
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.fast }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            color: parent.selected ? Theme.foreground : Theme.subtext
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize
+                            font.bold: parent.selected
+                        }
+
+                        MouseArea {
+                            id: choiceArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.view = index
+                        }
+                    }
+                }
+            }
+
             Surface {
                 Layout.fillWidth: true
                 padding: Theme.padMd
+                visible: root.view === 0
 
                 Calendar {
                     id: calendar
@@ -96,21 +143,24 @@ Panel {
             Surface {
                 Layout.fillWidth: true
                 padding: Theme.gapMd
+                visible: root.view === 0
 
                 Agenda {
                     Layout.fillWidth: true
                     day: calendar.selected
-                    active: root.open
+                    active: root.open && root.view === 0
                 }
             }
 
             StreakTabs {
                 Layout.fillWidth: true
-                open: root.open
+                visible: root.view === 1
+                open: root.open && root.view === 1
             }
 
             SystemHealth {
                 Layout.fillWidth: true
+                visible: root.view === 0
             }
         }
 
