@@ -12,8 +12,8 @@ hl.config({
     input = {
         kb_layout = t.kb_layout,
         kb_variant = t.kb_variant,
-        -- click to focus: hover alone pulls focus off fullscreen games
-        follow_mouse = 0,
+        -- niri's focus-follows-mouse
+        follow_mouse = 1,
         touchpad = {
             natural_scroll = t.natural_scroll,
             scroll_factor = t.scroll_factor,
