@@ -255,7 +255,7 @@ in
         tooltip-format-linked = "Ethernet · {ifname} · no address";
         tooltip-format-disconnected = "Offline";
         tooltip-format-disabled = "Offline";
-        on-click = panel "dashboard";
+        on-click = panel "network";
       };
       # only shown while a device is connected
       bluetooth =
