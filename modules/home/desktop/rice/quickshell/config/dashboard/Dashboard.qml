@@ -19,10 +19,59 @@ Panel {
 
     // 0: calendar, agenda, failed units; 1: the daily stats. Kept until quickshell restarts.
     property int view: 0
+    // the whole dashboard becomes a process monitor while this is on
+    property bool monitor: false
+
+    // processes are sampled only while the monitor is on screen
+    Binding {
+        target: Procs
+        property: "active"
+        value: root.open && root.monitor
+    }
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
+    }
+
+    // --- top: the switch to the process monitor ---------------------------------
+    RowLayout {
+        Layout.fillWidth: true
+
+        Item { Layout.fillWidth: true }
+
+        Rectangle {
+            id: monitorButton
+            implicitWidth: monitorLabel.implicitWidth + 28
+            implicitHeight: 28
+            radius: Theme.innerRadius - 2
+            color: root.monitor ? Theme.alpha(Theme.accent, 0.18)
+                : monitorArea.containsMouse ? Theme.hover : "transparent"
+            border.width: Theme.borderWidth
+            border.color: root.monitor ? Theme.accent : "transparent"
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.fast }
+            }
+
+            Text {
+                id: monitorLabel
+                anchors.centerIn: parent
+                text: "Monitor"
+                color: root.monitor ? Theme.foreground : Theme.subtext
+                font.family: Theme.font
+                font.pointSize: Theme.popupFontSize - 1
+                font.bold: root.monitor
+            }
+
+            MouseArea {
+                id: monitorArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.monitor = !root.monitor
+            }
+        }
     }
 
     RowLayout {
@@ -35,6 +84,7 @@ Panel {
             Layout.preferredWidth: 380
             Layout.alignment: Qt.AlignTop
             spacing: Theme.gapMd
+            visible: !root.monitor
 
             RowLayout {
                 Layout.fillWidth: true
@@ -169,6 +219,7 @@ Panel {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
             spacing: Theme.gapMd
+            visible: !root.monitor
 
             ControlContent {
                 Layout.fillWidth: true
@@ -179,6 +230,11 @@ Panel {
                 Layout.fillWidth: true
                 active: root.open
             }
+        }
+
+        ProcessMonitor {
+            Layout.fillWidth: true
+            visible: root.monitor
         }
     }
 }
