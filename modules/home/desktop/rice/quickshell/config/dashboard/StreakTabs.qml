@@ -17,7 +17,7 @@ ColumnLayout {
     property int current: 0
     readonly property var names: ["Commits", "LeetCode", "Monkeytype"]
 
-    // commits: local days, the same counts as the commit map
+    // commits: local days, from every repo (services/Commits.qml)
     readonly property int commitToday: Commits.counts[Qt.formatDate(new Date(), "yyyy-MM-dd")] || 0
     readonly property int commitStreak: {
         const counts = Commits.counts
@@ -169,8 +169,11 @@ ColumnLayout {
                 font.family: Theme.font
                 font.pointSize: Theme.micro
             }
+            // the window's total, as the desktop commit map showed it; Monkeytype has no counts
             Label {
-                text: dayGrid.active + " of " + dayGrid.tracked + " days"
+                text: page.binary
+                    ? dayGrid.active + " of " + dayGrid.tracked + " days"
+                    : dayGrid.total + " " + page.unit + " in " + dayGrid.weeks + " weeks"
             }
         }
     }

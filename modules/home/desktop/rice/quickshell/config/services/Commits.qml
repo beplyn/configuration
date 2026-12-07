@@ -7,8 +7,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // days of history the map reads
-    readonly property int span: 105
+    // days of history: the dashboard's 26-week grid, and the streak can look back this far
+    readonly property int span: 189
+
     // "yyyy-MM-dd" -> commit count
     property var counts: ({})
 
