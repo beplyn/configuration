@@ -4,6 +4,7 @@
   lib,
   osConfig,
   pkgs,
+  accounts,
   ...
 }:
 
@@ -211,6 +212,14 @@ let
         "    readonly property QtObject bin: QtObject {"
       ]
       ++ lib.mapAttrsToList (n: v: "    " + str n v) bin
+      ++
+      [
+        "    }"
+        ""
+        "    // public profile names, from vars.toml (docs/vars.md)"
+        "    readonly property QtObject accounts: QtObject {"
+      ]
+      ++ lib.mapAttrsToList (n: v: "    " + str n v) accounts
       ++
       [
         "    }"
