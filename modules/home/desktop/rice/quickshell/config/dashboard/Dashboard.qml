@@ -14,6 +14,7 @@ Panel {
 
     name: "dashboard"
     align: Qt.AlignHCenter
+    exclusiveKeys: true
     cardWidth: 980
     // the bar's centre clock, same glyph and text as waybar's (default.nix)
     islandText: "󰅐  " + Qt.formatDateTime(clock.date, "ddd dd  HH:mm")
