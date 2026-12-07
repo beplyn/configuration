@@ -33,10 +33,4 @@ Scope {
         atBottom: true
         YearDots {}
     }
-    DeskWindow {
-        atBottom: true
-        atRight: true
-        interactive: true
-        CommitMap {}
-    }
 }
