@@ -93,6 +93,8 @@ let
       port = 30141;
       secrets = [ "ENCRYPTION_KEY" ];
       dirs = [ (app "${st.state}/pocket-id") ];
+      # anubis challenges the token POST, which a JSON API can't pass
+      anubis = false;
     };
     # forward auth in front of the auth apps, Pocket ID its only login
     tinyauth =
