@@ -104,11 +104,7 @@ Panel {
                 }
             }
 
-            Streak {
-                Layout.fillWidth: true
-            }
-
-            AccountStreaks {
+            StreakTabs {
                 Layout.fillWidth: true
                 open: root.open
             }
