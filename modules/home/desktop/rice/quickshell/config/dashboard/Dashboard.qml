@@ -108,6 +108,11 @@ Panel {
                 Layout.fillWidth: true
             }
 
+            AccountStreaks {
+                Layout.fillWidth: true
+                open: root.open
+            }
+
             SystemHealth {
                 Layout.fillWidth: true
             }
