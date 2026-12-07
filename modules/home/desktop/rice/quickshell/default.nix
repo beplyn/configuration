@@ -148,6 +148,8 @@ let
     # failed units' logs (dashboard/Health.qml)
     journalctl = lib.getExe' osConfig.systemd.package "journalctl";
     pkill = lib.getExe' pkgs.procps "pkill";
+    # ending and killing processes from the dashboard's monitor (services/Procs.qml)
+    kill = lib.getExe' pkgs.procps "kill";
     # stay awake (services/Awake.qml)
     systemdInhibit = lib.getExe' osConfig.systemd.package "systemd-inhibit";
     sleep = lib.getExe' pkgs.coreutils "sleep";
