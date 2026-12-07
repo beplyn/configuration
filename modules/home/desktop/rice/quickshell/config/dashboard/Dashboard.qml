@@ -104,6 +104,10 @@ Panel {
                 }
             }
 
+            Streak {
+                Layout.fillWidth: true
+            }
+
             SystemHealth {
                 Layout.fillWidth: true
             }
