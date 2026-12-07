@@ -32,16 +32,17 @@ let
   # tiling dispatcher instead, or nothing
   scrolling = msg: tiling: { inherit msg tiling; };
   scroll = "haku.scrolling";
-  # dwindle has no columns: the window by this many pixels
+  # window.resize by these many pixels, relative
+  resizeArg = x: y:
+  {
+    inherit x y;
+    relative = true;
+  };
+  # dwindle has no columns: the window's width by this many pixels
   resizeBy = x:
   {
     dsp = "window.resize";
-    arg =
-    {
-      inherit x;
-      y = 0;
-      relative = true;
-    };
+    arg = resizeArg x 0;
   };
 
   # niri asks before quitting too; hyprshutdown closes apps first
@@ -95,12 +96,13 @@ let
         (show "Maximize window" (Mod "f" "window.fullscreen" { mode = "maximized"; }))
         (show "Fullscreen window" (ModShift "f" "window.fullscreen" { mode = "fullscreen"; }))
         (show "Toggle floating" (ModAlt "x" "window.float" { action = "toggle"; }))
-        (show "Cycle column width" (Mod "r" scroll (scrolling "colresize +conf" null)))
+        (show "Cycle column width" (Mod "r" "haku.cycle_width" null))
         # set-column-width ±10%
         (show "Shrink column" (Mod "minus" scroll (scrolling "colresize -0.1" (resizeBy (-100)))))
         (show "Grow column" (Mod "equal" scroll (scrolling "colresize +0.1" (resizeBy 100))))
-        # "+" is on equal
-        (show "Grow column" (ModShift "equal" scroll (scrolling "colresize +0.1" (resizeBy 100))))
+        # the window's height, in a column too; "_" and "+" are on these keys
+        (show "Shrink window height" (ModShift "minus" "window.resize" (resizeArg 0 (-100))))
+        (show "Grow window height" (ModShift "equal" "window.resize" (resizeArg 0 100)))
         (show "Shrink column" (Mod "KP_Subtract" scroll (scrolling "colresize -0.1" (resizeBy (-100)))))
         (show "Grow column" (Mod "KP_Add" scroll (scrolling "colresize +0.1" (resizeBy 100))))
         (show "Consume / expel window left" (Mod "bracketleft" scroll (scrolling "consume_or_expel prev" null)))
