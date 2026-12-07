@@ -123,6 +123,7 @@
         # lan.* is asked for only on hosts with staticLan (hosts/<name>/meta.nix)
         lan = vars.lan or { address = ""; gateway = ""; subnet = ""; };
         wgKeys = vars.wireguard or { };
+        accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };
       };
     in
     {

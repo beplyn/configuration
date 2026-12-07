@@ -12,6 +12,11 @@ address = "192.168.1.10"
 gateway = "192.168.1.1"
 subnet = "192.168.1.0/24"
 
+# public profile names for the dashboard streak tiles, read by quickshell
+[accounts]
+leetcode = "username"
+typemonkey = "username"
+
 # wg0 public keys: not secret, but kept out of the repo; scripts/wireguard fills them in
 [wireguard]
 beacon = "base64-public-key"
