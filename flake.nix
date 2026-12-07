@@ -91,6 +91,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    # the CachyOS kernels, packaged for nix
+    nix-cachyos-kernel =
+    {
+      url = "github:xddxdd/nix-cachyos-kernel";
+    };
   };
 
   outputs =
