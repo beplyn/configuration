@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.UPower
 import Quickshell.Widgets
+import qs.network
 import qs.services
 import qs.widgets
 
