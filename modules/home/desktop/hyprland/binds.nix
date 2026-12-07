@@ -54,14 +54,16 @@ let
   noRepeat = b: b // { repeat = false; };
   # work while locked
   locked = b: b // { opts = { locked = true; }; };
+  # the obvious ones, for the overlay's Basics tab rather than the first
+  basic = b: b // { basic = true; };
   sections =
   [
     {
       name = "Apps and shell";
       binds =
       [
-        (show "Terminal" (Mod "Return" exec wezterm))
-        (show "Launcher" (Mod "space" exec (ipc "panels" "toggle" [ "launcher" ])))
+        (basic (show "Terminal" (Mod "Return" exec wezterm)))
+        (basic (show "Launcher" (Mod "space" exec (ipc "panels" "toggle" [ "launcher" ]))))
         (show "Hyprlauncher" (ModAlt "space" exec "hyprlauncher"))
         (show "Clipboard" (Mod "v" exec (ipc "panels" "toggle" [ "clipboard" ])))
         (show "Dashboard" (Mod "d" exec (ipc "panels" "toggle" [ "dashboard" ])))
@@ -70,16 +72,16 @@ let
         (show "Screen recorder" (ModShift "r" exec (ipc "recorder" "toggle" [ ])))
         # on hyprpaper (quickshell/wallpaper.nix)
         (show "Wallpaper picker" (noRepeat (Mod "w" exec (ipc "panels" "toggle" [ "wallpapers" ]))))
-        (show "Screenshot area" (None "Print" exec "screenshot area"))
+        (basic (show "Screenshot area" (None "Print" exec "screenshot area")))
         (show "Screenshot area" (ModShift "s" exec "screenshot area"))
-        (show "Screenshot screen" (Shift "Print" exec "screenshot output"))
+        (basic (show "Screenshot screen" (Shift "Print" exec "screenshot output")))
       ];
     }
     {
       name = "Session";
       binds =
       [
-        (show "Close window" (noRepeat (Mod "q" "window.close" null)))
+        (basic (show "Close window" (noRepeat (Mod "q" "window.close" null))))
         (show "Quit Hyprland" (noRepeat (ModShift "e" exec quit)))
         (show "Lock screen" (ModAlt "l" exec "${loginctl} lock-session"))
         (show "Power menu" (Mod "x" exec (ipc "panels" "toggle" [ "power" ])))
@@ -93,13 +95,13 @@ let
       binds =
       [
         # maximize-column: the window fills the screen, keeping gaps and bar
-        (show "Maximize window" (Mod "f" "window.fullscreen" { mode = "maximized"; }))
+        (basic (show "Maximize window" (Mod "f" "window.fullscreen" { mode = "maximized"; })))
         (show "Fullscreen window" (ModShift "f" "window.fullscreen" { mode = "fullscreen"; }))
         (show "Toggle floating" (ModAlt "x" "window.float" { action = "toggle"; }))
         (show "Cycle column width" (Mod "r" "haku.cycle_width" null))
         # set-column-width ±10%
-        (show "Shrink column" (Mod "minus" scroll (scrolling "colresize -0.1" (resizeBy (-100)))))
-        (show "Grow column" (Mod "equal" scroll (scrolling "colresize +0.1" (resizeBy 100))))
+        (basic (show "Shrink column" (Mod "minus" scroll (scrolling "colresize -0.1" (resizeBy (-100))))))
+        (basic (show "Grow column" (Mod "equal" scroll (scrolling "colresize +0.1" (resizeBy 100)))))
         # the window's height, in a column too; "_" and "+" are on these keys
         (show "Shrink window height" (ModShift "minus" "window.resize" (resizeArg 0 (-100))))
         (show "Grow window height" (ModShift "equal" "window.resize" (resizeArg 0 100)))
@@ -113,19 +115,19 @@ let
       name = "Navigation";
       binds =
       [
-        (show "Focus left" (Mod "h" "focus" { direction = "left"; }))
-        (show "Focus right" (Mod "l" "focus" { direction = "right"; }))
-        (show "Focus window or workspace up" (Mod "k" "haku.focus_or_workspace" "up"))
-        (show "Focus window or workspace down" (Mod "j" "haku.focus_or_workspace" "down"))
+        (basic (show "Focus left" (Mod "h" "focus" { direction = "left"; })))
+        (basic (show "Focus right" (Mod "l" "focus" { direction = "right"; })))
+        (basic (show "Focus window or workspace up" (Mod "k" "haku.focus_or_workspace" "up")))
+        (basic (show "Focus window or workspace down" (Mod "j" "haku.focus_or_workspace" "down")))
 
         # on this monitor, as niri's; hyprsplit (workspaces.lua)
         (show "Next workspace" (Mod "u" "split.focus" { workspace = "+1"; }))
         (show "Previous workspace" (Mod "i" "split.focus" { workspace = "-1"; }))
 
-        (show "Move column left" (ModShift "h" "haku.move_column" "left"))
-        (show "Move column right" (ModShift "l" "haku.move_column" "right"))
-        (show "Move window up" (ModShift "k" "window.move" { direction = "up"; }))
-        (show "Move window down" (ModShift "j" "window.move" { direction = "down"; }))
+        (basic (show "Move column left" (ModShift "h" "haku.move_column" "left")))
+        (basic (show "Move column right" (ModShift "l" "haku.move_column" "right")))
+        (basic (show "Move window up" (ModShift "k" "window.move" { direction = "up"; })))
+        (basic (show "Move window down" (ModShift "j" "window.move" { direction = "down"; })))
 
         # workspaces can't be reordered; send the workspace to the next monitor
         (show "Move workspace to monitor right" (ModAlt "u" "workspace.move" { monitor = "+1"; }))
@@ -152,8 +154,8 @@ let
           n = toString i;
         in
         [
-          (show "Focus workspace ${n}" (Mod n "split.focus" { workspace = i; }))
-          (show "Move column to workspace ${n}" (ModShift n "haku.move_column_to_workspace" { workspace = i; }))
+          (basic (show "Focus workspace ${n}" (Mod n "split.focus" { workspace = i; })))
+          (basic (show "Move column to workspace ${n}" (ModShift n "haku.move_column_to_workspace" { workspace = i; })))
         ])
         (lib.range 1 9);
       # one overlay row each
@@ -162,16 +164,18 @@ let
         {
           key = "Super+1-9";
           title = "Focus workspace";
+          basic = true;
         }
         {
           key = "Super+Shift+1-9";
           title = "Move column to workspace";
+          basic = true;
         }
       ];
     }
     {
       name = "Media keys";
-      binds = map locked
+      binds = map (b: basic (locked b))
       [
         (show "Volume up" (None "XF86AudioRaiseVolume" exec "${wpctl} set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"))
         (show "Volume down" (None "XF86AudioLowerVolume" exec "${wpctl} set-volume @DEFAULT_AUDIO_SINK@ 5%-"))
@@ -238,6 +242,7 @@ in
         {
           key = overlayKey b;
           inherit (b) title;
+          basic = b.basic or false;
         })
         s.binds);
     })
