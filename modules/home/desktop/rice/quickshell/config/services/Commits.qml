@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Commits per day in ~/dotfiles for the commit map, read every 30 minutes.
+// Commits per day across every git repo under $HOME, read every 30 minutes.
 Singleton {
     id: root
 
@@ -24,7 +24,8 @@ Singleton {
 
     Process {
         id: read
-        command: ["sh", "-c", "git -C \"$HOME/dotfiles\" log --since=\"$1 days ago\" --date=short --pretty=format:%ad 2>/dev/null", "sh", String(root.span + 1)]
+        // find skips caches and node_modules; each repo's dates are printed, one per line
+        command: ["sh", "-c", "find \"$HOME\" -maxdepth 6 \\( -name node_modules -o -name .cache -o -name .local -o -name .cargo -o -name .npm -o -name .steam -o -name .var \\) -prune -o -name .git -print -prune 2>/dev/null | while read -r g; do git -C \"$(dirname \"$g\")\" log --since=\"$1 days ago\" --date=short --pretty=format:%ad 2>/dev/null; echo; done", "sh", String(root.span + 1)]
         stdout: StdioCollector {
             onStreamFinished: {
                 const m = {}

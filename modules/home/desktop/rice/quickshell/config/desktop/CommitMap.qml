@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Commits per day in the dotfiles repo, GitHub-style: a column per week, Monday on top.
+// Commits per day across all repos, GitHub-style: a column per week, Monday on top.
 DeskCard {
     id: root
 
