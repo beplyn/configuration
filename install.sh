@@ -24,7 +24,7 @@ die() {
   exit 1
 }
 
-trap 'warn "stopped at line $LINENO: $BASH_COMMAND"' ERR
+trap 'warn "stopped at line $LINENO: $BASH_COMMAND (fix it and run this again)"' ERR
 trap 'warn "stopped by you"; exit 130' INT
 # die signals the main shell from inside $(...); exit with failure, not "terminated"
 trap 'exit 1' TERM
