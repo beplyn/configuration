@@ -181,9 +181,12 @@ done
 hosts=("${valid_hosts[@]}")
 (( ${#hosts[@]} )) || die "No hosts found in $repo_dir/hosts (each needs a default.nix)."
 
-# Themes come from the `themes = [ ... ];` list in flake.nix.
-mapfile -t themes < <(sed -n '/^\s*themes =/,/\];/ s/^\s*"\([^"]*\)".*/\1/p' flake.nix)
-(( ${#themes[@]} )) || die "No themes found in the themes list of flake.nix."
+# Themes are the attribute names of lib/themes.nix.
+themes_out="$(nix eval --raw --file lib/themes.nix \
+  --apply 't: builtins.concatStringsSep "\n" (builtins.attrNames t)')" \
+  || die "Could not read the themes from lib/themes.nix (error above)."
+mapfile -t themes <<< "$themes_out"
+(( ${#themes[@]} )) && [[ -n "${themes[0]}" ]] || die "No themes found in lib/themes.nix."
 
 echo
 info "Which host is this machine?"
@@ -344,7 +347,7 @@ target="$host-$theme"
 
 # a wrong host or theme shows up here, before a long build
 sudo_nix eval "${override[@]}" "$repo_dir#nixosConfigurations.$target.config.networking.hostName" > /dev/null \
-  || die "$target is not in the flake; check the hosts/ directory and the themes list in flake.nix (error above)."
+  || die "$target is not in the flake; check the hosts/ directory and lib/themes.nix (error above)."
 
 echo
 # switching live from the installer fails; install for the next boot
