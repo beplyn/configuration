@@ -240,6 +240,10 @@ fi
 (( ${#missing[@]} == 0 )) \
   || die "Missing values in $VARS_DIR/vars.toml: ${missing[*]}. Set them (sudo edit that file) and run this again."
 
+# repo must include the repo path: its host is parsed from it, so a bare host breaks the build
+[[ "$(vars_get repo)" =~ ^https?://[^/]+/.+ ]] \
+  || die "repo in $VARS_DIR/vars.toml must be the full clone URL, e.g. https://host/user/repo.git (now: $(vars_get repo)). Fix it (sudo edit that file) and run this again."
+
 user="$(vars_get username)"
 override=(--override-input vars "path:$VARS_DIR")
 
