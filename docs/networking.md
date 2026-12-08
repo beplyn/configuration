@@ -27,8 +27,9 @@ as soon as it's added to `apps.nix`.
 beacon listens on UDP 51820 and is the only server. The desktops dial in, and SSH to beacon over
 `10.100.0.1`. Config: `hosts/beacon/default.nix` (server) and `hosts/<desktop>/default.nix` (client).
 
-- Each host's private key lives root-only in `/var/secrets/wireguard/wg0.key`; `rebuild` asks for it.
-- Public keys go in `vars.toml` under `[wireguard]`, filled in with `scripts/wireguard/`.
+- Each host's private key lives root-only in `/var/secrets/wireguard/wg0.key`. Install and `rebuild`
+  make it with `scripts/wireguard/genkey.sh` and store its public key under `[wireguard]` in `vars.toml`.
+- Other hosts' public keys are asked for, and can be left empty; add them later with `scripts/wireguard/peer.sh`.
 - A peer with an empty public key is left out until its key is set.
 
 Add a peer with `scripts/wireguard/peer.sh` (see its usage line) and rebuild beacon.
