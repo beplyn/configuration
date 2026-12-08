@@ -8,15 +8,19 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "rtsx_pci_sdmmc" ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "rtsx_pci_sdmmc" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
-  # root fs and LUKS: modules/nixos/base/encryption
+  fileSystems."/" =
+    { device = "/dev/mapper/cryptroot";
+      fsType = "ext4";
+    };
+
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/3A8D-33AC";
+    { device = "/dev/disk/by-uuid/8082-DA69";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
