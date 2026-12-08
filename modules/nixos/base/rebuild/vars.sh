@@ -35,8 +35,22 @@ while IFS=$'\t' read -r name example; do
     updated="$(V="$value" yq -p toml -o toml ".${name} = strenv(V)" <<< "$updated")"
     continue
   fi
+  # a default Enter accepts: the login name, and the checkout's https remote
+  def=""
+  case "$name" in
+    username) def="${USER:-$(id -un)}" ;;
+    repo)
+      def="$(git -C "$repo" remote get-url origin 2>/dev/null || true)"
+      [[ "$def" =~ ^https?:// ]] || def=""
+      ;;
+  esac
   while true; do
-    read -rp "$name (e.g. $example): " value < /dev/tty
+    if [ -n "$def" ]; then
+      read -rp "$name [$def]: " value < /dev/tty
+      value="${value:-$def}"
+    else
+      read -rp "$name (e.g. $example): " value < /dev/tty
+    fi
     [ -n "$value" ] && break
     echo "$name is needed" >&2
   done
