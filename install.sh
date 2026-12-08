@@ -214,7 +214,7 @@ fi
 
 echo
 info "Your values (docs/vars.md), saved root-only to $VARS_DIR/vars.toml:"
-bash modules/nixos/base/rebuild/vars.sh vars/vars.toml "$VARS_DIR" "$static" \
+bash modules/nixos/base/rebuild/vars.sh vars/vars.toml "$VARS_DIR" "$static" "$host" \
   || die "Saving the values failed (see above)."
 
 vars_content="$(sudo cat "$VARS_DIR/vars.toml")" \
