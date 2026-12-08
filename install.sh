@@ -284,6 +284,20 @@ if $regenerate; then
     || die "nixos-generate-config failed (see above); the hardware config is unchanged."
   grep -q 'fileSystems' <<< "$generated" \
     || die "nixos-generate-config found no file systems; not touching $hw."
+  # the candidate must parse and have a root filesystem, or the host won't boot
+  nix-instantiate --parse - <<< "$generated" > /dev/null 2>&1 \
+    || die "The generated hardware config does not parse; not touching $hw."
+  grep -Fq 'fileSystems."/"' <<< "$generated" \
+    || die "The generated hardware config has no root filesystem; not touching $hw."
+  # replacing an existing config: it must be for the disk this system is running from
+  if is_generated "$hw"; then
+    root_uuid="$(findmnt -no UUID / || true)"
+    root_src="$(findmnt -no SOURCE / || true)"
+    if ! { [[ -n "$root_uuid" ]] && grep -Fq "$root_uuid" <<< "$generated"; } \
+      && ! { [[ -n "$root_src" ]] && grep -Fq "$root_src" <<< "$generated"; }; then
+      die "The new config does not contain this system's root (UUID ${root_uuid:-?}, ${root_src:-?}). Not touching $hw; keep it, or run install from the installed system."
+    fi
+  fi
 
   if is_generated "$hw"; then
     cp "$hw" "$hw.bak"
