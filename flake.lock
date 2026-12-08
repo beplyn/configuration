@@ -558,6 +558,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "serein": "serein",
+        "spacetheme": "spacetheme",
         "stylix": "stylix",
         "vars": "vars",
         "zen-browser": "zen-browser"
@@ -581,6 +582,22 @@
       "original": {
         "owner": "ViceVerse-cz",
         "repo": "Serein",
+        "type": "github"
+      }
+    },
+    "spacetheme": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795708215,
+        "narHash": "sha256-bByEkrXwDqZBa0MSbUdJEFTweloxJ5N+wHxafmBCorU=",
+        "owner": "SpaceTheme",
+        "repo": "Steam",
+        "rev": "a4a32ec19c6597cb739cbf347bd33bf5451cb47a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SpaceTheme",
+        "repo": "Steam",
         "type": "github"
       }
     },
