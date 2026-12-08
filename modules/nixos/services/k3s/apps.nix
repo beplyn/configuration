@@ -46,6 +46,7 @@ let
   # auth: tinyauth in front                authSkip(Token): paths left to the app's login
   # dnsOnly: unproxied subdomain (ddns)
   # anubis: scraper wall on "/" (default on; false for websockets or app clients)
+  # errorPages: cats pages for upstream errors (default on; false when clients parse them)
   # apps with phone or CLI clients skip tinyauth and log in themselves
   apps =
   {
@@ -57,8 +58,9 @@ let
       secrets = [ "ADMIN_TOKEN" ];
       dirs = [ (app "${st.state}/vaultwarden") ];
       oidc = true;
-      # anubis answers the login POST with HTML, which every client chokes on
+      # clients need the token endpoint's JSON, also its 400s (bad password, 2fa)
       anubis = false;
+      errorPages = false;
     };
     forgejo =
     {
@@ -928,6 +930,7 @@ in
       maxBodySize = a.body or null;
       readTimeout = a.timeout or null;
       forwardedFor = a.forwardedFor or true;
+      errorPages = a.errorPages or true;
       auth = a.auth or false;
       authSkip = a.authSkip or [ ];
       authSkipToken = a.authSkipToken or false;
