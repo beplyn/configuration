@@ -72,12 +72,24 @@ fi
 
 # an expired or revoked key is replaced, not renewed
 for fpr in $(gpg --with-colons --list-secret-keys "=$uid" 2>/dev/null \
-    | awk -F: '$1 == "sec" { dead = ($2 == "e" || $2 == "r") } $1 == "fpr" && dead { print $10; dead = 0 }'); do
+    | awk -F: '$1 == "sec" { dead = ($2 == "e" || $2 == "r") } $1 == "fpr" && dead { print $10; dead = 0 }' || true); do
   warn "GPG key $fpr for $uid expired or revoked, replacing it."
   gpg --batch --yes --delete-secret-and-public-key "$fpr"
 done
 
-if ! gpg --list-secret-keys "=$uid" >/dev/null 2>&1; then
+# gpg's "No secret key" means none; any other failure (a lock, say) must not make a second one
+key_check="$(gpg --with-colons --list-secret-keys "=$uid" 2>&1 || true)"
+if grep -q '^sec:' <<< "$key_check"; then
+  have_key=true
+elif grep -q 'No secret key' <<< "$key_check"; then
+  have_key=false
+else
+  err "gpg could not read its keyring: $key_check"
+  err "If it waits on a lock, run: gpgconf --kill all   (then run rebuild again)"
+  exit 1
+fi
+
+if ! $have_key; then
   info "No GPG signing key for $uid, generating one."
   while true; do
     read_hidden pass "$key GPG passphrase (empty for an unprotected key): "
