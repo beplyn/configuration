@@ -1,0 +1,20 @@
+/* SpaceTheme colour variables, filled from the palette (r, g, b) at build time */
+:root {
+    --st-accent-1: @primary@;
+    --st-accent-2: @accent@;
+    --st-color-1: @background@;
+    --st-color-2: @surface@;
+    --st-color-3: @mantle@;
+    --st-color-4: @mantle@;
+    --st-color-5: @surface@;
+    --st-color-6: @muted@;
+    --st-background: @background@;
+    --st-red: @red@;
+    --st-red-hover: @red@;
+    --st-green: @green@;
+    --st-green-hover: @green@;
+    --st-blue: @blue@;
+    --st-blue-hover: @blue@;
+    --st-yellow: @yellow@;
+    --st-yellow-hover: @yellow@;
+}

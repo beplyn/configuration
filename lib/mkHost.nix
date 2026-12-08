@@ -83,7 +83,7 @@ nixpkgs.lib.nixosSystem
   ]
   # Steam (Millennium) only with a display
   ++ nixpkgs.lib.optional (!headless)
-    { nixpkgs.overlays = [ inputs.millennium.overlays.default ]; }
+    { nixpkgs.overlays = [ (import ./millennium.nix) ]; }
   ++
   [
     inputs.stylix.nixosModules.stylix

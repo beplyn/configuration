@@ -5,6 +5,7 @@
     ./kitty.nix
     ./wezterm
     ./gaming.nix
+    ./millennium
     ./gtk.nix
     ./protonmail.nix
     ./virtualization.nix
