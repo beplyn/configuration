@@ -30,6 +30,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    spacetheme =
+    {
+      url = "github:SpaceTheme/Steam";
+      flake = false;
+    };
+
     netspd =
     {
       url = "github:TarunVishwakarma1/netspd";
