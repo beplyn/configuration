@@ -167,7 +167,7 @@ if @desktop@ && [ ! -e "$HOME/.pfp" ]; then
 fi
 
 # whose machines these are, out of the repo; asks for whatever is missing
-dotfiles-vars "$flake/vars/vars.toml" @varsDir@ @staticLan@
+dotfiles-vars "$flake/vars/vars.toml" @varsDir@ @staticLan@ @hostName@
 
 # a random wallpaper for GRUB and LUKS, recoloured for this theme the way the
 # desktop's is (lutgen); the boot builds take it as the bootwall input
