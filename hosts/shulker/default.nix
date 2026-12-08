@@ -4,6 +4,7 @@
   imports = [ ./hardware.nix ./hardware-extra.nix ];
 
   networking.hostName = "shulker";
+  encryption.device = "/dev/disk/by-uuid/aa7c8ee2-7954-4fad-a669-de3676be6dc7";
   # beacon's wg0 peer; it is reached at its DDNS name
   wireguard =
   {
@@ -35,7 +36,6 @@
       primary = true;
     }
   ];
-  encryption.device = "/dev/disk/by-uuid/b92ea2f5-494b-43e6-adcb-53b98d1b0847";
 
   system.stateVersion = "27.05";
 }

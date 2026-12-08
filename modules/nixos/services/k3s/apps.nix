@@ -57,6 +57,8 @@ let
       secrets = [ "ADMIN_TOKEN" ];
       dirs = [ (app "${st.state}/vaultwarden") ];
       oidc = true;
+      # anubis answers the login POST with HTML, which every client chokes on
+      anubis = false;
     };
     forgejo =
     {
