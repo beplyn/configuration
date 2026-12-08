@@ -1,0 +1,52 @@
+/* Steam quick CSS for Millennium, coloured from the palette.
+* palette placeholders are filled in by subst at home activation.
+*/
+
+:root
+{
+    --bg: @background@;
+    --surface: @surface@;
+    --fg: @foreground@;
+    --accent: @accent@;
+}
+
+html,
+body
+{
+    background: var(--bg) !important;
+    color: var(--fg);
+}
+
+::selection
+{
+    background: var(--accent);
+    color: var(--bg);
+}
+
+a
+{
+    color: @blue@;
+}
+
+:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+::-webkit-scrollbar
+{
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb
+{
+    background: var(--surface);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-track
+{
+    background: transparent;
+}
