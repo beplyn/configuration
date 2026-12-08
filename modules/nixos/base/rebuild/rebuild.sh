@@ -16,6 +16,11 @@ upload() { printf '\e[36m\e[0m %s\n' "$*"; }
 key=$'\e[35m'""$'\e[0m'
 ask=$'\e[35m'""$'\e[0m'
 
+# a failed command (also inside functions) names itself and its line, then stops
+set -E
+trap 'err "stopped at line $LINENO: $BASH_COMMAND (fix it and run rebuild again)"' ERR
+trap 'err "stopped by you"; exit 130' INT
+
 # rebuild [--host HOST] [THEME]; keys, secrets and vars stay with this machine.
 while (( $# )); do
   case "$1" in
