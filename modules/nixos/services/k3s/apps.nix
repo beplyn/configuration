@@ -191,6 +191,8 @@ let
       ];
       # it asks for the GPU, so the plugin comes with it or the pod stays Pending
       extra = [ "intel-gpu" ];
+      # anubis can't pass its /socket websocket or jellyfin-vue's cross-origin calls
+      anubis = false;
     };
     # upstream runs it as root, so its dirs are root's
     immich =
