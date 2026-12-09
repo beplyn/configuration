@@ -92,6 +92,14 @@ let
   anubisName = name: if name == "@" then "apex" else name;
   anubisSocket = name: "/run/anubis/anubis-${anubisName name}/anubis.sock";
 
+  anubisHosts = lib.filterAttrs (_: h: h.anubis) cfg.hosts;
+  anubisKey = pkgs.writeShellApplication
+  {
+    name = "anubis-key";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ./anubis-key.sh;
+  };
+
   # anubis hosts: "/" goes to their anubis socket, which forwards to the upstream
   front = name: host: extra:
   (upstream host extra)
@@ -366,9 +374,20 @@ in
       {
         BIND = anubisSocket name;
         TARGET = "http://${host.address}:${toString host.port}";
+        # a random key per start would void every pass cookie on each restart
+        ED25519_PRIVATE_KEY_HEX_FILE = "/var/lib/anubis-${anubisName name}/key";
       };
-    }) (lib.filterAttrs (_: h: h.anubis) cfg.hosts);
-    users.users.nginx.extraGroups = lib.optional (lib.any (h: h.anubis) (lib.attrValues cfg.hosts)) "anubis";
+      # browsers fetch web-app manifests without cookies, so they could never pass
+      policy.extraBots =
+      [
+        {
+          name = "web-app-manifest";
+          path_regex = "^/(.*/)?(manifest\\.json|site\\.webmanifest|manifest\\.webmanifest)$";
+          action = "ALLOW";
+        }
+      ];
+    }) anubisHosts;
+    users.users.nginx.extraGroups = lib.optional (anubisHosts != { }) "anubis";
 
     # rebuild asks for whichever are missing
     rebuild.secrets =
@@ -439,13 +458,25 @@ in
       };
     };
 
-    systemd.services.nginx.serviceConfig.LoadCredential =
-      lib.optionals (cfg.tls == "origin")
-      [
-        "cert.pem:${secrets}/certs/cert.pem"
-        "key.pem:${secrets}/certs/key.pem"
-      ]
-      ++ lib.optional cfg.originPulls "origin-pull-ca.pem:${secrets}/certs/origin-pull-ca.pem";
+    systemd.services =
+    {
+      nginx.serviceConfig.LoadCredential =
+        lib.optionals (cfg.tls == "origin")
+        [
+          "cert.pem:${secrets}/certs/cert.pem"
+          "key.pem:${secrets}/certs/key.pem"
+        ]
+        ++ lib.optional cfg.originPulls "origin-pull-ca.pem:${secrets}/certs/origin-pull-ca.pem";
+    }
+    # the key lives in the instance's state dir, made before the first start
+    // lib.mapAttrs' (name: _: lib.nameValuePair "anubis-${anubisName name}"
+    {
+      serviceConfig =
+      {
+        StateDirectory = "anubis-${anubisName name}";
+        ExecStartPre = lib.getExe anubisKey;
+      };
+    }) anubisHosts;
 
     services.nginx =
     {

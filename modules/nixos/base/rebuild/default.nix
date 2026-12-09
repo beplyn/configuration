@@ -39,6 +39,8 @@ let
     [
       coreutils
       gitMinimal
+      curl
+      jq
       config.nix.package
       config.system.build.nixos-rebuild
     ];
@@ -137,14 +139,14 @@ in
     {
       type = lib.types.str;
       default = repo;
-      description = "Repo polled for the branch, over https so it needs no key.";
+      description = "Forgejo repo polled for the branch, over https so it needs no key; its API vouches for each commit's signature.";
     };
 
     branch = lib.mkOption
     {
       type = lib.types.str;
       default = "master";
-      description = "Branch whose newest commit this host switches to; whoever can push to it is root here.";
+      description = "Branch whose newest commit this host switches to, once Forgejo has verified its signature.";
     };
 
     interval = lib.mkOption
