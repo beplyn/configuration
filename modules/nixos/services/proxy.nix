@@ -377,6 +377,15 @@ in
         # a random key per start would void every pass cookie on each restart
         ED25519_PRIVATE_KEY_HEX_FILE = "/var/lib/anubis-${anubisName name}/key";
       };
+      # browsers fetch web-app manifests without cookies, so they could never pass
+      policy.extraBots =
+      [
+        {
+          name = "web-app-manifest";
+          path_regex = "^/(.*/)?(manifest\\.json|site\\.webmanifest|manifest\\.webmanifest)$";
+          action = "ALLOW";
+        }
+      ];
     }) anubisHosts;
     users.users.nginx.extraGroups = lib.optional (anubisHosts != { }) "anubis";
 
