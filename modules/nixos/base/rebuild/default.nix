@@ -183,7 +183,8 @@ in
           (lib.getExe autoRebuild)
           auto.url
           auto.branch
-          "${hostName}-${themeName}"
+          hostName
+          themeName
           varsDir
         ];
       };
