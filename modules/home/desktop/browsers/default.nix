@@ -241,18 +241,22 @@ in
   programs.firefox =
   {
     enable = true;
-    package = inputs.waterfox.packages.${pkgs.stdenv.hostPlatform.system}.waterfox-bin;
-    # Waterfox's profile dir, not Mozilla's
-    configPath = ".waterfox";
-    policies = lib.recursiveUpdate policies
+    # the flake's wrapper takes no policies, so wrap its unwrapped build here
+    package = pkgs.wrapFirefox inputs.waterfox.packages.${pkgs.stdenv.hostPlatform.system}.waterfox-bin.unwrapped
     {
-      ExtensionSettings."{3c078156-979c-498b-8990-85f7987dd929}" =
+      pname = "waterfox-bin";
+      extraPolicies = lib.recursiveUpdate policies
       {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/sidebery/latest.xpi";
-        default_area = "navbar";
+        ExtensionSettings."{3c078156-979c-498b-8990-85f7987dd929}" =
+        {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/sidebery/latest.xpi";
+          default_area = "navbar";
+        };
       };
     };
+    # Waterfox's profile dir, not Mozilla's
+    configPath = ".waterfox";
     profiles.default =
     {
       id = 0;
