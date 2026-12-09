@@ -235,6 +235,8 @@ let
       secrets = [ "ADMIN_PASSWORD" ];
       dirs = [ (own "d" "0750" "33" "33" "${st.state}/linkding") ];
       oidc = true;
+      # the browser extension's token calls to /api/ can't pass a challenge
+      anubis = false;
     };
     # the phone apps log in themselves, so not behind tinyauth
     audiobookshelf =
