@@ -10,12 +10,21 @@ Two ways to apply the config. Both build `<host>-<theme>` from the flake.
 ## Manual: `rebuild`
 
 ```sh
-rebuild            # current theme
-rebuild rose-pine  # another theme
+rebuild                    # the shared theme
+rebuild rose-pine          # another theme, shared with every machine
+rebuild --local rose-pine  # another theme, on this machine only
 ```
 
 Themes are listed in `lib/themes.nix`. Add or remove one there; the flake, completions and shell
 shortcuts follow.
+
+### Shared theme
+
+The theme lives in the signed `theme` tag on the remote, not in a commit. `rebuild <theme>`
+moves the tag after a good switch, signed with this machine's GPG key. A plain `rebuild` fetches it
+and builds that theme, or keeps the current one when the remote is unreachable or the tag names
+no theme here. `--local` neither reads nor moves the tag, and `--host` builds never move it.
+Beacon follows the tag on its own (see below). A `--local` theme there lasts until its next run.
 
 Run as your user. It:
 
@@ -42,15 +51,17 @@ git push origin master
 Every 5 minutes beacon:
 
 1. Asks the repo (`rebuild.auto.url`) for the newest commit on `rebuild.auto.branch` (default: `master`).
-2. Does nothing if that commit is already live, or already failed.
-3. Asks Forgejo's API whether the commit's signature is verified: signed by any GPG or SSH key
+2. Reads the `theme` tag through Forgejo's API. A verified tag sets the theme; a missing,
+   unverified or unknown one keeps the running theme.
+3. Does nothing if that commit is already live in that theme, or already failed in it.
+4. Asks Forgejo's API whether the commit's signature is verified: signed by any GPG or SSH key
    that some account there has added. An unsigned or unverified commit counts as failed.
-4. Otherwise builds that exact commit with `nixos-rebuild switch`. It never builds `/etc/nixos`, so
+5. Otherwise builds that exact commit, as `<host>-<theme>`, with `nixos-rebuild switch`. It never builds `/etc/nixos`, so
    local edits and untracked files on the host have no effect.
-5. Records the commit in `/var/lib/auto-rebuild/rev` on success, or `failed` on failure.
+6. Records the commit in `/var/lib/auto-rebuild/rev` on success, or the commit and theme in `failed`.
 
 A failed build leaves the running system as it was. The unit fails once, which sends an ntfy
-alert; later runs skip that commit and wait for the next push. If the remote can't be reached
+alert; later runs skip that commit in that theme and wait for the next push or theme. If the remote can't be reached
 (network down, timeout), the unit fails and alerts, and the next run tries again.
 
 ### Commands
@@ -65,13 +76,13 @@ alert; later runs skip that commit and wait for the next push. If the remote can
 ### Requirements
 
 - `/var/secrets/dotfiles/vars.toml` exists with real values. Without it the run fails.
-- Anyone who can push to the branch is root on that host.
+- Only a commit (and theme tag) Forgejo verified is built, but whoever holds a verified key is root on that host.
 
 ## Scripts at a glance
 
 | Script                                          | Purpose                                      |
 |-------------------------------------------------|----------------------------------------------|
 | `install.sh`                                    | First install, see [install.md](install.md)  |
-| `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: keys, secrets, switch            |
+| `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: keys, secrets, shared theme, switch |
 | `modules/nixos/base/rebuild/auto-rebuild.sh`    | Timer job on auto-rebuild hosts             |
 | `modules/nixos/base/rebuild/vars.sh`            | Asks for missing vars, see [vars.md](vars.md) |
