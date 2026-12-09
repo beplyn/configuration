@@ -60,6 +60,9 @@
       flake = false;
     };
 
+    # keeps its own nixpkgs, floorp-bin was removed from ours
+    floorp.url = "github:FyukMdaa/Floorp-flake";
+
     cliamp =
     {
       url = "github:bjarneo/cliamp";
