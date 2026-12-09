@@ -37,6 +37,21 @@ if [ "$(cat "$failed" 2>/dev/null)" = "$rev" ]; then
   exit 0
 fi
 
+# only a commit Forgejo verified: signed by any key on an account there
+rest="${url#*://}"
+repo_path="${rest#*/}"
+api="${url%%://*}://${rest%%/*}/api/v1/repos/${repo_path%.git}/git/commits/$rev?stat=false&files=false"
+# unreachable fails the run without marking the commit, so the next run asks again
+verification="$(timeout 60 curl -fsS "$api" | jq -r '.commit.verification | "\(.verified)\u001f\(.reason)\u001f\(.signer.name // "")"')"
+IFS=$'\x1f' read -r verified reason signer <<< "$verification"
+if [ "$verified" != "true" ]; then
+  echo "$rev is not verified by Forgejo ($reason), not switching" >&2
+  printf '%s\n' "$rev" > "$failed"
+  record_pull
+  exit 1
+fi
+echo "$rev signed by $signer ($reason)"
+
 # without them it would build the placeholders (example.com and all)
 if [ ! -f "$vars/vars.toml" ]; then
   echo "no $vars/vars.toml: run rebuild once to set the values" >&2
