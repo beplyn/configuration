@@ -26,6 +26,8 @@ let
     duckduckgo-maps = "ddgm@de.de";
     ublock-origin = "uBlock0@raymondhill.net";
     bitwarden-password-manager = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+    # for the self-hosted linkding
+    linkding-extension = "{61a05c39-ad45-4086-946f-32adb0a40a9d}";
     # by JobcenterTycoon
     cookie-auto-decline = "jobcentertycoon@gmail.com";
     augmented-steam = "{1be309c5-3e4f-4b99-927d-bb500eb4fa88}";
