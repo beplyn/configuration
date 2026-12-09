@@ -201,12 +201,18 @@ in
   programs.floorp =
   {
     enable = true;
-    # the flake's wrapper takes no policies, so wrap its unwrapped build here
-    package = pkgs.wrapFirefox inputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.default.unwrapped
+    # wrapped with the flake's own nixpkgs (its glibc), and the session's
+    # LD_LIBRARY_PATH dropped, else Floorp fails to load
+    package =
+    let
+      system = pkgs.stdenv.hostPlatform.system;
+      fpkgs = inputs.floorp.inputs.nixpkgs.legacyPackages.${system};
+    in
+    (fpkgs.wrapFirefox inputs.floorp.packages.${system}.default.unwrapped
     {
       pname = "floorp-bin";
       extraPolicies = policies;
-    };
+    }).overrideAttrs (old: { makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs; });
     profiles.default =
     {
       id = 0;
