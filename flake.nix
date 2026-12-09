@@ -60,11 +60,8 @@
       flake = false;
     };
 
-    waterfox =
-    {
-      url = "github:Hythera/nix-waterfox";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # keeps its own nixpkgs: the build needs the one it was written for
+    waterfox.url = "github:Hythera/nix-waterfox";
 
     cliamp =
     {
