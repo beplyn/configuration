@@ -21,17 +21,37 @@ set -E
 trap 'err "stopped at line $LINENO: $BASH_COMMAND (fix it and run rebuild again)"' ERR
 trap 'err "stopped by you"; exit 130' INT
 
-# rebuild [--host HOST] [THEME]; keys, secrets and vars stay with this machine.
+# rebuild [--host HOST] [--local] [THEME]; keys, secrets and vars stay with this machine.
+# THEME is shared through the signed "theme" tag; --local neither reads nor sets it.
+chosen=false
+local_only=false
 while (( $# )); do
   case "$1" in
     -H | --host) host="${2:?--host needs a name}"; shift 2 ;;
     --host=*) host="${1#--host=}"; shift ;;
-    -h | --help) echo "usage: rebuild [--host HOST] [THEME]"; exit 0 ;;
+    -l | --local) local_only=true; shift ;;
+    -h | --help) echo "usage: rebuild [--host HOST] [--local] [THEME]"; exit 0 ;;
     -*) err "unknown option: $1"; exit 2 ;;
-    *) theme="$1"; shift ;;
+    *) theme="$1"; chosen=true; shift ;;
   esac
 done
 [ -f "$flake/hosts/$host/default.nix" ] || { err "no host $host in $flake/hosts"; exit 1; }
+
+# no THEME: the one another machine shared, if it is a theme here
+if ! $chosen && ! $local_only; then
+  if git -C "$flake" fetch -q origin "+refs/tags/theme:refs/tags/theme" 2>/dev/null; then
+    shared="$(git -C "$flake" tag -l --format='%(contents:subject)' theme)"
+    if [[ "$shared" =~ ^[a-z0-9-]+$ ]] \
+      && [ "$(nix eval --impure --expr "builtins.hasAttr \"$shared\" (import $flake/lib/themes.nix)")" = true ]; then
+      [ "$shared" = "$theme" ] || info "shared theme: $shared"
+      theme="$shared"
+    else
+      warn "the theme tag says \"$shared\", which isn't a theme here; keeping $theme"
+    fi
+  else
+    warn "no shared theme to fetch; keeping $theme"
+  fi
+fi
 
 # "catppuccin" as the argument: one of the catppuccin-* variants, at random (not the base one)
 if [ "$theme" = catppuccin ]; then
@@ -201,6 +221,16 @@ git -C "$flake" add --intent-to-add .
 sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input vars "path:@varsDir@" --override-input bootwall "path:$bootdir"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
+
+# a THEME for this machine becomes everyone's: the tag, signed like the commits
+if $chosen && ! $local_only && [ "$host" = "@hostName@" ]; then
+  if git -C "$flake" tag -f -s -m "$theme" theme >/dev/null \
+    && git -C "$flake" push -qf origin refs/tags/theme; then
+    info "shared $theme with the other machines"
+  else
+    warn "couldn't share $theme; the other machines keep theirs"
+  fi
+fi
 
 # units that were waiting on a new secret
 if [ ${#restart[@]} -gt 0 ]; then
