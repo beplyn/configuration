@@ -32,7 +32,7 @@ with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding 
 | Miniflux          | `rss`     | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`                                                             |
 | Paperless         | `docs`    | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`                                                             |
 | ntfy              | `ntfy`    | Own                         | `admin` / `ADMIN_PASSWORD`, subscribe to `alerts`                                           |
-| Linkding          | `links`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`. The extension uses an API token                            |
+| Linkding          | `links`   | Own, Pocket ID              | `<username>` / `ADMIN_PASSWORD`. The extension (in every browser) uses an API token                         |
 | Radicale          | `cal`     | Own                         | `<username>` / `ADMIN_PASSWORD`, for CalDAV/CardDAV                                         |
 | MeTube            | `dl`      | Tinyauth                    | Paste a link, pick Audio for Navidrome (`/music`), Video for Jellyfin (`/video`)            |
 | qBittorrent       | `torrent`  | Tinyauth                    | Categories: `radarr` (`/video/downloads/movies`), `tv-sonarr` (`/video/downloads/series`), `animes` (`/video/downloads/animes`), `general` (`/torrents`). Forward 6881 tcp/udp on the router to seed |

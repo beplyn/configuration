@@ -43,9 +43,11 @@ Every 5 minutes beacon:
 
 1. Asks the repo (`rebuild.auto.url`) for the newest commit on `rebuild.auto.branch` (default: `master`).
 2. Does nothing if that commit is already live, or already failed.
-3. Otherwise builds that exact commit with `nixos-rebuild switch`. It never builds `/etc/nixos`, so
+3. Asks Forgejo's API whether the commit's signature is verified: signed by any GPG or SSH key
+   that some account there has added. An unsigned or unverified commit counts as failed.
+4. Otherwise builds that exact commit with `nixos-rebuild switch`. It never builds `/etc/nixos`, so
    local edits and untracked files on the host have no effect.
-4. Records the commit in `/var/lib/auto-rebuild/rev` on success, or `failed` on failure.
+5. Records the commit in `/var/lib/auto-rebuild/rev` on success, or `failed` on failure.
 
 A failed build leaves the running system as it was. The unit fails once, which sends an ntfy
 alert; later runs skip that commit and wait for the next push. If the remote can't be reached
