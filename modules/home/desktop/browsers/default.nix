@@ -237,45 +237,6 @@ in
   };
   stylix.targets.librewolf.profileNames = [ "default" ];
 
-  # Waterfox: Sidebery in the sidebar, native tab strip hidden
-  programs.firefox =
-  {
-    enable = true;
-    # the flake's wrapper takes no policies, so wrap its unwrapped build here
-    package = pkgs.wrapFirefox inputs.waterfox.packages.${pkgs.stdenv.hostPlatform.system}.waterfox-bin.unwrapped
-    {
-      pname = "waterfox-bin";
-      extraPolicies = lib.recursiveUpdate policies
-      {
-        ExtensionSettings."{3c078156-979c-498b-8990-85f7987dd929}" =
-        {
-          installation_mode = "force_installed";
-          # 5.7+ needs Firefox 153; 5.6.1 is the newest that accepts 140
-          install_url = "https://addons.mozilla.org/firefox/downloads/file/4903712/sidebery-5.6.1.xpi";
-          default_area = "navbar";
-        };
-      };
-    };
-    # Waterfox's profile dir, not Mozilla's
-    configPath = ".waterfox";
-    profiles.default =
-    {
-      id = 0;
-      isDefault = true;
-      inherit extensions containers;
-      containersForce = true;
-      search = search (hidden [ "google" "bing" "perplexity" "wikipedia" ]);
-      settings = settings //
-      {
-        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-        # Sidebery owns the sidebar
-        "sidebar.verticalTabs" = false;
-      };
-      userChrome = builtins.readFile ./waterfox/userChrome.css;
-    };
-  };
-  stylix.targets.firefox.profileNames = [ "default" ];
-
   # Vimium keeps settings in sync storage only: restore this from its options page
   xdg.configFile."vimium/catppuccin.json".text = builtins.toJSON
   {

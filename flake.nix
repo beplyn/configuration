@@ -60,9 +60,6 @@
       flake = false;
     };
 
-    # keeps its own nixpkgs: the build needs the one it was written for
-    waterfox.url = "github:Hythera/nix-waterfox";
-
     cliamp =
     {
       url = "github:bjarneo/cliamp";
