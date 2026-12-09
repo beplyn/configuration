@@ -1,0 +1,5 @@
+/* hide the native tab strip, Sidebery draws the tabs */
+#TabsToolbar
+{
+  visibility: collapse !important;
+}
