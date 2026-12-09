@@ -60,6 +60,12 @@
       flake = false;
     };
 
+    waterfox =
+    {
+      url = "github:Hythera/nix-waterfox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     serein =
     {
       url = "github:ViceVerse-cz/Serein";

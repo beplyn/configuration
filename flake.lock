@@ -561,6 +561,7 @@
         "spacetheme": "spacetheme",
         "stylix": "stylix",
         "vars": "vars",
+        "waterfox": "waterfox",
         "zen-browser": "zen-browser"
       }
     },
@@ -778,6 +779,26 @@
         "type": "path"
       },
       "parent": []
+    },
+    "waterfox": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1785937664,
+        "narHash": "sha256-zfrYkBidIS6KSItHT6DTJPens3VrfUVyGtD3iSYFtZI=",
+        "owner": "Hythera",
+        "repo": "nix-waterfox",
+        "rev": "fbdd3fe496d59d29247714ded4c4995cc541f8b1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Hythera",
+        "repo": "nix-waterfox",
+        "type": "github"
+      }
     },
     "zen-browser": {
       "inputs": {
