@@ -60,11 +60,8 @@
       flake = false;
     };
 
-    serein =
-    {
-      url = "github:ViceVerse-cz/Serein";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # keeps its own nixpkgs, floorp-bin was removed from ours
+    floorp.url = "github:FyukMdaa/Floorp-flake";
 
     cliamp =
     {

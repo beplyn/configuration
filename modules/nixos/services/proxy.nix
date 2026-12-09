@@ -62,9 +62,9 @@ let
 
   errorCodes = [ 400 404 405 408 413 429 500 502 503 504 ];
 
-  # "=" keeps the upstream's status code; the page body comes from /_errors/
+  # no "=": that would send the page's 200 instead of the error code
   errorPageDirectives =
-  lib.concatMapStrings (code: "error_page ${toString code} = /_errors/${toString code}.html;\n") errorCodes;
+  lib.concatMapStrings (code: "error_page ${toString code} /_errors/${toString code}.html;\n") errorCodes;
 
   errorLocations =
   {
@@ -83,9 +83,9 @@ let
     proxyPass = "http://${host.address}:${toString host.port}";
     # Upgrade + Connection
     proxyWebsockets = host.websockets;
-    extraConfig = extra + errorPageDirectives
+    extraConfig = extra + lib.optionalString host.errorPages (errorPageDirectives
     # upstream errors only reach error_page when intercepted; auth hosts keep their own 401/403
-    + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n";
+    + lib.optionalString (!host.auth) "proxy_intercept_errors on;\n");
   };
 
   # "@" is no valid instance name
@@ -300,6 +300,12 @@ in
             type = lib.types.bool;
             default = true;
             description = "Send X-Forwarded-For upstream; off for apps that reject it (Home Assistant).";
+          };
+          errorPages = lib.mkOption
+          {
+            type = lib.types.bool;
+            default = true;
+            description = "Swap upstream error bodies for the cats pages; off for apps whose clients read the JSON errors.";
           };
           auth = lib.mkOption
           {
