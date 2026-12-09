@@ -15,7 +15,6 @@
     ./media.nix
     ./media-upload
     ./cliamp.nix
-    ./serein.nix
     ./dino.nix
     ./telegram.nix
     ./kdeconnect.nix
