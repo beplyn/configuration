@@ -201,7 +201,12 @@ in
   programs.floorp =
   {
     enable = true;
-    inherit policies;
+    # the flake's wrapper takes no policies, so wrap its unwrapped build here
+    package = pkgs.wrapFirefox inputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.default.unwrapped
+    {
+      pname = "floorp-bin";
+      extraPolicies = policies;
+    };
     profiles.default =
     {
       id = 0;
