@@ -65,6 +65,9 @@ let
     "browser.download.useDownloadDir" = false;
   };
 
+  # Floorp's homepage and new tab, in stylix colours
+  floorpHome = "file://" + pkgs.writeText "home.html" (theme.override ./floorp/home.html);
+
   # DuckDuckGo, Startpage and nixpkgs; the browser's other built-ins hidden by id
   search = engines:
   {
@@ -214,6 +217,10 @@ in
     {
       pname = "floorp-bin";
       extraPolicies = policies;
+      # new tab has no pref, only autoconfig
+      extraPrefs = ''
+        ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs").AboutNewTab.newTabURL = "${floorpHome}";
+      '';
     }).overrideAttrs (old: { makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs; });
     profiles.default =
     {
@@ -234,6 +241,7 @@ in
         "sidebar.verticalTabs.dragToPinPromo.dismissed" = true;
         "browser.toolbars.bookmarks.visibility" = "never";
         "browser.shell.checkDefaultBrowser" = false;
+        "browser.startup.homepage" = floorpHome;
 
         # the tab strip is hidden, so workspaces go on the nav bar
         "browser.uiCustomization.state" =
