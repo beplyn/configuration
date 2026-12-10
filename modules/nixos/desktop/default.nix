@@ -5,6 +5,7 @@
     ./session.nix
     ./display-manager
     ./kdeconnect.nix
+    ./syncthing.nix
     ./fonts.nix
     ./gaming.nix
     ./openrgb
