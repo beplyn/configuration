@@ -217,7 +217,15 @@ in
     {
       pname = "floorp-bin";
       extraPolicies = policies;
-    }).overrideAttrs (old: { makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs; });
+      extraPrefsFiles = [ (pkgs.writeText "newtab.js" (subst { home = floorpHome; } (builtins.readFile ./floorp/newtab.js))) ];
+    }).overrideAttrs (old:
+    {
+      makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs;
+      # newtab.js needs chrome access
+      buildCommand = old.buildCommand + ''
+        echo 'pref("general.config.sandbox_enabled", false);' >> $out/lib/floorp-bin*/defaults/pref/autoconfig.js
+      '';
+    });
     profiles.default =
     {
       id = 0;
