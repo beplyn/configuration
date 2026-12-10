@@ -217,10 +217,6 @@ in
     {
       pname = "floorp-bin";
       extraPolicies = policies;
-      # new tab has no pref, only autoconfig
-      extraPrefs = ''
-        ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs").AboutNewTab.newTabURL = "${floorpHome}";
-      '';
     }).overrideAttrs (old: { makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs; });
     profiles.default =
     {
@@ -242,6 +238,7 @@ in
         "browser.toolbars.bookmarks.visibility" = "never";
         "browser.shell.checkDefaultBrowser" = false;
         "browser.startup.homepage" = floorpHome;
+        "floorp.newtab.overrides.newtaburl" = floorpHome;
 
         # the tab strip is hidden, so workspaces go on the nav bar
         "browser.uiCustomization.state" =
