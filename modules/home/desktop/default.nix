@@ -18,6 +18,7 @@
     ./dino.nix
     ./telegram.nix
     ./kdeconnect.nix
+    ./syncthing.nix
     ./hyprland
     ./rice
   ];
