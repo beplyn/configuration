@@ -15,11 +15,18 @@ Surface {
     property bool open: false
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-    // Connected first, then strongest; hidden SSIDs dropped.
-    readonly property var wifiNetworks: !wifi ? [] : wifi.networks.values
-        .filter(n => n.name !== "")
-        .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
-        .slice(0, 8)
+    // Connected first, then strongest; hidden SSIDs dropped. The network taking a password
+    // always stays in, or its row (and the half-typed password) would vanish when it drops
+    // out of the top 8 in a crowded area.
+    readonly property var wifiNetworks: {
+        if (!wifi) return []
+        const top = wifi.networks.values
+            .filter(n => n.name !== "")
+            .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
+            .slice(0, 8)
+        if (pskTarget && !top.includes(pskTarget)) top.push(pskTarget)
+        return top
+    }
     // Network list stays folded so it doesn't push the sliders off screen.
     property bool networksOpen: false
     // The secured network waiting for a password, if any.
@@ -32,11 +39,12 @@ Surface {
         pskTarget = null
     }
 
-    // Scan only while the list is on screen.
+    // Scan only while the list is on screen, and not while a password is being typed,
+    // so the rows hold still under the prompt.
     Binding {
         target: root.wifi
         property: "scannerEnabled"
-        value: root.open && root.networksOpen && Networking.wifiEnabled
+        value: root.open && root.networksOpen && Networking.wifiEnabled && root.pskTarget === null
         when: root.wifi !== null
     }
 
