@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>~</title>
-<link rel="icon" href="data:,">
+<title>new tab</title>
+<link rel="icon">
 <style>
   html
   {
@@ -43,6 +43,9 @@
 <div id="t"></div>
 <div id="d"></div>
 <script>
+  // the clock's colon; set here since # breaks a data: url
+  document.querySelector("link[rel=icon]").href = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="@accent@"><circle cx="8" cy="4" r="2.5"/><circle cx="8" cy="12" r="2.5"/></svg>`);
   const pad = n => String(n).padStart(2, "0");
   const tick = () =>
   {
