@@ -13,7 +13,7 @@ curl -fsSL <url-to-install.sh> | bash
 
 ## What it does
 
-1. **Repo.** Uses the checkout it runs from, or clones `REPO_URL` (or asks for it) into `~/<repo>`.
+1. **Repo.** Uses the checkout it runs from, or clones `REPO_URL` (or asks for it) into `~/Projects/.config/<repo>`.
 2. **Host and theme.** Lists `hosts/*` and the `themes` list in `flake.nix`.
 3. **Values.** Asks for the values in [vars.md](vars.md) and saves them root-only to
    `/var/secrets/dotfiles/vars.toml`.

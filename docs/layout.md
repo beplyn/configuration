@@ -24,6 +24,9 @@ docs/                these guides
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,
 `domain`, `repo`, `lan`, `wgKeys`) and the host name, theme and `headless` flag.
 
+The checkout lives in `~/Projects/.config/crafter` and `/etc/nixos` links to it; a standalone
+clone of enderchest goes next to it, in `~/Projects/.config/enderchest`.
+
 `home-manager/` is its own repo, checked out as a submodule. Clone with
 `--recurse-submodules`; `rebuild` runs `git submodule update --init` when it is empty.
 Point Nix at a local checkout as `<path>?submodules=1#<host>-<theme>` (as `rebuild` and
