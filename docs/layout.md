@@ -23,6 +23,8 @@ docs/                these guides
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,
 `domain`, `repo`, `lan`, `wgKeys`) and the host name, theme and `headless` flag.
 
+The checkout lives in `~/Projects/.config/crafter` and `/etc/nixos` links to it.
+
 ## Adaptive options
 
 Modules read values from options, not hardcoded names. The main ones:
