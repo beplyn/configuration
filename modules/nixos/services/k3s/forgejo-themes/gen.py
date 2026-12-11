@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# One Forgejo theme per colour scheme in lib/themes.nix, from its base16 palette.
+# One Forgejo theme per colour scheme in home-manager/lib/themes.nix, from its base16 palette.
 #
 # usage: gen.py SCHEMES_DIR THEMES_JSON OUT_DIR
 #   SCHEMES_DIR: base16-schemes share/themes (<scheme>.yaml)
@@ -58,7 +58,7 @@ def alphas(name, c):
 def css(name, scheme, primary):
     doc = yaml.safe_load(open(os.path.join(schemes_dir, scheme + ".yaml")))
     p = {k: "#" + str(v).lstrip("#") for k, v in doc["palette"].items()}
-    # same as modules/theme/stylix.nix: the primary replaces blue and the accent
+    # same as home-manager/theme/stylix-common.nix: the primary replaces blue and the accent
     if primary:
         p["base0D"] = p["base0E"] = "#" + primary.lstrip("#")
 
@@ -213,7 +213,7 @@ def css(name, scheme, primary):
         [
             f"/* generated from base16 {scheme}"
             + (f", primary #{primary.lstrip('#')}" if primary else "")
-            + " by forgejo-themes/gen.py: edit lib/themes.nix, not this file */",
+            + " by forgejo-themes/gen.py: edit home-manager/lib/themes.nix, not this file */",
             '@import "theme-forgejo-dark.css";',
             "",
             ":root {",

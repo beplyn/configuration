@@ -92,7 +92,7 @@ if [ ! -f "$vars/vars.toml" ]; then
 fi
 
 echo "switching to $rev in $theme"
-if nixos-rebuild switch --flake "git+$url?ref=$branch&rev=$rev#$host-$theme" --override-input vars "path:$vars"; then
+if nixos-rebuild switch --flake "git+$url?ref=$branch&rev=$rev&submodules=1#$host-$theme" --override-input vars "path:$vars"; then
   printf '%s\n' "$rev" > "$done"
   record_pull
   rm -f "$failed"

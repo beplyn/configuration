@@ -163,12 +163,18 @@ elif [[ -n "$src" ]]; then
   cp -a "$src" "$repo_dir" || die "Copying $src to $repo_dir failed."
 else
   info "Cloning $REPO_URL to $repo_dir"
-  git clone "$REPO_URL" "$repo_dir" \
+  git clone --recurse-submodules "$REPO_URL" "$repo_dir" \
     || { rm -rf "$repo_dir"; die "Cloning $REPO_URL failed (wrong URL, or no network?)."; }
 fi
 
 cd "$repo_dir" || die "Cannot enter $repo_dir"
 [[ -f flake.nix ]] || die "No flake.nix in $repo_dir; this is not the dotfiles repo."
+# home-manager/ is a submodule; empty in a copy or a clone without it
+if [[ -z "$(ls -A home-manager 2>/dev/null)" ]]; then
+  info "Fetching the home-manager submodule"
+  git submodule update --init --recursive \
+    || die "Fetching the home-manager submodule failed (no network, or not pushed yet?)."
+fi
 
 # --- 2. Host and theme ------------------------------------------------------
 
@@ -181,12 +187,12 @@ done
 hosts=("${valid_hosts[@]}")
 (( ${#hosts[@]} )) || die "No hosts found in $repo_dir/hosts (each needs a default.nix)."
 
-# Themes are the attribute names of lib/themes.nix.
-themes_out="$(nix eval --raw --file lib/themes.nix \
+# Themes are the attribute names of home-manager/lib/themes.nix.
+themes_out="$(nix eval --raw --file home-manager/lib/themes.nix \
   --apply 't: builtins.concatStringsSep "\n" (builtins.attrNames t)')" \
-  || die "Could not read the themes from lib/themes.nix (error above)."
+  || die "Could not read the themes from home-manager/lib/themes.nix (error above)."
 mapfile -t themes <<< "$themes_out"
-(( ${#themes[@]} )) && [[ -n "${themes[0]}" ]] || die "No themes found in lib/themes.nix."
+(( ${#themes[@]} )) && [[ -n "${themes[0]}" ]] || die "No themes found in home-manager/lib/themes.nix."
 
 echo
 info "Which host is this machine?"
@@ -364,8 +370,8 @@ fi
 target="$host-$theme"
 
 # a wrong host or theme shows up here, before a long build
-sudo_nix eval "${override[@]}" "$repo_dir#nixosConfigurations.$target.config.networking.hostName" > /dev/null \
-  || die "$target is not in the flake; check the hosts/ directory and lib/themes.nix (error above)."
+sudo_nix eval "${override[@]}" "$repo_dir?submodules=1#nixosConfigurations.$target.config.networking.hostName" > /dev/null \
+  || die "$target is not in the flake; check the hosts/ directory and home-manager/lib/themes.nix (error above)."
 
 echo
 # switching live from the installer fails; install for the next boot
@@ -374,7 +380,7 @@ if confirm "Build $target and install it for the next boot? [Y/n]" y; then
   info "Building $target"
   # as root: the vars are root-only
   system="$(sudo_nix build --no-link --print-out-paths "${override[@]}" \
-    "$repo_dir#nixosConfigurations.$target.config.system.build.toplevel")" \
+    "$repo_dir?submodules=1#nixosConfigurations.$target.config.system.build.toplevel")" \
     || die "Build of $target failed (error above). Fix it and run this script again."
   [[ -n "$system" && -x "$system/bin/switch-to-configuration" ]] \
     || die "The build did not give a system to install (got: '$system')."
@@ -385,7 +391,7 @@ if confirm "Build $target and install it for the next boot? [Y/n]" y; then
   info "Installed $system"
   built=true
 else
-  info "Later, run: sudo nixos-rebuild boot --flake /etc/nixos#$target ${override[*]}"
+  info "Later, run: sudo nixos-rebuild boot --flake /etc/nixos?submodules=1#$target ${override[*]}"
 fi
 
 # the edits are final from here on: a later failure must not undo them
@@ -394,7 +400,7 @@ snapshot=""
 # keys, host secrets (rebuild.secrets) and ~/.pfp come from rebuild, not from here
 secrets=()
 # shellcheck disable=SC2016 # nix expression, not shell
-if secrets_out="$(sudo_nix eval --raw "${override[@]}" "$repo_dir#nixosConfigurations.$target.config.rebuild.secrets" \
+if secrets_out="$(sudo_nix eval --raw "${override[@]}" "$repo_dir?submodules=1#nixosConfigurations.$target.config.rebuild.secrets" \
   --apply 's: builtins.concatStringsSep "\n" (map (p: "${p}: ${s.${p}.description}") (builtins.attrNames s))' \
   2> /dev/null)"; then
   while IFS= read -r line; do

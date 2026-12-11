@@ -37,12 +37,18 @@ while (( $# )); do
 done
 [ -f "$flake/hosts/$host/default.nix" ] || { err "no host $host in $flake/hosts"; exit 1; }
 
+# home-manager/ is a submodule: empty in a checkout from before it, or cloned without it
+if [ -z "$(ls -A "$flake/home-manager" 2>/dev/null)" ]; then
+  info "fetching the home-manager submodule"
+  git -C "$flake" submodule update --init --recursive
+fi
+
 # no THEME: the one another machine shared, if it is a theme here
 if ! $chosen && ! $local_only; then
   if git -C "$flake" fetch -q origin "+refs/tags/theme:refs/tags/theme" 2>/dev/null; then
     shared="$(git -C "$flake" tag -l --format='%(contents:subject)' theme)"
     if [[ "$shared" =~ ^[a-z0-9-]+$ ]] \
-      && [ "$(nix eval --impure --expr "builtins.hasAttr \"$shared\" (import $flake/lib/themes.nix)")" = true ]; then
+      && [ "$(nix eval --impure --expr "builtins.hasAttr \"$shared\" (import $flake/home-manager/lib/themes.nix)")" = true ]; then
       [ "$shared" = "$theme" ] || info "shared theme: $shared"
       theme="$shared"
     else
@@ -55,9 +61,9 @@ fi
 
 # "catppuccin" as the argument: one of the catppuccin-* variants, at random (not the base one)
 if [ "$theme" = catppuccin ]; then
-  pool="$(nix eval --raw --impure --expr "let t = import $flake/lib/themes.nix; in builtins.concatStringsSep \"\\n\" (builtins.filter (n: builtins.match \"catppuccin-.*\" n != null) (builtins.attrNames t))")"
+  pool="$(nix eval --raw --impure --expr "let t = import $flake/home-manager/lib/themes.nix; in builtins.concatStringsSep \"\\n\" (builtins.filter (n: builtins.match \"catppuccin-.*\" n != null) (builtins.attrNames t))")"
   theme="$(printf '%s\n' "$pool" | shuf -n1)"
-  [ -n "$theme" ] || { err "no catppuccin theme found in lib/themes.nix"; exit 1; }
+  [ -n "$theme" ] || { err "no catppuccin theme found in home-manager/lib/themes.nix"; exit 1; }
   info "catppuccin: ${theme#catppuccin-}"
 fi
 
@@ -208,8 +214,8 @@ mkdir -p "$bootdir"
 if [ ! -e "$bootdir/boot.png" ]; then
   cp -f "$flake/bootwall/boot.png" "$bootdir/boot.png"
 fi
-scheme="$(nix eval --raw --impure --expr "(import $flake/lib/themes.nix).$theme.scheme" 2>/dev/null || true)"
-pick="$(find "$flake/modules/home/desktop/rice/quickshell/wallpapers" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)"
+scheme="$(nix eval --raw --impure --expr "(import $flake/home-manager/lib/themes.nix).$theme.scheme" 2>/dev/null || true)"
+pick="$(find "$flake/home-manager/desktop/rice/quickshell/wallpapers" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)"
 if [ -n "$scheme" ] && [ -n "$pick" ] && lutgen apply -p "$scheme" -o "$bootdir/new.png" "$pick" >/dev/null 2>&1; then
   mv -f "$bootdir/new.png" "$bootdir/boot.png"
 else
@@ -218,7 +224,8 @@ fi
 
 # new files reach the flake; nothing else gets staged
 git -C "$flake" add --intent-to-add .
-sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input vars "path:@varsDir@" --override-input bootwall "path:$bootdir"
+git -C "$flake/home-manager" add --intent-to-add .
+sudo nixos-rebuild switch --flake "$flake?submodules=1#$host-$theme" --override-input vars "path:@varsDir@" --override-input bootwall "path:$bootdir"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 

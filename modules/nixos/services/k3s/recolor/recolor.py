@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageSequence
 
 PORT = int(environ.get("RECOLOR_PORT", "8080"))
-# generated from lib/themes.nix: {"default": host theme, "presets": {name: [16 hex colors]}}
+# generated from home-manager/lib/themes.nix: {"default": host theme, "presets": {name: [16 hex colors]}}
 with open(environ.get("RECOLOR_PRESETS", "/app/presets.json")) as f:
     _presets = json.load(f)
 DEFAULT_PRESET = _presets["default"]
