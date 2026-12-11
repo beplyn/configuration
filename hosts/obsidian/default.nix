@@ -3,7 +3,7 @@
 {
   imports = [ ./hardware.nix ./hardware-extra.nix ];
 
-  networking.hostName = "anvil";
+  networking.hostName = "obsidian";
   # CachyOS kernel, from the nix-cachyos-kernel input
   boot.kernelPackages = inputs.nix-cachyos-kernel.legacyPackages.x86_64-linux.linuxPackages-cachyos-latest;
   # prebuilt kernel, so nix does not compile it here

@@ -105,13 +105,13 @@
     peers =
     [
       {
-        # anvil
-        publicKey = wgKeys.anvil or "";
+        # obsidian
+        publicKey = wgKeys.obsidian or "";
         allowedIPs = [ "10.100.0.2/32" ];
       }
       {
-        # shulker
-        publicKey = wgKeys.shulker or "";
+        # lantern
+        publicKey = wgKeys.lantern or "";
         allowedIPs = [ "10.100.0.3/32" ];
       }
     ];
