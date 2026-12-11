@@ -2,7 +2,7 @@
 
 ## Public names
 
-Cloudflare DNS points the apex and `*.<domain>` at beacon. The k3s DDNS job (`k3s.ddns`) keeps
+Cloudflare DNS points the apex and `*.<domain>` at watchtower. The k3s DDNS job (`k3s.ddns`) keeps
 that record current. Apps are proxied by nginx (`modules/nixos/services/proxy.nix`) with TLS.
 
 - Web apps go through Cloudflare, which only passes HTTP(S).
@@ -10,29 +10,29 @@ that record current. Apps are proxied by nginx (`modules/nixos/services/proxy.ni
 
 ## LAN address and DNS
 
-beacon has a static LAN address, set in `vars.toml` (`lan.*`, see [vars.md](vars.md)). Its
-`networking.networkmanager` profile is in `hosts/beacon/network.nix`.
+watchtower has a static LAN address, set in `vars.toml` (`lan.*`, see [vars.md](vars.md)). Its
+`networking.networkmanager` profile is in `hosts/watchtower/network.nix`.
 
 AdGuard Home (k3s, `manifests/adguard.yaml`) answers DNS on the LAN and blocks the lists it declares. Its `rewrites` map each proxied
-name to beacon's LAN address, so at home:
+name to watchtower's LAN address, so at home:
 
 - Apps are reached directly, faster, and without the 100 MB Cloudflare upload limit.
 - Git over SSH works: `git clone git@git.<domain>:<user>/<repo>.git`.
 
-To use it, set the router's DHCP DNS server to beacon's LAN address. Then a new app works at home
+To use it, set the router's DHCP DNS server to watchtower's LAN address. Then a new app works at home
 as soon as it's added to `apps.nix`.
 
 ## WireGuard (wg0)
 
-beacon listens on UDP 51820 and is the only server. The desktops dial in, and SSH to beacon over
-`10.100.0.1`. Config: `hosts/beacon/default.nix` (server) and `hosts/<desktop>/default.nix` (client).
+watchtower listens on UDP 51820 and is the only server. The desktops dial in, and SSH to watchtower over
+`10.100.0.1`. Config: `hosts/watchtower/default.nix` (server) and `hosts/<desktop>/default.nix` (client).
 
 - Each host's private key lives root-only in `/var/secrets/wireguard/wg0.key`. Install and `rebuild`
   make it with `scripts/wireguard/genkey.sh` and store its public key under `[wireguard]` in `vars.toml`.
 - Other hosts' public keys are asked for, and can be left empty; add them later with `scripts/wireguard/peer.sh`.
 - A peer with an empty public key is left out until its key is set.
 
-Add a peer with `scripts/wireguard/peer.sh` (see its usage line) and rebuild beacon.
+Add a peer with `scripts/wireguard/peer.sh` (see its usage line) and rebuild watchtower.
 
 ## Ports
 

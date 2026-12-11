@@ -10,10 +10,10 @@ value that file doesn't have yet.
 |---------------|--------------------------------------------------------------------|
 | `username`    | your login, also the git and service admin name                    |
 | `email`       | git commits, ACME, Pocket ID and the app admins                    |
-| `domain`      | the zone beacon serves its apps under                              |
+| `domain`      | the zone watchtower serves its apps under                              |
 | `repo`        | this repo's https URL; auto-rebuild polls it, git pushes over ssh  |
-| `lan.address` | beacon's static address (only asked on beacon, the rest use DHCP)  |
-| `lan.gateway` | the router: gateway and DNS for beacon                             |
+| `lan.address` | watchtower's static address (only asked on watchtower, the rest use DHCP)  |
+| `lan.gateway` | the router: gateway and DNS for watchtower                             |
 | `lan.subnet`  | the LAN, let straight in past Cloudflare                           |
 | `accounts.leetcode`   | your LeetCode username, for the dashboard streak tile      |
 | `accounts.typemonkey` | your Monkeytype username, for the dashboard streak tile    |

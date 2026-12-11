@@ -35,7 +35,7 @@ any key that's missing to the app's Kubernetes `Secret` and never rotates existi
 | `"ALERT_TOKEN=ntfy-token"`     | An ntfy access token (`tk_…`)               |
 | `"ADMIN_HASH=bcrypt:ADMIN_PASSWORD"` | A bcrypt hash of another key's value |
 
-Read a value with the command in the [beacon cheat sheet](beacon.md#cheat-sheet).
+Read a value with the command in the [watchtower cheat sheet](watchtower.md#cheat-sheet).
 
 ## OIDC clients: `seal-oidc`
 

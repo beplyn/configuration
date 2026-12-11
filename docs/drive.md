@@ -31,14 +31,14 @@ The desktop and mobile apps use built-in client IDs, which the official Keycloak
 
 ## 2. Seal the web client
 
-On beacon, from the repo:
+On watchtower, from the repo:
 
 ```sh
 sudo seal-oidc ocis > modules/nixos/services/k3s/manifests/oidc/ocis.sealed.yaml
 ```
 
 Paste the client ID. For a public client, press Enter at the secret prompt. Then commit the sealed
-file and deploy with `git push origin master:beacon` (see [beacon.md](beacon.md)).
+file and deploy with `git push origin master:watchtower` (see [watchtower.md](watchtower.md)).
 
 Until the sealed file exists, the pod still starts, but the web client ID falls back to `web` and
 Pocket ID logins fail.
@@ -57,8 +57,8 @@ only to restrict which clients can sign in.
 Nothing to add by hand. `drive` is a proxied host, so:
 
 - nginx serves `drive.<domain>` over TLS and forwards to the NodePort (`30104`).
-- AdGuard maps `drive.<domain>` to beacon's LAN address, so LAN clients skip Cloudflare.
-  Outside the LAN, the DDNS record points the name at beacon.
+- AdGuard maps `drive.<domain>` to watchtower's LAN address, so LAN clients skip Cloudflare.
+  Outside the LAN, the DDNS record points the name at watchtower.
 - Cloudflare limits uploads to 100 MB, so big uploads work best on the LAN.
 
 ## 5. First login
@@ -70,7 +70,7 @@ Check the first login in the logs:
 k3s kubectl -n ocis logs deploy/ocis --tail=50
 ```
 
-Data is on beacon's system disk at `/srv/apps/ocis` (the pod's `OCIS_BASE_DATA_PATH` is
+Data is on watchtower's system disk at `/srv/apps/ocis` (the pod's `OCIS_BASE_DATA_PATH` is
 `/var/lib/ocis`), so it's included in the k3s backup.
 
 ## Secrets

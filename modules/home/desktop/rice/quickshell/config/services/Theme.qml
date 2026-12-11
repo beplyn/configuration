@@ -58,7 +58,7 @@ Singleton {
     // fixed glyph width, so icons don't shift the text beside them
     readonly property int iconBox: 24
 
-    // lantern: shows the power-profile tile.
+    // courier: shows the power-profile tile.
     readonly property bool laptop: Stylix.laptop
 
     // the calendar folder Events reads and writes (calendar.nix)

@@ -1,12 +1,12 @@
-# beacon
+# watchtower
 
-Home server. Apps run on k3s behind nginx and Cloudflare. Config: `hosts/beacon/`.
+Home server. Apps run on k3s behind nginx and Cloudflare. Config: `hosts/watchtower/`.
 
 ## Cheat sheet
 
 | I want to…                 | Run                                                                                              |
 |----------------------------|--------------------------------------------------------------------------------------------------|
-| Deploy a change            | `git push origin master:beacon`                                                                  |
+| Deploy a change            | `git push origin master:watchtower`                                                                  |
 | See what the deploy did    | `journalctl -u auto-rebuild`                                                                     |
 | See which commit is live   | `cat /var/lib/auto-rebuild/rev`                                                                  |
 | Read an app's password     | `sudo k3s kubectl -n <app> get secret <app> -o jsonpath='{.data.<KEY>}' \| base64 -d`            |

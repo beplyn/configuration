@@ -1,6 +1,6 @@
 # Backups
 
-Config: `hosts/beacon/storage.nix` (btrbk) and `modules/nixos/services/k3s/backup/` (app state).
+Config: `hosts/watchtower/storage.nix` (btrbk) and `modules/nixos/services/k3s/backup/` (app state).
 
 | Job            | When   | What                                                                            | Where                          | Kept                          |
 |----------------|--------|---------------------------------------------------------------------------------|--------------------------------|-------------------------------|
