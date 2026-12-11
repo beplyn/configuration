@@ -2,7 +2,7 @@
 
 All apps live at `https://<subdomain>.<domain>`. Defined in `modules/nixos/services/k3s/apps.nix`,
 with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding its name to
-`k3s.apps` in `hosts/beacon/default.nix`.
+`k3s.apps` in `hosts/watchtower/default.nix`.
 
 ## Login types
 

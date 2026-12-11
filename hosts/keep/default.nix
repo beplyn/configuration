@@ -3,7 +3,7 @@
 {
   imports = [ ./hardware.nix ./hardware-extra.nix ];
 
-  networking.hostName = "obsidian";
+  networking.hostName = "keep";
   # CachyOS kernel, from the nix-cachyos-kernel input
   boot.kernelPackages = inputs.nix-cachyos-kernel.legacyPackages.x86_64-linux.linuxPackages-cachyos-latest;
   # prebuilt kernel, so nix does not compile it here
@@ -12,7 +12,7 @@
     extra-substituters = [ "https://cache.lantian.pub/lantian" ];
     extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
   };
-  # beacon's wg0 peer; it is reached at its DDNS name
+  # watchtower's wg0 peer; it is reached at its DDNS name
   wireguard =
   {
     enable = true;
@@ -22,7 +22,7 @@
     peers =
     [
       {
-        publicKey = wgKeys.beacon or "";
+        publicKey = wgKeys.watchtower or "";
         allowedIPs = [ "10.100.0.1/32" ];
         endpoint = "${domain}:51820";
         persistentKeepalive = 25;

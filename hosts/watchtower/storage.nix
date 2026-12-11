@@ -43,7 +43,7 @@ in
     onCalendar = "daily";
     settings =
     {
-      # as root: beacon's sudo is wheel-only
+      # as root: watchtower's sudo is wheel-only
       backend = "btrfs-progs";
       timestamp_format = "long";
       # on tank: two weeks to undo a delete or a bad tag edit, plus the latest as the

@@ -1,5 +1,5 @@
 # @x@ placeholders are filled in by apps.nix
-# users: admin (ADMIN_PASSWORD in the Secret) and beacon, publish-only to @alertTopic@
+# users: admin (ADMIN_PASSWORD in the Secret) and watchtower, publish-only to @alertTopic@
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -67,11 +67,11 @@ spec:
                   key: ALERT_TOKEN
             # comma-separated; created or updated on every start
             - name: NTFY_AUTH_USERS
-              value: "admin:$(ADMIN_HASH):admin,beacon:$(ALERT_HASH):user"
+              value: "admin:$(ADMIN_HASH):admin,watchtower:$(ALERT_HASH):user"
             - name: NTFY_AUTH_ACCESS
-              value: "beacon:@alertTopic@:wo"
+              value: "watchtower:@alertTopic@:wo"
             - name: NTFY_AUTH_TOKENS
-              value: "beacon:$(ALERT_TOKEN):host alerts"
+              value: "watchtower:$(ALERT_TOKEN):host alerts"
           ports:
             - name: http
               containerPort: 8080

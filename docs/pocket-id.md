@@ -6,7 +6,7 @@ Lets an app offer "log in with Pocket ID" next to its own login. Every app here 
 ## Add one
 
 1. In Pocket ID (`https://id.<domain>`), add an OIDC client with the app's callback URL (below).
-2. On beacon, from the repo, run this and paste the client ID and secret:
+2. On watchtower, from the repo, run this and paste the client ID and secret:
 
    ```sh
    sudo seal-oidc <app> > modules/nixos/services/k3s/manifests/oidc/<app>.sealed.yaml
