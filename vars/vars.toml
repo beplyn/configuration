@@ -4,7 +4,7 @@ placeholder = true
 username = "user"
 email = "user@example.com"
 domain = "example.com"
-repo = "https://codeberg.org/user/dotfiles.git"
+repo = "https://codeberg.org/user/crafter.git"
 
 # beacon's static address; only beacon asks for them, the other hosts use DHCP
 [lan]
@@ -20,5 +20,5 @@ typemonkey = "username"
 # wg0 public keys: not secret, but kept out of the repo; scripts/wireguard fills them in
 [wireguard]
 beacon = "base64-public-key"
-anvil = "base64-public-key"
-shulker = "base64-public-key"
+obsidian = "base64-public-key"
+lantern = "base64-public-key"

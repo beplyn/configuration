@@ -31,7 +31,7 @@ Singleton {
             + Theme.bin.systemctl + " --user --failed --plain --no-legend 2>/dev/null | sed 's/^/user /'; "
             + "stat -c %Y /nix/var/nix/profiles/system 2>/dev/null; "
             + "readlink /nix/var/nix/profiles/system 2>/dev/null; "
-            + "git -C \"$HOME/dotfiles\" log -1 --format=%ct -- flake.lock 2>/dev/null; } "]
+            + "git -C /etc/nixos log -1 --format=%ct -- flake.lock 2>/dev/null; } "]
         stdout: StdioCollector {
             onStreamFinished: {
                 const units = []
