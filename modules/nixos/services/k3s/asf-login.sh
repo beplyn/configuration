@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# asf-login: one-off interactive Steam login (Steam Guard code or Y), on beacon.
+# asf-login: one-off interactive Steam login (Steam Guard code or Y), on watchtower.
 # Stops asf, runs ASF in a terminal sharing its state, restores asf on exit.
 set -euo pipefail
 
