@@ -137,7 +137,7 @@ sudo -v || die "sudo failed (wrong password, or your user cannot use sudo)."
 ensure_git
 ensure_tool yq yq-go
 
-# --- 1. Get the repo into ~/<reponame> --------------------------------------
+# --- 1. Get the repo into ~/Projects/.config/<reponame> ---------------------
 
 # the checkout this runs from; empty under `curl | bash`
 src=""
@@ -151,7 +151,9 @@ if [[ -z "$src" && -z "$REPO_URL" ]]; then
   [[ "$REPO_URL" =~ ^(https?://|ssh://|git@|file://) ]] \
     || die "'$REPO_URL' does not look like a git URL (expected https://...)"
 fi
-repo_dir="$HOME/$(basename "${src:-${REPO_URL%.git}}")"
+# config repos (crafter, enderchest) live together here
+repos_dir="$HOME/Projects/.config"
+repo_dir="$repos_dir/$(basename "${src:-${REPO_URL%.git}}")"
 
 if [[ "$src" == "$repo_dir" ]]; then
   info "Running from $repo_dir, nothing to copy"
@@ -160,9 +162,11 @@ elif [[ -e "$repo_dir" ]]; then
   warn "$repo_dir already exists, using it as is"
 elif [[ -n "$src" ]]; then
   info "Copying $src to $repo_dir"
+  mkdir -p "$repos_dir" || die "Cannot create $repos_dir."
   cp -a "$src" "$repo_dir" || die "Copying $src to $repo_dir failed."
 else
   info "Cloning $REPO_URL to $repo_dir"
+  mkdir -p "$repos_dir" || die "Cannot create $repos_dir."
   git clone --recurse-submodules "$REPO_URL" "$repo_dir" \
     || { rm -rf "$repo_dir"; die "Cloning $REPO_URL failed (wrong URL, or no network?)."; }
 fi
