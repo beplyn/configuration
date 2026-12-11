@@ -6,7 +6,7 @@
     ./base
     ./services
     ./security
-    ../theme
+    ../../home-manager/theme
   ]
   # servers: no GUI
   ++ lib.optionals (!headless) [ ./desktop ];

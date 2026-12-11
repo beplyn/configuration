@@ -1,7 +1,7 @@
 { username, ... }:
 
 {
-  imports = [ ../../modules/home ];
+  imports = [ ../../home-manager ];
 
   home.username = username;
   home.homeDirectory = "/home/${username}";

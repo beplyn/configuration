@@ -15,7 +15,7 @@ rebuild rose-pine          # another theme, shared with every machine
 rebuild --local rose-pine  # another theme, on this machine only
 ```
 
-Themes are listed in `lib/themes.nix`. Add or remove one there; the flake, completions and shell
+Themes are listed in `home-manager/lib/themes.nix`. Add or remove one there; the flake, completions and shell
 shortcuts follow.
 
 ### Shared theme
@@ -31,7 +31,7 @@ Run as your user. It:
 1. Creates your GPG and SSH keys if missing.
 2. Asks for any value missing from `vars.toml` and any host secret in `rebuild.secrets`.
 3. Stages new files (`git add --intent-to-add`); it never commits.
-4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme> --override-input vars path:/var/secrets/dotfiles`.
+4. Runs `sudo nixos-rebuild switch --flake '/etc/nixos?submodules=1#<host>-<theme>' --override-input vars path:/var/secrets/dotfiles`.
 5. Restarts units that were waiting on a new secret.
 
 Build another host from this machine with `rebuild --host <name> [theme]`. The keys, secrets and vars

@@ -1,0 +1,4 @@
+[submodule "home-manager"]
+	path = home-manager
+	url = ../enderchest
+	branch = master

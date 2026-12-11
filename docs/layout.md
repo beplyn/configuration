@@ -3,12 +3,13 @@
 ```
 flake.nix            inputs, and one nixosConfiguration per <host>-<theme>
 install.sh           first install (see install.md)
-lib/                 mkHost.nix (builds a host), subst.nix (@name@ templating)
+lib/                 mkHost.nix (builds a host), millennium.nix (Steam overlay)
 hosts/<host>/        one directory per machine: default.nix, hardware, network, storage
-modules/
-  nixos/             system modules: base, desktop, security, services (k3s, pelican, ...)
-  home/              Home Manager: cli, desktop, dev
-  theme/             palette, stylix, wallpaper
+modules/nixos/       system modules: base, desktop, security, services (k3s, pelican, ...)
+home-manager/        submodule (enderchest): Home Manager, also standalone
+  cli/ desktop/ dev/ Home Manager modules
+  theme/             palette, stylix, wallpaper; NixOS imports it too
+  lib/               themes.nix, subst.nix (@name@ templating), colour.nix, overlay.nix
 users/me/            Home Manager entry point for your user
 scripts/wireguard/   key helpers for the wg0 mesh
 vars/                placeholder template for your values (see vars.md)
@@ -22,6 +23,14 @@ docs/                these guides
 
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,
 `domain`, `repo`, `lan`, `wgKeys`) and the host name, theme and `headless` flag.
+
+`home-manager/` is its own repo, checked out as a submodule. Clone with
+`--recurse-submodules`; `rebuild` runs `git submodule update --init` when it is empty.
+Point Nix at a local checkout as `<path>?submodules=1#<host>-<theme>` (as `rebuild` and
+`install.sh` do): uncommitted changes in `home-manager/` are seen, and nothing is fetched.
+A plain `<path>#...` fetches the submodule from its remote instead. Auto-rebuild fetches
+from the forge, so push `home-manager/` before the commit that points at it.
+Change it in `home-manager/`, commit and push there, then commit the new pointer here.
 
 ## Adaptive options
 

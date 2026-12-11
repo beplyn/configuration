@@ -1,6 +1,6 @@
-# Forgejo's custom theme CSS: one theme-<name>.css per scheme in lib/themes.nix, generated
+# Forgejo's custom theme CSS: one theme-<name>.css per scheme in home-manager/lib/themes.nix, generated
 # from each scheme's base16 palette (see forgejo-themes/gen.py). Adding or removing a scheme
-# in lib/themes.nix changes this directory; nothing else needs editing.
+# in home-manager/lib/themes.nix changes this directory; nothing else needs editing.
 { pkgs, themeTable }:
 
 let

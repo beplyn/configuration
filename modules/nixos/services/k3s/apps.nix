@@ -719,7 +719,7 @@ let
     # host services glance lists, behind the same nginx
     "metrics.host" = "${config.monitoring.metricsHost}.${config.proxy.domain}";
     "disks.host" = "${config.monitoring.disksHost}.${config.proxy.domain}";
-    # one theme CSS per scheme in lib/themes.nix, the only ones offered; the host's own scheme is the default
+    # one theme CSS per scheme in home-manager/lib/themes.nix, the only ones offered; the host's own scheme is the default
     "forgejo.themes" = forgejoThemes;
     "forgejo.logo" = forgejoLogo;
     "forgejo.uiThemes" = lib.concatStringsSep "," (lib.attrNames themeTable);
@@ -745,7 +745,7 @@ let
 
   lanPorts = proto: lib.concatLists (lib.mapAttrsToList (_: a: a.lan.${proto} or [ ]) enabled);
 
-  # one preset per theme in lib/themes.nix: its base16 palette, primary applied as in modules/theme/stylix.nix
+  # one preset per theme in home-manager/lib/themes.nix: its base16 palette, primary applied as in home-manager/theme/stylix-common.nix
   recolorPresets = pkgs.runCommand "recolor-presets.json"
   {
     nativeBuildInputs = [ pkgs.yq-go pkgs.jq ];

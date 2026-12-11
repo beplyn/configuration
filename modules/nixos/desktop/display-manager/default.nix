@@ -21,7 +21,7 @@ let
   # #AARRGGBB, the alpha goes in front of the hex
   withAlpha = alpha: colour: "#${alpha}${lib.removePrefix "#" colour}";
 
-  # the accent is the palette's primary, which lib/themes.nix sets per scheme
+  # the accent is the palette's primary, which home-manager/lib/themes.nix sets per scheme
   # (the shell uses it too), so each variant picks its own colour
   themeQml = pkgs.writeText "Theme.qml" ''
     import QtQuick 2.15

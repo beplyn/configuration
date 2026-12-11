@@ -10,7 +10,7 @@
 # OpenRGB server, every LED in the theme's colour
 let
   cfg = config.services.hardware.openrgb;
-  # the pastel accents wash out to near white on LEDs, so lib/themes.nix
+  # the pastel accents wash out to near white on LEDs, so home-manager/lib/themes.nix
   # has darker, saturated takes on them
   inherit (themeTable.${themeName}.leds) main keyboard;
 

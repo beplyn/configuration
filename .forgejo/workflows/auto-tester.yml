@@ -35,6 +35,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        # home-manager/ is a submodule
+        with:
+          submodules: true
 
       - name: Install Nix
         run: |
@@ -59,13 +62,13 @@ jobs:
           override=(--override-input vars "path:$vars")
 
           # every <host>-<theme> the flake defines
-          configs="$(nix eval --raw "${override[@]}" .#nixosConfigurations \
+          configs="$(nix eval --raw "${override[@]}" ".?submodules=1#nixosConfigurations" \
             --apply 'cs: builtins.concatStringsSep " " (builtins.filter (n: builtins.match "${{ matrix.host }}-.*" n != null) (builtins.attrNames cs))')"
           [ -n "$configs" ] || { echo "no configurations for ${{ matrix.host }}" >&2; exit 1; }
 
           for config in $configs; do
             echo "== $config"
-            nix eval --raw "${override[@]}" ".#nixosConfigurations.$config.config.system.build.toplevel.drvPath"
+            nix eval --raw "${override[@]}" ".?submodules=1#nixosConfigurations.$config.config.system.build.toplevel.drvPath"
             echo
           done
 

@@ -1,6 +1,10 @@
 {
   inputs =
   {
+    # home-manager/ is a submodule (nix 2.27+); a local checkout needs ?submodules=1,
+    # or nix fetches it from its remote
+    self.submodules = true;
+
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # placeholders; real values via --override-input vars (docs/vars.md)
@@ -101,7 +105,7 @@
     let
       inherit (nixpkgs) lib;
       hosts = lib.attrNames (lib.filterAttrs (n: t: t == "directory") (builtins.readDir ./hosts));
-      themeTable = import ./lib/themes.nix;
+      themeTable = import ./home-manager/lib/themes.nix;
       themes = lib.attrNames themeTable;
       # an auto-rebuild or a plain nixos-rebuild without the override would build "user"
       # at example.com; refuse instead
@@ -114,7 +118,7 @@
             vars: only the repo's placeholders (docs/vars.md). `rebuild` asks for the real ones;
             a rebuild from before vars can't, so once, from the checkout:
               nix shell nixpkgs#yq-go -c bash /etc/nixos/modules/nixos/base/rebuild/vars.sh /etc/nixos/vars/vars.toml /var/secrets/dotfiles <host>
-              sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme> --override-input vars path:/var/secrets/dotfiles
+              sudo nixos-rebuild switch --flake '/etc/nixos?submodules=1#<host>-<theme>' --override-input vars path:/var/secrets/dotfiles
             and plain `rebuild` from then on
           ''
         else

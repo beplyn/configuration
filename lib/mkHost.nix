@@ -15,7 +15,7 @@
   accounts,
   # every theme in the flake, for the rebuild shortcuts
   themes,
-  # per-theme data, see lib/themes.nix
+  # per-theme data, see home-manager/lib/themes.nix
   themeTable,
 }:
 
@@ -48,7 +48,7 @@ let
       headless
       staticLan
       ;
-    subst = import ./subst.nix { inherit (nixpkgs) lib; };
+    subst = import ../home-manager/lib/subst.nix { inherit (nixpkgs) lib; };
   };
 in
 nixpkgs.lib.nixosSystem
@@ -59,26 +59,8 @@ nixpkgs.lib.nixosSystem
     { nixpkgs.hostPlatform = "x86_64-linux"; }
     ../modules/nixos
     ../hosts/${hostname}
-    # built on our nixpkgs, whose cargo hook links -sys crates to system libs
-    {
-      nixpkgs.overlays =
-      [
-        (final: prev:
-        let
-          withSystemLibs = drv: libs: drv.overrideAttrs (old:
-          {
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
-            buildInputs = (old.buildInputs or [ ]) ++ libs;
-          });
-          system = final.stdenv.hostPlatform.system;
-        in
-        {
-          netspd = withSystemLibs inputs.netspd.packages.${system}.default [ final.aws-lc ];
-          # upstream player test compares EOF error strings and is flaky
-          cliamp = inputs.cliamp.packages.${system}.default.overrideAttrs { doCheck = false; };
-        })
-      ];
-    }
+    # netspd and cliamp from their flakes, shared with standalone home-manager
+    { nixpkgs.overlays = [ (import ../home-manager/lib/overlay.nix inputs) ]; }
   ]
   # Steam (Millennium) only with a display
   ++ nixpkgs.lib.optional (!headless)

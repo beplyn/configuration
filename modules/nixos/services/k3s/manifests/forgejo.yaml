@@ -142,7 +142,7 @@ spec:
                 secretKeyRef:
                   name: forgejo
                   key: INTERNAL_TOKEN
-            # one theme per colour scheme in lib/themes.nix, see forgejo-themes.nix
+            # one theme per colour scheme in home-manager/lib/themes.nix, see forgejo-themes.nix
             - name: FORGEJO__ui__THEMES
               value: "@forgejo.uiThemes@"
             # the host's own scheme, so beacon's theme is the default

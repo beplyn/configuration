@@ -20,7 +20,7 @@ base16 scheme into the colours of every app.
 
 ## Colour schemes
 
-Each theme is one line in [lib/themes.nix](lib/themes.nix). A theme sets the base16 scheme,
+Each theme is one line in [home-manager/lib/themes.nix](home-manager/lib/themes.nix). A theme sets the base16 scheme,
 and optionally a primary colour that replaces blue and the accent.
 
 | Theme                | Base16 scheme          | Primary |
