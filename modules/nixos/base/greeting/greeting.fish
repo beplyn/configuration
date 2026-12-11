@@ -36,15 +36,15 @@ function __greeting
     end
   end
   set -l flake /etc/nixos
-  test -d $flake; or set flake ~/Projects/.config/crafter
+  test -d $flake; or set flake ~/Projects/.config/forge
   if test -d $flake/.git
     set -l locked (git -C $flake log -1 --format=%ct -- flake.lock 2>/dev/null)
     test -n "$locked"; and set -a parts "flake.lock $(__greeting_age (math $now - $locked)) old"
     set -l dirty (git -C $flake status --porcelain 2>/dev/null | count)
     if test $dirty -gt 0
-      set -a parts "crafter: $(set_color @yellow@)$dirty uncommitted$(set_color normal)"
+      set -a parts "forge: $(set_color @yellow@)$dirty uncommitted$(set_color normal)"
     else
-      set -a parts "crafter: $(set_color @green@)clean$(set_color normal)"
+      set -a parts "forge: $(set_color @green@)clean$(set_color normal)"
     end
   end
   test (count $parts) -gt 0

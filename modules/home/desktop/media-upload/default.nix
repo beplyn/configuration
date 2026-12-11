@@ -6,7 +6,7 @@
 }:
 
 let
-  beacon = inputs.self.nixosConfigurations."beacon-${themeName}".config;
+  watchtower = inputs.self.nixosConfigurations."watchtower-${themeName}".config;
 
   mediaUpload = pkgs.writeShellApplication
   {
@@ -18,9 +18,9 @@ let
     ];
     runtimeEnv =
     {
-      BEACON_HOST = beacon.proxy.domain;
-      BEACON_PORT = toString (builtins.head beacon.services.openssh.ports);
-      BEACON_BULK = beacon.k3s.storage.bulk;
+      WATCHTOWER_HOST = watchtower.proxy.domain;
+      WATCHTOWER_PORT = toString (builtins.head watchtower.services.openssh.ports);
+      WATCHTOWER_BULK = watchtower.k3s.storage.bulk;
     };
     text = builtins.readFile ./media-upload.sh;
   };
