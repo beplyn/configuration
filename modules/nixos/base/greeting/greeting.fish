@@ -36,7 +36,7 @@ function __greeting
     end
   end
   set -l flake /etc/nixos
-  test -d $flake; or set flake ~/dotfiles
+  test -d $flake; or set flake ~/Projects/.config/crafter
   if test -d $flake/.git
     set -l locked (git -C $flake log -1 --format=%ct -- flake.lock 2>/dev/null)
     test -n "$locked"; and set -a parts "flake.lock $(__greeting_age (math $now - $locked)) old"
