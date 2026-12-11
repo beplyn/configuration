@@ -145,7 +145,7 @@ if [[ -n "${BASH_SOURCE[0]:-}" && -f "$(dirname "${BASH_SOURCE[0]}")/flake.nix" 
   src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 if [[ -z "$src" && -z "$REPO_URL" ]]; then
-  REPO_URL="$(ask "Repo to install from (https URL of your dotfiles): ")"
+  REPO_URL="$(ask "Repo to install from (https URL of your crafter repo): ")"
   REPO_URL="${REPO_URL// /}"
   [[ -n "$REPO_URL" ]] || die "No repo given"
   [[ "$REPO_URL" =~ ^(https?://|ssh://|git@|file://) ]] \
@@ -168,7 +168,7 @@ else
 fi
 
 cd "$repo_dir" || die "Cannot enter $repo_dir"
-[[ -f flake.nix ]] || die "No flake.nix in $repo_dir; this is not the dotfiles repo."
+[[ -f flake.nix ]] || die "No flake.nix in $repo_dir; this is not the crafter repo."
 # home-manager/ is a submodule; empty in a copy or a clone without it
 if [[ -z "$(ls -A home-manager 2>/dev/null)" ]]; then
   info "Fetching the home-manager submodule"
@@ -309,7 +309,7 @@ if $regenerate; then
     cp "$hw" "$hw.bak"
     info "Old config saved to $hw.bak (untracked)"
   elif [[ -f "$hw" ]] && ! grep -q 'PLACEHOLDER' "$hw"; then
-    # keep hand tuning (e.g. anvil's) beside the generated file
+    # keep hand tuning (e.g. obsidian's) beside the generated file
     [[ ! -e "$host_dir/hardware-extra.nix" ]] \
       || die "$host_dir/hardware-extra.nix already exists; move it aside and run this again."
     grep -q '\./hardware\.nix' "$host_dir/default.nix" \

@@ -42,9 +42,9 @@ function __greeting
     test -n "$locked"; and set -a parts "flake.lock $(__greeting_age (math $now - $locked)) old"
     set -l dirty (git -C $flake status --porcelain 2>/dev/null | count)
     if test $dirty -gt 0
-      set -a parts "dotfiles: $(set_color @yellow@)$dirty uncommitted$(set_color normal)"
+      set -a parts "crafter: $(set_color @yellow@)$dirty uncommitted$(set_color normal)"
     else
-      set -a parts "dotfiles: $(set_color @green@)clean$(set_color normal)"
+      set -a parts "crafter: $(set_color @green@)clean$(set_color normal)"
     end
   end
   test (count $parts) -gt 0
