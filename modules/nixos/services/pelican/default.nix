@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 
-# Wings on beacon, mc-router on :25565, and the sync that ties them to Panel in k3s
+# Wings on watchtower, mc-router on :25565, and the sync that ties them to Panel in k3s
 let
   cfg = config.pelican;
   inherit (config.proxy) domain;
@@ -26,7 +26,7 @@ let
     (builtins.readFile ./pelican-mc-sync.py);
 in
 {
-  options.pelican.enable = lib.mkEnableOption "Pelican Wings, mc-router and the Minecraft sync on beacon";
+  options.pelican.enable = lib.mkEnableOption "Pelican Wings, mc-router and the Minecraft sync on watchtower";
 
   config = lib.mkIf cfg.enable
   {

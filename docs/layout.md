@@ -6,7 +6,7 @@ install.sh           first install (see install.md)
 lib/                 mkHost.nix (builds a host), millennium.nix (Steam overlay)
 hosts/<host>/        one directory per machine: default.nix, hardware, network, storage
 modules/nixos/       system modules: base, desktop, security, services (k3s, pelican, ...)
-home-manager/        submodule (enderchest): Home Manager, also standalone
+home-manager/        submodule (armory): Home Manager, also standalone
   cli/ desktop/ dev/ Home Manager modules
   theme/             palette, stylix, wallpaper; NixOS imports it too
   lib/               themes.nix, subst.nix (@name@ templating), colour.nix, overlay.nix
@@ -24,8 +24,8 @@ docs/                these guides
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,
 `domain`, `repo`, `lan`, `wgKeys`) and the host name, theme and `headless` flag.
 
-The checkout lives in `~/Projects/.config/crafter` and `/etc/nixos` links to it; a standalone
-clone of enderchest goes next to it, in `~/Projects/.config/enderchest`.
+The checkout lives in `~/Projects/.config/forge` and `/etc/nixos` links to it; a standalone
+clone of armory goes next to it, in `~/Projects/.config/armory`.
 
 `home-manager/` is its own repo, checked out as a submodule. Clone with
 `--recurse-submodules`; `rebuild` runs `git submodule update --init` when it is empty.
@@ -41,15 +41,15 @@ Modules read values from options, not hardcoded names. The main ones:
 
 | Option                    | Set in                        | Used for                                          |
 |---------------------------|-------------------------------|---------------------------------------------------|
-| `proxy.domain`            | `hosts/beacon/default.nix`    | Every public hostname (`<name>.<domain>`)         |
+| `proxy.domain`            | `hosts/watchtower/default.nix`    | Every public hostname (`<name>.<domain>`)         |
 | `proxy.hosts.<name>`      | Modules (for example pelican) | An nginx vhost, with its own TLS and auth        |
-| `k3s.apps`                | `hosts/beacon/default.nix`    | Which apps from `apps.nix` run                    |
-| `k3s.storage.*`           | `hosts/beacon/storage.nix`    | Mount points for the app data disks              |
-| `k3s.lanAddress`          | `hosts/beacon/default.nix`    | AdGuard's LAN DNS mapping                        |
+| `k3s.apps`                | `hosts/watchtower/default.nix`    | Which apps from `apps.nix` run                    |
+| `k3s.storage.*`           | `hosts/watchtower/storage.nix`    | Mount points for the app data disks              |
+| `k3s.lanAddress`          | `hosts/watchtower/default.nix`    | AdGuard's LAN DNS mapping                        |
 | `rebuild.secrets.<path>`  | Any module                    | A root-only file that `rebuild` asks for          |
-| `rebuild.auto.*`          | `hosts/beacon/default.nix`    | Auto-rebuild URL, branch and interval             |
+| `rebuild.auto.*`          | `hosts/watchtower/default.nix`    | Auto-rebuild URL, branch and interval             |
 | `wireguard.peers`         | `hosts/<host>/default.nix`    | WireGuard peers; empty keys are left out         |
-| `pelican.enable`          | `hosts/beacon/default.nix`    | Wings, mc-router and the Minecraft sync          |
+| `pelican.enable`          | `hosts/watchtower/default.nix`    | Wings, mc-router and the Minecraft sync          |
 | `hosts/<name>/meta.nix`   | Per host                      | `headless` (no GUI) and `staticLan` (asks for lan.* vars) |
 
 ## Adding a host
@@ -62,5 +62,5 @@ Modules read values from options, not hardcoded names. The main ones:
 
 1. Add its manifest to `modules/nixos/services/k3s/manifests/<app>.yaml`.
 2. Add an entry to `apps` in `modules/nixos/services/k3s/apps.nix` (subdomain, port, secrets, dirs).
-3. Add the name to `k3s.apps` in `hosts/beacon/default.nix`.
+3. Add the name to `k3s.apps` in `hosts/watchtower/default.nix`.
 4. If it uses Pocket ID, see [pocket-id.md](pocket-id.md).

@@ -145,7 +145,7 @@ spec:
             # one theme per colour scheme in home-manager/lib/themes.nix, see forgejo-themes.nix
             - name: FORGEJO__ui__THEMES
               value: "@forgejo.uiThemes@"
-            # the host's own scheme, so beacon's theme is the default
+            # the host's own scheme, so watchtower's theme is the default
             - name: FORGEJO__ui__DEFAULT_THEME
               value: "@forgejo.defaultTheme@"
             - name: TZ

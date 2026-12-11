@@ -5,7 +5,7 @@
   ...
 }:
 
-# one wg0 mesh: beacon listens (listenPort), the desktops dial in (endpoint).
+# one wg0 mesh: watchtower listens (listenPort), the desktops dial in (endpoint).
 # The private key stays root-only in /var/secrets (rebuild asks for it); the
 # public keys come from the root-only vars file (scripts/wireguard).
 let

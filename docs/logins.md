@@ -7,7 +7,7 @@ Two kinds of login cover the apps:
 - **Own login:** apps that phone apps, extensions or other clients talk to. They have their own password.
 
 Passwords are generated on the server, never stored in git. Read one with the command in the
-[beacon cheat sheet](beacon.md#cheat-sheet).
+[watchtower cheat sheet](watchtower.md#cheat-sheet).
 
 ## First-time setup
 

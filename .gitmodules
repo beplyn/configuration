@@ -1,4 +1,4 @@
 [submodule "home-manager"]
 	path = home-manager
-	url = ../enderchest
+	url = ../armory
 	branch = master

@@ -126,7 +126,7 @@ let
       };
       auth = true;
     };
-    # admin is you; beacon is the publish-only user the host's failure alerts use
+    # admin is you; watchtower is the publish-only user the host's failure alerts use
     ntfy =
     {
       host = "ntfy";

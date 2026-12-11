@@ -10,9 +10,9 @@ let
   # unknown hosts get a generic server icon
   hostIcon =
     {
-      obsidian = "󰆦";
-      beacon = "";
-      lantern = "󰚵";
+      keep = "󰄚";
+      watchtower = "󰚂";
+      courier = "󱗀";
     }
     .${config.networking.hostName} or "󰒋";
 

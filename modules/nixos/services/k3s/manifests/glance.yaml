@@ -290,7 +290,7 @@ data:
           - size: small
             widgets:
               - type: custom-api
-                title: beacon
+                title: watchtower
                 cache: 1m
                 url: http://127.0.0.1:8081/rebuild-stats.json
                 template: |
@@ -388,7 +388,7 @@ data:
               - type: server-stats
                 servers:
                   - type: local
-                    name: beacon
+                    name: watchtower
                     # container mounts are noise; only the host root from /host
                     hide-mountpoints-by-default: true
                     mountpoints:
@@ -506,7 +506,7 @@ spec:
           hostPath:
             path: /var/lib/glance
             type: Directory
-        # the host root, so server-stats reports beacon's disk, not the overlay
+        # the host root, so server-stats reports watchtower's disk, not the overlay
         - name: host-root
           hostPath:
             path: /

@@ -16,8 +16,8 @@ data:
       type: sqlite
       path: /data/data.db
     ui:
-      title: beacon status
-      header: beacon
+      title: watchtower status
+      header: watchtower
     endpoints:
       - name: Vaultwarden
         group: apps

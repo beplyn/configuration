@@ -1,6 +1,6 @@
 # Disks
 
-Config: `hosts/beacon/storage.nix`.
+Config: `hosts/watchtower/storage.nix`.
 
 | Disk               | Label     | Mount          | Holds                                                      |
 |--------------------|-----------|----------------|------------------------------------------------------------|
@@ -11,14 +11,14 @@ Config: `hosts/beacon/storage.nix`.
 | ST6000NM0034 6T    | `backup`  | `/srv/backup`  | Backups of tank and k3s                                    |
 
 - Disks are mounted by label, so `sdX` names changing doesn't matter.
-- Every disk but the system SSD can be missing: beacon still boots, and the apps that need it
+- Every disk but the system SSD can be missing: watchtower still boots, and the apps that need it
   fail instead of filling the system SSD.
 - `tank` and `backup` are btrfs and are scrubbed monthly. If a file rots on one, the good copy is
   on the other.
 
 ## First-time format
 
-**This erases the disks.** Run `rebuild` on beacon first; it's safe before the disks are formatted.
+**This erases the disks.** Run `rebuild` on watchtower first; it's safe before the disks are formatted.
 
 Find the disks. The two 6T ones look the same, so tell them apart by serial:
 

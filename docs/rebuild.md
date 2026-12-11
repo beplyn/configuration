@@ -5,7 +5,7 @@ Two ways to apply the config. Both build `<host>-<theme>` from the flake.
 | Way         | Runs on         | Source                                | Trigger                       |
 |-------------|-----------------|---------------------------------------|-------------------------------|
 | `rebuild`   | Any host        | `/etc/nixos`, your local checkout     | You run it                    |
-| auto-rebuild | Hosts with `rebuild.auto.enable` (beacon) | The pushed commit on the host's branch | Every 5 minutes |
+| auto-rebuild | Hosts with `rebuild.auto.enable` (watchtower) | The pushed commit on the host's branch | Every 5 minutes |
 
 ## Manual: `rebuild`
 
@@ -24,7 +24,7 @@ The theme lives in the signed `theme` tag on the remote, not in a commit. `rebui
 moves the tag after a good switch, signed with this machine's GPG key. A plain `rebuild` fetches it
 and builds that theme, or keeps the current one when the remote is unreachable or the tag names
 no theme here. `--local` neither reads nor moves the tag, and `--host` builds never move it.
-Beacon follows the tag on its own (see below). A `--local` theme there lasts until its next run.
+Watchtower follows the tag on its own (see below). A `--local` theme there lasts until its next run.
 
 Run as your user. It:
 
@@ -40,7 +40,7 @@ prompts still belong to this machine; only the flake target changes.
 Use another checkout with `DOTFILES=/path/to/repo rebuild`. The default is wherever `/etc/nixos`
 points.
 
-## Automatic: beacon
+## Automatic: watchtower
 
 Config: `modules/nixos/base/rebuild/default.nix`. Enable with `rebuild.auto.enable = true`.
 
@@ -48,7 +48,7 @@ Config: `modules/nixos/base/rebuild/default.nix`. Enable with `rebuild.auto.enab
 git push origin master
 ```
 
-Every 5 minutes beacon:
+Every 5 minutes watchtower:
 
 1. Asks the repo (`rebuild.auto.url`) for the newest commit on `rebuild.auto.branch` (default: `master`).
 2. Reads the `theme` tag through Forgejo's API. A verified tag sets the theme; a missing,

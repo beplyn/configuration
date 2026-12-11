@@ -3,11 +3,11 @@
   inputs,
   username,
   email,
-  # beacon serves it; the other hosts are its clients
+  # watchtower serves it; the other hosts are its clients
   domain,
   # this repo's https URL
   repo,
-  # beacon's static LAN address, gateway and subnet; empty elsewhere
+  # watchtower's static LAN address, gateway and subnet; empty elsewhere
   lan,
   # wg0 public keys by host name, from the vars file; empty until filled in
   wgKeys,
