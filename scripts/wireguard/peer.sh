@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Store a host's wg0 public key in the root-only vars file: peer.sh <host> <pubkey>
+# Store a host's wg0 public key in vars/vars.toml: peer.sh <host> <pubkey>
 set -euo pipefail
 
 # hosts are the directories in hosts/, so a new host needs no edit here
@@ -23,8 +23,11 @@ if [[ ! "$key" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
   exit 2
 fi
 
-file=/var/secrets/dotfiles/vars.toml
-current=$(sudo cat "$file")
-updated=$(V="$key" nix shell nixpkgs#yq-go -c yq -p toml -o toml ".wireguard.${host} = strenv(V)" <<< "$current")
-printf '%s\n' "$updated" | sudo tee "$file" > /dev/null
-echo "stored $host"
+file="$repo/vars/vars.toml"
+# in place, so the comments stay
+if grep -q "^${host} = " "$file"; then
+  sed -i "s|^${host} = .*|${host} = \"${key}\"|" "$file"
+else
+  printf '%s = "%s"\n' "$host" "$key" >> "$file"
+fi
+echo "stored $host in $file; commit it"
