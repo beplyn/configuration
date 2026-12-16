@@ -7,6 +7,7 @@ around. The [front page](../README.md) has the overview and the colour schemes.
 |----------------------------------------------|----------------------------------------------------------|
 | [layout.md](layout.md)                       | Repo layout, adaptive options, adding hosts and apps     |
 | [install.md](install.md)                     | Fresh install with `install.sh`                          |
+| [dotfiles.md](dotfiles.md)                   | The stowed config, `theme`, and moving to another OS     |
 | [rebuild.md](rebuild.md)                     | `rebuild` by hand, and auto-rebuild on hoststop            |
 | [vars.md](vars.md)                           | Your values (domain, email, LAN), kept out of the repo   |
 | [secrets.md](secrets.md)                     | Where each kind of secret lives and how it's set         |

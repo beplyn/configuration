@@ -1,16 +1,18 @@
 # Repo layout
 
 ```
-flake.nix            inputs, and one nixosConfiguration per <host>-<theme>
+flake.nix            inputs, one nixosConfiguration per <host>-<theme>, packages for nix profile
 install.sh           first install (see install.md)
 lib/                 mkHost.nix (builds a host), subst.nix (@name@ templating)
 hosts/<host>/        one directory per machine: default.nix, hardware, network, storage
 modules/
-  nixos/             system modules: base, desktop, security, services (k3s, pelican, ...)
-  home/              Home Manager: cli, desktop, dev
+  nixos/             system modules: base, desktop, security, services (k3s, pelican, ...), user
   theme/             palette, stylix, wallpaper
-users/me/            Home Manager entry point for your user
-scripts/wireguard/   key helpers for the wg0 mesh
+packages/            Neovim (nixvim), the browsers, dotfiles-assets, haku-calendar
+dotfiles/            the programs' config, one stow package each (see dotfiles.md)
+theme/               colour schemes, per-machine values, copied templates (see dotfiles.md)
+wallpapers/          the wallpapers, recoloured per theme by `theme`
+scripts/             wireguard key helpers; dotfiles/ helpers for dotfiles/install.sh
 vars/                vars.toml: username, domain, LAN, keys (see vars.md)
 docs/                these guides
 ```
@@ -40,12 +42,13 @@ Modules read values from options, not hardcoded names. The main ones:
 | `rebuild.auto.*`          | `hosts/hoststop/default.nix`    | Auto-rebuild URL, branch and interval             |
 | `wireguard.peers`         | `hosts/<host>/default.nix`    | WireGuard peers; empty keys are left out         |
 | `pelican.enable`          | `hosts/hoststop/default.nix`    | Wings, mc-router and the Minecraft sync          |
-| `hosts/<name>/meta.nix`   | Per host                      | `headless` (no GUI) and `staticLan` (asks for lan.* vars) |
+| `hosts/<name>/meta.nix`   | Per host                      | `headless` (no GUI)                               |
 
 ## Adding a host
 
 1. `mkdir hosts/<name>` with a `default.nix` that sets `networking.hostName`. Add a `meta.nix` only if it
-   is headless or has a static LAN address; the flake and install script read it, nothing else needs edits.
+   is headless; the flake and install script read it, nothing else needs edits. Per-machine dotfiles
+   values go in `theme/hosts.toml`.
 2. Run `install.sh` on the machine and pick the new host. It generates `hardware.nix`.
 
 ## Adding a k3s app

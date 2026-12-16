@@ -5,10 +5,12 @@
 [15-second clip of the desktop](docs/screenshots/desktop.mp4), with a terminal in the repo.
 
 NixOS config for hoststop (home server), chonktop (desktop) and larptop (laptop). Every host and theme is one
-flake output, `<host>-<theme>`.
+flake output, `<host>-<theme>`. NixOS builds the system and installs the programs; their config is
+plain files in [dotfiles/](dotfiles), stowed into `~`, so it moves to any Linux with
+`dotfiles/install.sh` ([docs/dotfiles.md](docs/dotfiles.md)).
 
-Hyprland, quickshell and waybar on the desktop, wezterm and fish in the terminal. Stylix turns a
-base16 scheme into the colours of every app.
+Hyprland, quickshell and waybar on the desktop, wezterm and fish in the terminal. A base16 scheme
+colours every app: Stylix for the system, `theme` for the dotfiles.
 
 ## Hosts
 
@@ -20,7 +22,7 @@ base16 scheme into the colours of every app.
 
 ## Colour schemes
 
-Each theme is one line in [lib/themes.nix](lib/themes.nix). A theme sets the base16 scheme,
+Each theme is one entry in [theme/themes.toml](theme/themes.toml). A theme sets the base16 scheme,
 and optionally a primary colour that replaces blue and the accent.
 
 | Theme                | Base16 scheme          | Primary |

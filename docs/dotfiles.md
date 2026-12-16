@@ -1,0 +1,77 @@
+# Dotfiles
+
+NixOS builds the system and installs the programs. Their config is plain files in `dotfiles/`,
+one GNU stow package per program, linked into `~`. The same files work on any Linux with Nix.
+
+```
+dotfiles/<package>/<path under ~>   a stow package (dotfiles/kitty/.config/kitty/kitty.conf)
+dotfiles/install.sh                 puts it all in place, on NixOS or anything else
+dotfiles/bin/.local/bin/theme       renders the templates for a colour scheme
+theme/themes.toml                   the colour schemes (NixOS reads it too)
+theme/schemes/                      their base16 files
+theme/hosts.toml                    per-machine values, and which packages a machine stows
+theme/copies/                       rendered files that are copied, not linked
+packages/                           Neovim, the browsers, dotfiles-assets, haku-calendar (Nix)
+modules/nixos/user/                 the program list: users.users.<name>.packages
+```
+
+## Moving to another machine
+
+```sh
+git clone https://git.beplyn.dev/beplyn/nixtape.git ~/Projects/.config/nixtape
+~/Projects/.config/nixtape/dotfiles/install.sh
+```
+
+Off NixOS, `install.sh` installs Nix if it's missing (it asks first), then adds `nixtape#desktop`
+(or `#headless` with no graphical session, or pick with `--profile`) to your Nix profile. That's
+the same program list NixOS installs. Then it:
+
+1. renders the templates (`theme`),
+2. moves anything in the way to `~/.dotfiles-backup/<time>/`; old Home Manager links into the
+   store are just removed,
+3. runs `stow --no-folding` for this machine's packages,
+4. links the third-party assets (Sine, the yazi plugins, Millennium's theme and plugins) from
+   `dotfiles-assets` in the profile, and copies SpaceTheme, which `theme` writes into,
+5. does the one-time setup Home Manager used to: LibreOffice defaults, Prism Launcher's update
+   check off, arRPC's CS2 entry, the GTK settings in dconf,
+6. enables every stowed user unit that has a `WantedBy`,
+7. runs `theme` again in full: the copies, wallpapers, and running programs reloaded.
+
+It's safe to run again. `--no-nix` skips step one (NixOS does that, and `rebuild` runs
+`install.sh --no-nix --theme <theme>` after every switch). `--dry-run` shows what it would do.
+
+## Themes
+
+`theme <name>` renders every `*.tmpl` next to itself (`kitty.conf.tmpl` → `kitty.conf`) and
+lists the outputs in `dotfiles/.gitignore`. `theme --list` shows the schemes, `theme` alone
+re-renders the current one. Tokens:
+
+| Token              | Value                                                          |
+|--------------------|----------------------------------------------------------------|
+| `@blue@`           | a colour, `#rrggbb`; any palette name or `base00`…`base0F`     |
+| `@blue:hex@`       | other forms: `hex`, `HASH`, `HEX`, `rgb` (`r, g, b`), `rgbc`, `rgbf`, `dec` |
+| `@scheme_base0D@`  | the scheme's own colour, before the primary replaces blue and purple |
+| `@host@`, `@home@` | the machine's name and your home directory                     |
+| `@kb_layout@`, `@laptop@`, `@mono@` | from `theme/hosts.toml`                       |
+| `@theme@`, `@scheme_name@`, `@scheme_author@` | the theme and its scheme             |
+
+A token `theme` doesn't know stays as it is. Scripts read the colours from
+`~/.config/theme/colors.sh` (`theme_accent=...`).
+
+Neovim, the papirus folder colour and the system (console, greeter, boot) still take the theme
+from the NixOS build, so they follow on the next `rebuild <theme>`.
+
+## Per machine
+
+`theme/hosts.toml` has a `[default]` section and one per host name. Scalar values become
+template tokens. `[<host>.stow] packages = [...]` limits a machine to those packages; `["all"]`
+is every directory in `dotfiles/`. Hyprland picks its monitors at runtime from
+`hypr/haku/data/outputs/<hostname>.lua`; another machine gets every monitor at its preferred mode.
+
+## Adding a program
+
+1. Put its files under `dotfiles/<name>/` as they sit in `~`.
+2. Anything theme-coloured: rename it to `*.tmpl` and use the tokens.
+3. Add the program to `modules/nixos/user/default.nix` (`cli` for every machine, `desktop`
+   otherwise).
+4. Run `dotfiles/install.sh --no-nix` (or `rebuild`).
