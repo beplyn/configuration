@@ -8,10 +8,10 @@ return {
     },
     {
       ["mode"] = "2560x1440@200.000000",
-      ["output"] = "DP-1",
+      ["output"] = "DP-2",
       ["position"] = "1920x0",
       ["scale"] = 1
     }
   },
-  ["primary"] = "DP-1"
+  ["primary"] = "DP-2"
 }
