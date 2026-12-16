@@ -1,0 +1,11 @@
+[Install]
+WantedBy=hyprland-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec pypr'
+Restart=on-failure
+
+[Unit]
+After=hyprland-session.target
+Description=pyprland, Hyprland's scratchpads and zoom
+PartOf=hyprland-session.target

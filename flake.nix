@@ -11,12 +11,6 @@
       flake = false;
     };
 
-    home-manager =
-    {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nixvim =
     {
       url = "github:nix-community/nixvim";
@@ -41,42 +35,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    catppuccin-zen =
-    {
-      url = "github:catppuccin/zen-browser";
-      flake = false;
-    };
-
-    catppuccin-vimium =
-    {
-      url = "github:catppuccin/vimium";
-      flake = false;
-    };
-
     cliamp =
     {
       url = "github:bjarneo/cliamp";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixcord =
-    {
-      url = "github:4evy/nixcord";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
-
-    glass-firefox =
-    {
-      url = "github:ChaosMx11/Glass-Firefox-Theme";
-      flake = false;
-    };
-
     zen-browser =
     {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
+      # its Home Manager module isn't used, only the packages
+      inputs.home-manager.follows = "";
     };
 
     # the CachyOS kernels, packaged for nix
@@ -103,8 +73,6 @@
         wgKeys = vars.wireguard or { };
         accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };
       };
-    in
-    {
       nixosConfigurations = lib.listToAttrs (
         map
           (h:
@@ -114,5 +82,29 @@
           })
           (lib.cartesianProduct { host = hosts; theme = themes; })
       );
+
+      # a host's user programs as one package, for `nix profile` on another OS (install.sh)
+      profileOf = name:
+        let
+          c = nixosConfigurations.${name};
+        in
+        c.pkgs.buildEnv
+        {
+          name = "nixtape-${name}";
+          paths = c.config.userPackages;
+          ignoreCollisions = true;
+          pathsToLink = [ "/" ];
+        };
+    in
+    {
+      inherit nixosConfigurations;
+
+      # desktop: chonktop's programs, headless: hoststop's; desktop-<theme> for another theme
+      packages.x86_64-linux =
+        {
+          desktop = profileOf "chonktop-gruvbox";
+          headless = profileOf "hoststop-gruvbox";
+        }
+        // lib.listToAttrs (map (t: lib.nameValuePair "desktop-${t}" (profileOf "chonktop-${t}")) themes);
     };
 }

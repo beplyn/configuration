@@ -6,6 +6,7 @@
     ./base
     ./services
     ./security
+    ./user
     ../theme
   ]
   # servers: no GUI

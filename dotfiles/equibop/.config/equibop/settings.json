@@ -1,0 +1,25 @@
+{
+  "appBadge": false,
+  "arRPC": true,
+  "arRPCDisabled": false,
+  "arRPCProcessScanning": true,
+  "arRPCWebSocketAutoReconnect": true,
+  "badgeOnlyForMentions": true,
+  "checkUpdates": false,
+  "clickTrayToShowHide": false,
+  "discordBranch": "stable",
+  "enableTaskbarFlashing": false,
+  "hardwareAcceleration": true,
+  "hardwareVideoAcceleration": true,
+  "minimizeToTray": false,
+  "notifications": {
+    "position": "bottom-right",
+    "timeout": 5000,
+    "useNative": "not-focused"
+  },
+  "spellCheckLanguages": [
+    "en"
+  ],
+  "tray": true,
+  "webRTCIPHandlingPolicy": "disable_non_proxied_udp"
+}

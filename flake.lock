@@ -80,38 +80,6 @@
       },
       "parent": []
     },
-    "catppuccin-vimium": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1787467336,
-        "narHash": "sha256-Nuijt4Se3lnUZ/gHC+jAUBbf1KEROT/y2kaOdob/6So=",
-        "owner": "catppuccin",
-        "repo": "vimium",
-        "rev": "cec820c38e2e7f589de141edc3459bdf12afb576",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "vimium",
-        "type": "github"
-      }
-    },
-    "catppuccin-zen": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1759018582,
-        "narHash": "sha256-5A57Lyctq497SSph7B+ucuEyF1gGVTsuI3zuBItGfg4=",
-        "owner": "catppuccin",
-        "repo": "zen-browser",
-        "rev": "c855685442c6040c4dda9c8d3ddc7b708de1cbaa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "zen-browser",
-        "type": "github"
-      }
-    },
     "cliamp": {
       "inputs": {
         "nixpkgs": [
@@ -258,22 +226,6 @@
         "type": "github"
       }
     },
-    "glass-firefox": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792340659,
-        "narHash": "sha256-qgj/Mg+xcGLz133MIrXVKOIplR38ewmKQlj/ZcaGKfQ=",
-        "owner": "ChaosMx11",
-        "repo": "Glass-Firefox-Theme",
-        "rev": "f0c5b8c0a6831877641b09c27f1e02878f99b8d2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ChaosMx11",
-        "repo": "Glass-Firefox-Theme",
-        "type": "github"
-      }
-    },
     "gnome-shell": {
       "flake": false,
       "locked": {
@@ -291,26 +243,6 @@
         "ref": "50.1",
         "repo": "gnome-shell",
         "type": "gitlab"
-      }
-    },
-    "home-manager": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "type": "github"
       }
     },
     "netspd": {
@@ -354,55 +286,6 @@
         "type": "github"
       }
     },
-    "nix-darwin": {
-      "inputs": {
-        "nixpkgs": [
-          "nixcord",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796951616,
-        "narHash": "sha256-ZhNMA0s3tq73tuDASYMTegvYR+zJB1pEtjI2YOn+t1Y=",
-        "owner": "nix-darwin",
-        "repo": "nix-darwin",
-        "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-darwin",
-        "ref": "nix-darwin-26.11",
-        "repo": "nix-darwin",
-        "type": "github"
-      }
-    },
-    "nixcord": {
-      "inputs": {
-        "home-manager": [
-          "home-manager"
-        ],
-        "nix-darwin": "nix-darwin",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "nixpkgs-ci": "nixpkgs-ci",
-        "nixpkgs-packages": "nixpkgs-packages",
-        "treefmt-nix": "treefmt-nix"
-      },
-      "locked": {
-        "lastModified": 1797441495,
-        "narHash": "sha256-DEe/4WvHaB2KOzrvECqNFfpNUlw6lnbBvO3q3uGt7vc=",
-        "owner": "4evy",
-        "repo": "nixcord",
-        "rev": "c1eeb66b40644e287df56f6d2640f4214e8dfcb5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "4evy",
-        "repo": "nixcord",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797374197,
@@ -419,19 +302,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-ci": {
-      "locked": {
-        "lastModified": 1796878850,
-        "narHash": "sha256-qDlAwzbyYrbYm/PIKYPlpLKOV+fi2da5fuK0QT/69SM=",
-        "rev": "aa994752b26810444f71141fd14eb427c0748824",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1139721.aa994752b268/nixexprs.tar.zst"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
-      }
-    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1795928076,
@@ -445,19 +315,6 @@
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
         "type": "github"
-      }
-    },
-    "nixpkgs-packages": {
-      "locked": {
-        "lastModified": 1796878850,
-        "narHash": "sha256-qDlAwzbyYrbYm/PIKYPlpLKOV+fi2da5fuK0QT/69SM=",
-        "rev": "aa994752b26810444f71141fd14eb427c0748824",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1139721.aa994752b268/nixexprs.tar.zst"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
       }
     },
     "nixpkgs_2": {
@@ -526,14 +383,9 @@
     "root": {
       "inputs": {
         "bootwall": "bootwall",
-        "catppuccin-vimium": "catppuccin-vimium",
-        "catppuccin-zen": "catppuccin-zen",
         "cliamp": "cliamp",
-        "glass-firefox": "glass-firefox",
-        "home-manager": "home-manager",
         "netspd": "netspd",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
-        "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "spacetheme": "spacetheme",
@@ -702,32 +554,9 @@
         "type": "github"
       }
     },
-    "treefmt-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixcord",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796678579,
-        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
     "zen-browser": {
       "inputs": {
-        "home-manager": [
-          "home-manager"
-        ],
+        "home-manager": [],
         "nixpkgs": [
           "nixpkgs"
         ]

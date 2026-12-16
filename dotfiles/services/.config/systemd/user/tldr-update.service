@@ -1,0 +1,8 @@
+[Service]
+ExecStart=/bin/sh -lc 'exec tldr --update'
+
+Type=oneshot
+
+[Unit]
+Description=Update tldr CLI cache
+Documentation=https://tldr.sh/

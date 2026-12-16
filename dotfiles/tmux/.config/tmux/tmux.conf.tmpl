@@ -1,0 +1,40 @@
+
+set  -g default-terminal "tmux-256color"
+set  -g base-index      0
+setw -g pane-base-index 0
+
+
+
+
+
+set -g status-keys vi
+set -g mode-keys   vi
+
+
+
+# rebind main key: C-a
+unbind C-b
+set -g prefix C-a
+bind -N "Send the prefix key through to the application" \
+  C-a send-prefix
+
+
+
+
+set  -g mouse             on
+set  -g focus-events      off
+setw -g aggressive-resize off
+setw -g clock-mode-style  24
+set  -s escape-time       0
+set  -g history-limit     100000
+
+source-file ~/.config/tmux/theme.conf
+
+set -g status-style "bg=@background@,fg=@foreground@"
+set -g message-style "bg=@surface@,fg=@foreground@"
+set -g pane-border-style "fg=@muted@"
+set -g pane-active-border-style "fg=@accent@"
+set -g status-left "#[fg=@background@,bg=@accent@,bold] #S #[fg=@accent@,bg=@background@]"
+set -g status-right "#[fg=@muted@]%Y-%m-%d #[fg=@accent@]#[fg=@background@,bg=@accent@,bold] %H:%M "
+set -g window-status-format "#[fg=@muted@] #I:#W "
+set -g window-status-current-format "#[fg=@background@,bg=@accent@,bold] #I:#W "

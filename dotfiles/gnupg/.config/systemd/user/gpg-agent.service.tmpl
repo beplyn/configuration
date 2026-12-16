@@ -1,0 +1,11 @@
+[Service]
+Environment=GNUPGHOME=@home@/.gnupg
+ExecReload=/bin/sh -lc 'exec gpgconf --reload gpg-agent'
+ExecStart=/bin/sh -lc 'exec gpg-agent --supervised'
+
+[Unit]
+After=gpg-agent.socket
+Description=GnuPG cryptographic agent and passphrase cache
+Documentation=man:gpg-agent(1)
+RefuseManualStart=true
+Requires=gpg-agent.socket

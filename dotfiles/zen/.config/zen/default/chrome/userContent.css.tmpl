@@ -1,0 +1,229 @@
+/* Catppuccin Mocha Mauve userContent.css*/
+
+@media (prefers-color-scheme: dark) {
+
+  /* Common variables affecting all pages */
+  @-moz-document url-prefix("about:") {
+    :root {
+      --in-content-page-color: @foreground@ !important;
+      --color-accent-primary: @accent@ !important;
+      --color-accent-primary-hover: rgb(217, 191, 249) !important;
+      --color-accent-primary-active: rgb(223, 167, 247) !important;
+      background-color: @background@ !important;
+      --in-content-page-background: @background@ !important;
+    }
+
+  }
+
+  /* Variables and styles specific to about:newtab and about:home */
+  @-moz-document url("about:newtab"), url("about:home") {
+
+    :root {
+      --newtab-background-color: @background@ !important;
+      --newtab-background-color-secondary: @mantle@ !important;
+      --newtab-element-hover-color: @mantle@ !important;
+      --newtab-text-primary-color: @foreground@ !important;
+      --newtab-wordmark-color: @foreground@ !important;
+      --newtab-primary-action-background: @accent@ !important;
+    }
+
+    .icon {
+      color: @accent@ !important;
+    }
+
+    .search-wrapper .logo-and-wordmark .logo {
+      background: url("zen-logo-mocha.svg"), url("https://raw.githubusercontent.com/IAmJafeth/zen-browser/main/themes/Mocha/Mauve/zen-logo-mocha.svg") no-repeat center !important;
+      display: inline-block !important;
+      height: 82px !important;
+      width: 82px !important;
+      background-size: 82px !important;
+    }
+
+    @media (max-width: 609px) {
+      .search-wrapper .logo-and-wordmark .logo {
+        background-size: 64px !important;
+        height: 64px !important;
+        width: 64px !important;
+      }
+    }
+
+    .card-outer:is(:hover, :focus, .active):not(.placeholder) .card-title {
+      color: @accent@ !important;
+    }
+
+    .top-site-outer .search-topsite {
+      background-color: @blue@ !important;
+    }
+
+    .compact-cards .card-outer .card-context .card-context-icon.icon-download {
+      fill: @green@ !important;
+    }
+  }
+
+  /* Variables and styles specific to about:preferences */
+  @-moz-document url-prefix("about:preferences") {
+    :root {
+      --zen-colors-tertiary: @shade@ !important;
+      --in-content-text-color: @foreground@ !important;
+      --link-color: @accent@ !important;
+      --link-color-hover: rgb(217, 191, 249) !important;
+      --zen-colors-primary: @mantle@ !important;
+      --in-content-box-background-color: @mantle@ !important;
+      --zen-primary-color: @accent@ !important;
+    }
+
+    groupbox , moz-card{
+      background: @background@ !important;
+    }
+
+    button,
+    groupbox menulist {
+      background-color: @mantle@ !important;
+      color: @foreground@ !important;
+    }
+
+    .main-content {
+      background-color: @crust@ !important;
+    }
+
+    .identity-color-blue {
+      --identity-tab-color: #8aadf4 !important;
+      --identity-icon-color: #8aadf4 !important;
+    }
+
+    .identity-color-turquoise {
+      --identity-tab-color: #8bd5ca !important;
+      --identity-icon-color: #8bd5ca !important;
+    }
+
+    .identity-color-green {
+      --identity-tab-color: #a6da95 !important;
+      --identity-icon-color: #a6da95 !important;
+    }
+
+    .identity-color-yellow {
+      --identity-tab-color: #eed49f !important;
+      --identity-icon-color: #eed49f !important;
+    }
+
+    .identity-color-orange {
+      --identity-tab-color: #f5a97f !important;
+      --identity-icon-color: #f5a97f !important;
+    }
+
+    .identity-color-red {
+      --identity-tab-color: #ed8796 !important;
+      --identity-icon-color: #ed8796 !important;
+    }
+
+    .identity-color-pink {
+      --identity-tab-color: #f5bde6 !important;
+      --identity-icon-color: #f5bde6 !important;
+    }
+
+    .identity-color-purple {
+      --identity-tab-color: #c6a0f6 !important;
+      --identity-icon-color: #c6a0f6 !important;
+    }
+  }
+
+  /* Variables and styles specific to about:addons */
+  @-moz-document url-prefix("about:addons") {
+    :root {
+      --zen-dark-color-mix-base: @shade@ !important;
+      --background-color-box: @background@ !important;
+    }
+  }
+
+  /* Variables and styles specific to about:protections */
+  @-moz-document url-prefix("about:protections") {
+    :root {
+      --zen-primary-color: @background@ !important;
+      --social-color: @accent@ !important;
+      --coockie-color: @sky@ !important;
+      --fingerprinter-color: @yellow@ !important;
+      --cryptominer-color: @brightest@ !important;
+      --tracker-color: @green@ !important;
+      --in-content-primary-button-background-hover: rgb(81, 83, 105) !important;
+      --in-content-primary-button-text-color-hover: @foreground@ !important;
+      --in-content-primary-button-background: @surface@ !important;
+      --in-content-primary-button-text-color: @foreground@ !important;
+    }
+
+
+    .card {
+      background-color: @mantle@ !important;
+    }
+  }
+}
+/* on top of catppuccin/zen-browser: upstream literals the recolouring can't reach */
+
+@media (prefers-color-scheme: dark) {
+
+  @-moz-document url-prefix("about:") {
+    :root {
+      --color-accent-primary-hover: color-mix(in srgb, @accent@ 80%, @foreground@) !important;
+      --color-accent-primary-active: color-mix(in srgb, @accent@ 80%, @red@) !important;
+    }
+  }
+
+  @-moz-document url("about:newtab"), url("about:home") {
+    /* recoloured local logo only, no fetch from github */
+    .search-wrapper .logo-and-wordmark .logo {
+      background: url("zen-logo-mocha.svg") no-repeat center !important;
+    }
+  }
+
+  @-moz-document url-prefix("about:preferences") {
+    :root {
+      --link-color-hover: color-mix(in srgb, @accent@ 80%, @foreground@) !important;
+    }
+
+    /* upstream ships macchiato here */
+    .identity-color-blue {
+      --identity-tab-color: @blue@ !important;
+      --identity-icon-color: @blue@ !important;
+    }
+
+    .identity-color-turquoise {
+      --identity-tab-color: @cyan@ !important;
+      --identity-icon-color: @cyan@ !important;
+    }
+
+    .identity-color-green {
+      --identity-tab-color: @green@ !important;
+      --identity-icon-color: @green@ !important;
+    }
+
+    .identity-color-yellow {
+      --identity-tab-color: @yellow@ !important;
+      --identity-icon-color: @yellow@ !important;
+    }
+
+    .identity-color-orange {
+      --identity-tab-color: @orange@ !important;
+      --identity-icon-color: @orange@ !important;
+    }
+
+    .identity-color-red {
+      --identity-tab-color: @red@ !important;
+      --identity-icon-color: @red@ !important;
+    }
+
+    .identity-color-pink {
+      --identity-tab-color: color-mix(in srgb, @red@, @accent@) !important;
+      --identity-icon-color: color-mix(in srgb, @red@, @accent@) !important;
+    }
+
+    .identity-color-purple {
+      --identity-tab-color: @accent@ !important;
+      --identity-icon-color: @accent@ !important;
+    }
+  }
+
+  @-moz-document url-prefix("about:protections") {
+    :root {
+      --in-content-primary-button-background-hover: color-mix(in srgb, @surface@ 85%, @foreground@) !important;
+    }
+  }
+}

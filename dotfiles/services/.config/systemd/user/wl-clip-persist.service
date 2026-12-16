@@ -1,0 +1,12 @@
+[Install]
+WantedBy=graphical-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec wl-clip-persist --clipboard regular'
+Restart=on-failure
+Type=simple
+
+[Unit]
+After=graphical-session.target
+Description=Wayland clipboard persistence daemon
+PartOf=graphical-session.target

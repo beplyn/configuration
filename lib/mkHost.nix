@@ -1,4 +1,4 @@
-# One host/theme system plus Home Manager; specialArgs are shared with HM.
+# One host/theme system; specialArgs reach every module.
 {
   inputs,
   username,
@@ -22,7 +22,7 @@
 hostname: themeName:
 
 let
-  inherit (inputs) nixpkgs home-manager;
+  inherit (inputs) nixpkgs;
   # optional hosts/<name>/meta.nix: headless (docs/layout.md)
   metaFile = ../hosts + "/${hostname}/meta.nix";
   meta = if builtins.pathExists metaFile then import metaFile else { };
@@ -105,19 +105,5 @@ nixpkgs.lib.nixosSystem
   ++
   [
     inputs.stylix.nixosModules.stylix
-    home-manager.nixosModules.home-manager
-    {
-      home-manager.extraSpecialArgs = specialArgs;
-      home-manager.useGlobalPkgs = true;
-      home-manager.useUserPackages = true;
-      home-manager.backupFileExtension = "bk";
-      home-manager.overwriteBackup = true;
-
-      home-manager.sharedModules =
-      [
-        inputs.nixvim.homeModules.nixvim
-      ];
-      home-manager.users.${username}.imports = [ ../users/me ];
-    }
   ];
 }

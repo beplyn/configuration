@@ -77,25 +77,4 @@ in
       light = "Papirus-Light";
     };
   };
-
-  home-manager.sharedModules =
-  [
-    # no rofi; its target sets the renamed programs.rofi.font
-    { stylix.targets.rofi.enable = false; }
-  ]
-  # servers: terminal targets only
-  ++ lib.optional headless
-  {
-    # no dconf without a session, but some targets still write to it
-    dconf.enable = false;
-    stylix.targets =
-    {
-      gtk.enable = false;
-      qt.enable = false;
-      kde.enable = false;
-      gnome.enable = false;
-      font-packages.enable = false;
-      fontconfig.enable = false;
-    };
-  };
 }

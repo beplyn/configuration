@@ -1,0 +1,13 @@
+[Install]
+WantedBy=hyprland-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec hyprpaper'
+Restart=always
+RestartSec=10
+
+[Unit]
+After=hyprland-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+Description=hyprpaper
+PartOf=hyprland-session.target

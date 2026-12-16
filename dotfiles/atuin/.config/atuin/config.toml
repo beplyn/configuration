@@ -1,0 +1,11 @@
+auto_sync = true
+enter_accept = true
+filter_mode = "global"
+inline_height = 20
+style = "compact"
+sync_address = "https://sh.beplyn.dev"
+sync_frequency = "5m"
+update_check = false
+
+[sync]
+records = true

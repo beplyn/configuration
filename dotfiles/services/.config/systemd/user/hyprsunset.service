@@ -1,0 +1,13 @@
+[Install]
+WantedBy=hyprland-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec hyprsunset'
+Restart=always
+RestartSec=10
+
+[Unit]
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+Description=hyprsunset - Hyprland's blue-light filter
+PartOf=graphical-session.target
