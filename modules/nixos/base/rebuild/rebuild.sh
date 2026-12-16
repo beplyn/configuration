@@ -206,7 +206,7 @@ if [ ! -e "$bootdir/boot.png" ]; then
   cp -f "$flake/bootwall/boot.png" "$bootdir/boot.png"
 fi
 scheme="$(nix eval --raw --impure --expr "(import $flake/lib/themes.nix).$theme.scheme" 2>/dev/null || true)"
-pick="$(find "$flake/modules/home/desktop/rice/quickshell/wallpapers" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)"
+pick="$(find "$flake/wallpapers" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n1)"
 if [ -n "$scheme" ] && [ -n "$pick" ] && lutgen apply -p "$scheme" -o "$bootdir/new.png" "$pick" >/dev/null 2>&1; then
   mv -f "$bootdir/new.png" "$bootdir/boot.png"
 else
@@ -218,6 +218,11 @@ git -C "$flake" add --intent-to-add .
 sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input bootwall "path:$bootdir"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
+
+# the dotfiles: stowed again and rendered in this theme (the programs came with the switch)
+if [ "$host" = "@hostName@" ]; then
+  "$flake/dotfiles/install.sh" --no-nix --theme "$theme" || warn "dotfiles/install.sh failed; the dotfiles may be out of date"
+fi
 
 # a THEME for this machine becomes everyone's: the tag, signed like the commits
 if $chosen && ! $local_only && [ "$host" = "@hostName@" ]; then
