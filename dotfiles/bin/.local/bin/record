@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # Screen recorder, ported from hakuspace's record_ctl.sh.
 
 SAVE_DIR=${SCREENREC_SAVE_DIR:-"$HOME/Videos/Recordings"}
@@ -272,3 +277,4 @@ case "$command" in
     exit 2
     ;;
 esac
+

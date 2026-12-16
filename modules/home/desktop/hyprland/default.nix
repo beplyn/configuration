@@ -17,7 +17,7 @@ let
       iproute2
       systemd
     ];
-    text = builtins.readFile ./session-watch.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../dotfiles/bin/.local/bin/session-watch);
   };
   startupTiming = pkgs.writeShellApplication
   {
@@ -27,7 +27,7 @@ let
       coreutils
       socat
     ];
-    text = builtins.readFile ./startup-timing.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../dotfiles/bin/.local/bin/startup-timing);
   };
 in
 {

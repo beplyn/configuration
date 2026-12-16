@@ -14,7 +14,7 @@ let
       wl-clipboard
       coreutils
     ];
-    text = builtins.readFile ./clipboard.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/clipboard);
   };
 in
 {

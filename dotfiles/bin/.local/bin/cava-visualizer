@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+exec cava -p "$HOME/.config/quickshell/haku/cava.conf" | awk -F';' '
+  BEGIN {
+    glyphs[0] = " ";
+    glyphs[1] = "▁";
+    glyphs[2] = "▂";
+    glyphs[3] = "▃";
+    glyphs[4] = "▄";
+    glyphs[5] = "▅";
+    glyphs[6] = "▆";
+    glyphs[7] = "█";
+  }
+  {
+    frame = "";
+    for (i = 1; i <= NF; i++) {
+      value = $i + 0;
+      if (value < 0) value = 0;
+      if (value > 7) value = 7;
+      frame = frame glyphs[value];
+    }
+    print frame;
+    fflush();
+  }
+'
+

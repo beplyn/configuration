@@ -26,7 +26,7 @@ let
       jq
       osConfig.programs.hyprland.package
     ];
-    text = subst { inherit (p) background accent; } (builtins.readFile ./screenshot.sh);
+    text = subst { inherit (p) background accent; } (builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/screenshot));
   };
 in
 {

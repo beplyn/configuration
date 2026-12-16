@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # no-binaries: global pre-commit hook. newly added files git sees as binary
 # (images and video excepted) get unstaged and written to .git/info/exclude
 exclude="$(git rev-parse --git-path info/exclude)"
@@ -21,3 +26,4 @@ then
   echo "no-binaries: nothing left to commit" >&2
   exit 1
 fi
+

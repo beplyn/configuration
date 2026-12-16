@@ -1,3 +1,13 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+# hoststop: its address, ssh port and bulk pool
+HOSTSTOP_HOST=${HOSTSTOP_HOST:-beplyn.dev}
+HOSTSTOP_PORT=${HOSTSTOP_PORT:-2222}
+HOSTSTOP_BULK=${HOSTSTOP_BULK:-/srv/tank}
+
 # ~/Music, ~/Videos -> hoststop's libraries; never deletes there
 sock="${XDG_RUNTIME_DIR:-/tmp}/media-upload-%C"
 # one connection, so one TOTP prompt
@@ -13,3 +23,4 @@ do
   rsync -rt --chmod=D755,F644 --info=progress2 -h -e "$ssh" \
     "$src/" "$HOSTSTOP_HOST:$HOSTSTOP_BULK/$dst/"
 done
+

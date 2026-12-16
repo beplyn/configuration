@@ -40,7 +40,7 @@ let
   {
     name = "wallpaper";
     runtimeInputs = [ pkgs.coreutils pkgs.findutils ];
-    text = subst { inherit cache hyprctl; } (builtins.readFile ./wallpaper.sh);
+    text = subst { inherit cache hyprctl; } (builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/wallpaper));
   };
 
   # recolor [-o DIR] IMAGE...: one copy per theme, for trying new ones

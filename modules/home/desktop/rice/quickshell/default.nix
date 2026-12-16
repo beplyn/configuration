@@ -26,21 +26,21 @@ let
       procps
       osConfig.programs.hyprland.package
     ];
-    text = builtins.readFile ./record.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/record);
   };
 
   eapConnect = pkgs.writeShellApplication
   {
     name = "eap-connect";
     runtimeInputs = [ osConfig.networking.networkmanager.package ];
-    text = builtins.readFile ./eap-connect.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/eap-connect);
   };
 
   sharePicker = pkgs.writeShellApplication
   {
     name = "share-picker";
     runtimeInputs = [ config.programs.quickshell.package pkgs.coreutils ];
-    text = builtins.readFile ./share-picker.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/share-picker);
   };
 
   cavaConfig = (pkgs.formats.ini { }).generate "haku-cava.conf"

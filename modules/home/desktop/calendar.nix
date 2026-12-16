@@ -19,7 +19,7 @@ let
     ];
     flakeIgnore = [ "E501" ];
   }
-    (builtins.readFile ./haku-calendar.py);
+    (builtins.readFile ../../../packages/haku-calendar.py);
 in
 {
   home.packages = [ calendar ];
