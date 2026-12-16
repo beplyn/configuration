@@ -191,7 +191,7 @@ let
   ++ toys
   ++ lib.optionals gaming [ prismlauncher ];
 
-  # Hyprland's plugins, built for this Hyprland; hyprland.lua loads them from HYPR_PLUGIN_DIR
+  # Hyprland's plugins, built for this Hyprland; hyprland.lua loads them from /etc/hypr-plugins
   hyprPlugins = pkgs.symlinkJoin
   {
     name = "hyprland-plugins";
@@ -221,7 +221,8 @@ in
     }
     (lib.mkIf (!headless)
     {
-      environment.sessionVariables.HYPR_PLUGIN_DIR = "${hyprPlugins}/lib";
+      # a fixed path, so a session started before the switch finds them too
+      environment.etc."hypr-plugins".source = "${hyprPlugins}/lib";
       # the stowed scripts, for Hyprland's binds and the bar (no login shell sets PATH there)
       environment.localBinInPath = true;
       # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
