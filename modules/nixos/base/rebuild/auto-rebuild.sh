@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# auto-rebuild URL BRANCH HOST THEME VARS: switch to BRANCH's newest commit, once.
+# auto-rebuild URL BRANCH HOST THEME: switch to BRANCH's newest commit, once.
 # THEME is the running one; a verified "theme" tag on the repo overrides it.
 # Remembers the last good and failed commit, so a broken one alerts only once.
 # Builds the pushed commit, never the checkout: a failed build leaves the system running.
@@ -8,7 +8,6 @@ url="$1"
 branch="$2"
 host="$3"
 running="$4"
-vars="$5"
 : "${STATE_DIRECTORY:?set by systemd}"
 done="$STATE_DIRECTORY/rev"
 failed="$STATE_DIRECTORY/failed"
@@ -85,14 +84,8 @@ if [ "$verified" != "true" ]; then
 fi
 echo "$rev signed by $signer ($reason)"
 
-# without them it would build the placeholders (example.com and all)
-if [ ! -f "$vars/vars.toml" ]; then
-  echo "no $vars/vars.toml: run rebuild once to set the values" >&2
-  exit 1
-fi
-
 echo "switching to $rev in $theme"
-if nixos-rebuild switch --flake "git+$url?ref=$branch&rev=$rev#$host-$theme" --override-input vars "path:$vars"; then
+if nixos-rebuild switch --flake "git+$url?ref=$branch&rev=$rev#$host-$theme"; then
   printf '%s\n' "$rev" > "$done"
   record_pull
   rm -f "$failed"

@@ -7,8 +7,6 @@ shopt -s inherit_errexit
 
 # asked for under `curl | bash`; a checkout uses itself
 REPO_URL="${REPO_URL:-}"
-# whose machines these are (docs/vars.md), root-only; the rebuild module has it too
-VARS_DIR=/var/secrets/dotfiles
 NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"experimental-features = nix-command flakes"
 export NIX_CONFIG
 
@@ -203,53 +201,12 @@ host_dir="hosts/$host"
 hw="$host_dir/hardware.nix"
 [[ -f "$host_dir/default.nix" ]] || die "$host_dir/default.nix is missing."
 
-# --- 2b. Whose machines: the vars, out of the repo -------------------------
+# --- 2b. Whose machines: vars/vars.toml (docs/vars.md) ---------------------
 
-[[ -f vars/vars.toml ]] || die "vars/vars.toml is missing from the repo (the template for the values)."
-[[ -f modules/nixos/base/rebuild/vars.sh ]] || die "modules/nixos/base/rebuild/vars.sh is missing from the repo."
-
-# hosts/<name>/meta.nix staticLan: LAN address vars, asked only for static-IP hosts
-static=false
-if [[ -f "$host_dir/meta.nix" ]]; then
-  static="$(nix eval --raw --file "$host_dir/meta.nix" \
-    --apply 'm: if m.staticLan or false then "true" else "false"')" \
-    || die "Could not read $host_dir/meta.nix."
-fi
-
-echo
-info "Your values (docs/vars.md), saved root-only to $VARS_DIR/vars.toml:"
-bash modules/nixos/base/rebuild/vars.sh vars/vars.toml "$VARS_DIR" "$static" "$host" \
-  || die "Saving the values failed (see above)."
-
-vars_content="$(sudo cat "$VARS_DIR/vars.toml")" \
-  || die "Cannot read $VARS_DIR/vars.toml (it was not saved)."
-yq -p toml . <<< "$vars_content" > /dev/null 2>&1 \
-  || die "$VARS_DIR/vars.toml is not valid TOML; fix or delete it and run this again."
-
-# a value that is absent or empty is as good as no value: stop before the build
-vars_get() { yq -p toml ".$1 // \"\"" <<< "$vars_content"; }
-
-[[ "$(vars_get placeholder)" != true ]] \
-  || die "$VARS_DIR/vars.toml still has placeholder = true: the real values were not saved."
-
-missing=()
-for key in username email domain repo; do
-  [[ -n "$(vars_get "$key")" ]] || missing+=("$key")
-done
-if [[ "$static" == true ]]; then
-  for key in lan.address lan.gateway lan.subnet; do
-    [[ -n "$(vars_get "$key")" ]] || missing+=("$key")
-  done
-fi
-(( ${#missing[@]} == 0 )) \
-  || die "Missing values in $VARS_DIR/vars.toml: ${missing[*]}. Set them (sudo edit that file) and run this again."
-
-# repo must include the repo path: its host is parsed from it, so a bare host breaks the build
-[[ "$(vars_get repo)" =~ ^https?://[^/]+/.+ ]] \
-  || die "repo in $VARS_DIR/vars.toml must be the full clone URL, e.g. https://host/user/repo.git (now: $(vars_get repo)). Fix it (sudo edit that file) and run this again."
-
-user="$(vars_get username)"
-override=(--override-input vars "path:$VARS_DIR")
+[[ -f vars/vars.toml ]] || die "vars/vars.toml is missing from the repo."
+user="$(yq -p toml '.username // ""' vars/vars.toml)" \
+  || die "vars/vars.toml is not valid TOML."
+[[ -n "$user" ]] || die "vars/vars.toml has no username."
 
 [[ "$user_name" == "$user" ]] || warn "You are '$user_name', but the config sets up the user '$user'."
 
@@ -368,7 +325,7 @@ fi
 target="$host-$theme"
 
 # a wrong host or theme shows up here, before a long build
-sudo_nix eval "${override[@]}" "$repo_dir#nixosConfigurations.$target.config.networking.hostName" > /dev/null \
+sudo_nix eval "$repo_dir#nixosConfigurations.$target.config.networking.hostName" > /dev/null \
   || die "$target is not in the flake; check the hosts/ directory and lib/themes.nix (error above)."
 
 echo
@@ -376,8 +333,7 @@ echo
 built=false
 if confirm "Build $target and install it for the next boot? [Y/n]" y; then
   info "Building $target"
-  # as root: the vars are root-only
-  system="$(sudo_nix build --no-link --print-out-paths "${override[@]}" \
+  system="$(sudo_nix build --no-link --print-out-paths \
     "$repo_dir#nixosConfigurations.$target.config.system.build.toplevel")" \
     || die "Build of $target failed (error above). Fix it and run this script again."
   [[ -n "$system" && -x "$system/bin/switch-to-configuration" ]] \
@@ -389,7 +345,7 @@ if confirm "Build $target and install it for the next boot? [Y/n]" y; then
   info "Installed $system"
   built=true
 else
-  info "Later, run: sudo nixos-rebuild boot --flake /etc/nixos#$target ${override[*]}"
+  info "Later, run: sudo nixos-rebuild boot --flake /etc/nixos#$target"
 fi
 
 # the edits are final from here on: a later failure must not undo them
@@ -398,7 +354,7 @@ snapshot=""
 # keys, host secrets (rebuild.secrets) and ~/.pfp come from rebuild, not from here
 secrets=()
 # shellcheck disable=SC2016 # nix expression, not shell
-if secrets_out="$(sudo_nix eval --raw "${override[@]}" "$repo_dir#nixosConfigurations.$target.config.rebuild.secrets" \
+if secrets_out="$(sudo_nix eval --raw "$repo_dir#nixosConfigurations.$target.config.rebuild.secrets" \
   --apply 's: builtins.concatStringsSep "\n" (map (p: "${p}: ${s.${p}.description}") (builtins.attrNames s))' \
   2> /dev/null)"; then
   while IFS= read -r line; do

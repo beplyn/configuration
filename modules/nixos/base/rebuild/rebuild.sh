@@ -198,9 +198,6 @@ if @desktop@ && [ ! -e "$HOME/.pfp" ]; then
   fi
 fi
 
-# whose machines these are, out of the repo; asks for whatever is missing
-dotfiles-vars "$flake/vars/vars.toml" @varsDir@ @staticLan@ @hostName@
-
 # a random wallpaper for GRUB and LUKS, recoloured for this theme the way the
 # desktop's is (lutgen); the boot builds take it as the bootwall input
 bootdir="$HOME/.cache/bootwall"
@@ -218,7 +215,7 @@ fi
 
 # new files reach the flake; nothing else gets staged
 git -C "$flake" add --intent-to-add .
-sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input vars "path:@varsDir@" --override-input bootwall "path:$bootdir"
+sudo nixos-rebuild switch --flake "$flake#$host-$theme" --override-input bootwall "path:$bootdir"
 # when the last manual switch was, for the greeting on auto-rebuild hosts
 sudo install -Dm644 /dev/null /var/lib/rebuild/manual
 
