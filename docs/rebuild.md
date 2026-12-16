@@ -15,8 +15,8 @@ rebuild rose-pine          # another theme, shared with every machine
 rebuild --local rose-pine  # another theme, on this machine only
 ```
 
-Themes are listed in `lib/themes.nix`. Add or remove one there; the flake, completions and shell
-shortcuts follow.
+Themes are listed in `theme/themes.toml`. Add or remove one there; the flake, completions, shell
+shortcuts and `theme` follow.
 
 ### Shared theme
 
@@ -32,7 +32,9 @@ Run as your user. It:
 2. Asks for any host secret in `rebuild.secrets` that is missing.
 3. Stages new files (`git add --intent-to-add`); it never commits.
 4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme>`.
-5. Restarts units that were waiting on a new secret.
+5. Runs `dotfiles/install.sh --no-nix --theme <theme>`: restows the dotfiles and renders them in
+   that theme (see [dotfiles.md](dotfiles.md)).
+6. Restarts units that were waiting on a new secret.
 
 Build another host from this machine with `rebuild --host <name> [theme]`. The keys, secrets and vars
 prompts still belong to this machine; only the flake target changes.
