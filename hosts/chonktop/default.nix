@@ -49,7 +49,7 @@
   # the 7900 XTX; 13:00.0 is the 7800X3D's iGPU
   displayGpu = "0000:03:00.0";
 
-  # connector names unverified (hyprctl monitors); 1080p sits left
+  # connector names from hyprctl monitors; 1080p (LG MP59G) sits left of the Samsung LS27FG53
   monitors =
   [
     {
@@ -59,7 +59,7 @@
       refresh = 60.0;
     }
     {
-      name = "DP-1";
+      name = "DP-2";
       width = 2560;
       height = 1440;
       refresh = 200.0;
