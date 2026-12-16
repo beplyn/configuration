@@ -10,9 +10,9 @@ let
   # unknown hosts get a generic server icon
   hostIcon =
     {
-      chonktop = "󰪫";
-      hoststop = "󰒋";
-      larptop = "󰓥";
+      chonktop = "󰄛";
+      hoststop = "󱀒";
+      larptop = "󰞇";
     }
     .${config.networking.hostName} or "󰒋";
 
