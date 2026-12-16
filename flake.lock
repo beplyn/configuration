@@ -573,7 +573,6 @@
         "nixvim": "nixvim",
         "spacetheme": "spacetheme",
         "stylix": "stylix",
-        "vars": "vars",
         "zen-browser": "zen-browser"
       }
     },
@@ -758,18 +757,6 @@
         "repo": "treefmt-nix",
         "type": "github"
       }
-    },
-    "vars": {
-      "flake": false,
-      "locked": {
-        "path": "./vars",
-        "type": "path"
-      },
-      "original": {
-        "path": "./vars",
-        "type": "path"
-      },
-      "parent": []
     },
     "zen-browser": {
       "inputs": {

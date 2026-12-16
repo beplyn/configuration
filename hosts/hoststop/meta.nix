@@ -2,6 +2,4 @@
 {
   # no display: no GUI, no Steam overlay
   headless = true;
-  # asks for lan.* in vars and needs them (network.nix)
-  staticLan = true;
 }

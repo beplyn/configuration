@@ -10,7 +10,6 @@
   themeName,
   themes,
   headless,
-  staticLan,
   ...
 }:
 
@@ -20,17 +19,6 @@ let
   hostNames = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ../../../../hosts));
   auto = config.rebuild.auto;
   hostName = config.networking.hostName;
-
-  # root-only vars (docs/vars.md); install.sh uses the same path
-  varsDir = "/var/secrets/dotfiles";
-
-  # asks for what vars.toml lacks, from the template in the checkout
-  dotfilesVars = pkgs.writeShellApplication
-  {
-    name = "dotfiles-vars";
-    runtimeInputs = [ pkgs.yq-go pkgs.coreutils ];
-    text = builtins.readFile ./vars.sh;
-  };
 
   autoRebuild = pkgs.writeShellApplication
   {
@@ -68,7 +56,6 @@ let
       git
       gnupg
       openssh
-      dotfilesVars
       lutgen
     ]
     # ~/.pfp picker and file secrets
@@ -77,9 +64,8 @@ let
     ++ lib.optional (!headless) imagemagick;
     text = subst
       {
-        inherit username email forgejoHost themeName varsDir hostName;
+        inherit username email forgejoHost themeName hostName;
         desktop = lib.boolToString (!headless);
-        staticLan = lib.boolToString staticLan;
         hostSecrets = secretLines;
       }
       (builtins.readFile ./rebuild.sh);
@@ -185,7 +171,6 @@ in
           auto.branch
           hostName
           themeName
-          varsDir
         ];
       };
     };

@@ -11,7 +11,7 @@ modules/
   theme/             palette, stylix, wallpaper
 users/me/            Home Manager entry point for your user
 scripts/wireguard/   key helpers for the wg0 mesh
-vars/                placeholder template for your values (see vars.md)
+vars/                vars.toml: username, domain, LAN, keys (see vars.md)
 docs/                these guides
 ```
 

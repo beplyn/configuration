@@ -1,10 +1,10 @@
 # Secrets
 
-Nothing secret goes in git. Each kind of secret has one place:
+Nothing secret goes in git; the plain values (domain, email, LAN, public keys) are in
+`vars/vars.toml` ([vars.md](vars.md)). Each kind of secret has one place:
 
 | Secret                                  | Where it lives                                         | Set by                         |
 |-----------------------------------------|--------------------------------------------------------|--------------------------------|
-| Your values (domain, email, LAN, keys)  | `/var/secrets/dotfiles/vars.toml`                      | `install.sh`, `rebuild`        |
 | Host secrets (WireGuard key, and more)  | Paths declared in `rebuild.secrets`, root-only         | `rebuild` asks                 |
 | App passwords and tokens                | k3s `Secret` objects in each app's namespace           | `secrets.sh` (automatic)       |
 | OIDC client ID and secret               | `manifests/oidc/<app>.sealed.yaml` (in git, encrypted) | `sudo seal-oidc <app>`         |
