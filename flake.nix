@@ -3,13 +3,6 @@
   {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # placeholders; real values via --override-input vars (docs/vars.md)
-    vars =
-    {
-      url = "path:./vars";
-      flake = false;
-    };
-
     # the random wallpaper for GRUB and LUKS; rebuild picks it and overrides this
     # input, the placeholder is a flat frame (bootwall/boot.png)
     bootwall =
@@ -103,27 +96,12 @@
       hosts = lib.attrNames (lib.filterAttrs (n: t: t == "directory") (builtins.readDir ./hosts));
       themeTable = import ./lib/themes.nix;
       themes = lib.attrNames themeTable;
-      # an auto-rebuild or a plain nixos-rebuild without the override would build "user"
-      # at example.com; refuse instead
-      vars =
-        let
-          v = builtins.fromTOML (builtins.readFile "${inputs.vars}/vars.toml");
-        in
-        if v.placeholder or false then
-          throw ''
-            vars: only the repo's placeholders (docs/vars.md). `rebuild` asks for the real ones;
-            a rebuild from before vars can't, so once, from the checkout:
-              nix shell nixpkgs#yq-go -c bash /etc/nixos/modules/nixos/base/rebuild/vars.sh /etc/nixos/vars/vars.toml /var/secrets/dotfiles <host>
-              sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme> --override-input vars path:/var/secrets/dotfiles
-            and plain `rebuild` from then on
-          ''
-        else
-          v;
+      # who and where (docs/vars.md)
+      vars = builtins.fromTOML (builtins.readFile ./vars/vars.toml);
       mkHost = import ./lib/mkHost.nix
       {
         inherit inputs themes themeTable;
         inherit (vars) username email domain repo;
-        # lan.* is asked for only on hosts with staticLan (hosts/<name>/meta.nix)
         lan = vars.lan or { address = ""; gateway = ""; subnet = ""; };
         wgKeys = vars.wireguard or { };
         accounts = vars.accounts or { leetcode = ""; typemonkey = ""; };

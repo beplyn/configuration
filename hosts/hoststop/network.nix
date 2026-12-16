@@ -1,6 +1,6 @@
 { lib, lan, ... }:
 
-# its address, gateway and subnet are vars (docs/vars.md), not in the repo
+# its address, gateway and subnet: [lan] in vars/vars.toml (docs/vars.md)
 let
   inherit (lan) address subnet gateway;
   prefix = lib.last (lib.splitString "/" subnet);
@@ -10,7 +10,7 @@ in
   [
     {
       assertion = address != "" && gateway != "" && lib.hasInfix "/" subnet;
-      message = "hoststop needs lan.address, lan.gateway and lan.subnet (CIDR): fill them in with sudoedit /var/secrets/dotfiles/vars.toml";
+      message = "hoststop needs lan.address, lan.gateway and lan.subnet (CIDR): fill them in under [lan] in vars/vars.toml";
     }
   ];
 

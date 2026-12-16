@@ -1,24 +1,22 @@
-# placeholders, real values in /var/secrets/dotfiles/vars.toml (see docs/vars.md)
-placeholder = true
+# who and where: used by every host (docs/vars.md)
+username = "beplyn"
+email = "me@beplyn.dev"
+domain = "beplyn.dev"
+repo = "https://git.beplyn.dev/beplyn/nixtape.git"
 
-username = "user"
-email = "user@example.com"
-domain = "example.com"
-repo = "https://codeberg.org/user/nixtape.git"
-
-# hoststop's static address; only hoststop asks for them, the other hosts use DHCP
+# hoststop's static address; the other hosts use DHCP
 [lan]
-address = "192.168.1.10"
-gateway = "192.168.1.1"
-subnet = "192.168.1.0/24"
+address = "192.168.2.200"
+gateway = "192.168.2.1"
+subnet = "192.168.2.0/24"
 
-# public profile names for the dashboard streak tiles, read by quickshell
+# public profile names for the dashboard streak tiles
 [accounts]
-leetcode = "username"
-typemonkey = "username"
+leetcode = "beplyn"
+typemonkey = "beplyn"
 
-# wg0 public keys: not secret, but kept out of the repo; scripts/wireguard fills them in
+# wg0 public keys (scripts/wireguard keeps them up to date)
 [wireguard]
-hoststop = "base64-public-key"
-chonktop = "base64-public-key"
-larptop = "base64-public-key"
+hoststop = "5eVHiHMm2n8FmxQ9po8zs/r1YKnUw07CfNeRtT//qzQ="
+chonktop = "VQeROxQLzHsJSyar4EqbA5yeMD8sjnUKKainIZVj/2I="
+larptop = "aGSEUooOl3CPgOJD8z7+SE5hyRX9oTzhx13tXMe5OmA="

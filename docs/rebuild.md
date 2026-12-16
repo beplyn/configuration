@@ -29,9 +29,9 @@ Hoststop follows the tag on its own (see below). A `--local` theme there lasts u
 Run as your user. It:
 
 1. Creates your GPG and SSH keys if missing.
-2. Asks for any value missing from `vars.toml` and any host secret in `rebuild.secrets`.
+2. Asks for any host secret in `rebuild.secrets` that is missing.
 3. Stages new files (`git add --intent-to-add`); it never commits.
-4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme> --override-input vars path:/var/secrets/dotfiles`.
+4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme>`.
 5. Restarts units that were waiting on a new secret.
 
 Build another host from this machine with `rebuild --host <name> [theme]`. The keys, secrets and vars
@@ -75,7 +75,6 @@ alert; later runs skip that commit in that theme and wait for the next push or t
 
 ### Requirements
 
-- `/var/secrets/dotfiles/vars.toml` exists with real values. Without it the run fails.
 - Only a commit (and theme tag) Forgejo verified is built, but whoever holds a verified key is root on that host.
 
 ## Scripts at a glance
@@ -85,4 +84,3 @@ alert; later runs skip that commit in that theme and wait for the next push or t
 | `install.sh`                                    | First install, see [install.md](install.md)  |
 | `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: keys, secrets, shared theme, switch |
 | `modules/nixos/base/rebuild/auto-rebuild.sh`    | Timer job on auto-rebuild hosts             |
-| `modules/nixos/base/rebuild/vars.sh`            | Asks for missing vars, see [vars.md](vars.md) |
