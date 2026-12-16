@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+out=
+if [ "${1:-}" = "-o" ]; then
+  out="$2"
+  shift 2
+  mkdir -p "$out"
+fi
+if [ $# -eq 0 ]; then
+  echo "usage: recolor [-o DIR] IMAGE..." >&2
+  exit 1
+fi
+for img in "$@"; do
+  stem="$(basename "${img%.*}")"
+  dir="${out:-$(dirname "$img")}"
+  lutgen apply -p ayu-dark -o "$dir/$stem-ayu-dark.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-blue.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-flamingo.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-green.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-lavender.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-maroon.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-mauve.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-peach.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-pink.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-red.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-rosewater.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-sapphire.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-sky.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-teal.png" "$img"
+
+lutgen apply -p catppuccin-mocha -o "$dir/$stem-catppuccin-yellow.png" "$img"
+
+lutgen apply -p dracula -o "$dir/$stem-dracula.png" "$img"
+
+lutgen apply -p everforest-dark-hard -o "$dir/$stem-everforest.png" "$img"
+
+lutgen apply -p gruvbox-dark-hard -o "$dir/$stem-gruvbox.png" "$img"
+
+lutgen apply -p gruvbox-dark-soft -o "$dir/$stem-gruvbox-soft.png" "$img"
+
+lutgen apply -p kanagawa -o "$dir/$stem-kanagawa.png" "$img"
+
+lutgen apply -p material -o "$dir/$stem-material.png" "$img"
+
+lutgen apply -p monokai -o "$dir/$stem-monokai.png" "$img"
+
+lutgen apply -p nord -o "$dir/$stem-nord.png" "$img"
+
+lutgen apply -p onedark -o "$dir/$stem-onedark.png" "$img"
+
+lutgen apply -p oxocarbon-dark -o "$dir/$stem-oxocarbon-dark.png" "$img"
+
+lutgen apply -p rose-pine -o "$dir/$stem-rose-pine.png" "$img"
+
+lutgen apply -p rose-pine-moon -o "$dir/$stem-rose-pine-moon.png" "$img"
+
+lutgen apply -p tokyo-night-dark -o "$dir/$stem-tokyo-night.png" "$img"
+
+lutgen apply -p tomorrow-night -o "$dir/$stem-tomorrow-night.png" "$img"
+
+
+done
+

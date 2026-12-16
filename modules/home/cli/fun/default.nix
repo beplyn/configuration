@@ -75,7 +75,7 @@ let
       FUN_ACCENT = hex p.accent;
       FUN_ACCENT2 = hex p.blue;
     };
-    text = builtins.readFile ./fun.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../dotfiles/bin/.local/bin/fun);
   };
 in
 {

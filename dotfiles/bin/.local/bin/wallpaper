@@ -1,7 +1,12 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # wallpaper set IMAGE | random | current
 # links the pick to current.jpg (hyprpaper, hyprlock, greeter); it points
 # into the cache, so a theme change recolours it too
-cache="@cache@"
+cache="$HOME/.cache/wallpapers"
 current="$cache/current.jpg"
 
 usage() {
@@ -12,7 +17,7 @@ apply() {
   ln -sfn "$1" "$current"
   # hyprpaper reads the link when it starts; this swaps it live. No session
   # (e.g. a TTY): the lock screen still follows the link
-  @hyprctl@ hyprpaper wallpaper ",$(readlink -f "$current"),cover" >/dev/null 2>&1 || true
+  hyprctl hyprpaper wallpaper ",$(readlink -f "$current"),cover" >/dev/null 2>&1 || true
 }
 
 case "${1:-}" in
@@ -42,3 +47,4 @@ case "${1:-}" in
     exit 1
     ;;
 esac
+

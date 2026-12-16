@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # clipboard <command> <store> ...: cliphist for the quickshell panel.
 # Stores: "history" (from wl-paste) and "pinned" (own db, survives wipes).
 #
@@ -67,3 +72,4 @@ case "${1:-}" in
     exit 2
     ;;
 esac
+

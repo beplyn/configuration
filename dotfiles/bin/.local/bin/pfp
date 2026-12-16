@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+mkdir -p "$HOME/.cache"
+tmp="$(mktemp "$HOME/.cache/pfp.png.XXXXXX")"
+if ! magick "$HOME/.pfp[0]" -resize 256x256^ -gravity center -extent 256x256 "png:$tmp" 2>/dev/null; then
+  cp -f "$HOME/.config/fastfetch/logo.png" "$tmp"
+fi
+mv -f "$tmp" "$HOME/.cache/pfp.png"
+

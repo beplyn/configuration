@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # xdph share picker: quickshell asks, answers down a fifo.
 # Prints "[SELECTION]<flags>/<choice>", nothing on cancel.
 # Repeats within seconds (Chromium, Discord) reuse the first answer.
@@ -24,3 +29,4 @@ fi
 
 [[ -n $selection ]] || exit 1
 printf '[SELECTION]%s\n' "$selection"
+

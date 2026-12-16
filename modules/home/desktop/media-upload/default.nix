@@ -22,7 +22,7 @@ let
       HOSTSTOP_PORT = toString (builtins.head hoststop.services.openssh.ports);
       HOSTSTOP_BULK = hoststop.k3s.storage.bulk;
     };
-    text = builtins.readFile ./media-upload.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../dotfiles/bin/.local/bin/media-upload);
   };
 in
 {

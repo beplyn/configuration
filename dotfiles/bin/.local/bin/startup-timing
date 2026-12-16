@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # startup-timing: log Hyprland's events with their times, for slow starts.
 # Written to ~/.cache/hypr-startup.log, overwritten at each login.
 log="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-startup.log"
@@ -16,3 +21,4 @@ done
     echo "$(date +%T.%N) $line"
   done
 } > "$log" 2>&1
+

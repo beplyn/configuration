@@ -1,3 +1,14 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+# the theme's colours (written by `theme`)
+# shellcheck source=/dev/null
+[ -r "$HOME/.config/theme/colors.sh" ] && . "$HOME/.config/theme/colors.sh"
+FUN_ACCENT=${FUN_ACCENT:-${theme_accent:-fe8019}}
+FUN_ACCENT2=${FUN_ACCENT2:-${theme_blue:-83a598}}
+
 # fun: roll a random terminal toy, alone or as a pipeline like
 # `fortune | cowsay | lolcat`. -n prints the roll without running it
 pick()
@@ -108,3 +119,4 @@ printf '\e[2m$ %s\e[0m\n' "$cmd" >&2
 if [ "$dry" -eq 0 ]; then
   eval "$cmd"
 fi
+

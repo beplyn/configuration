@@ -1,3 +1,8 @@
+#!/usr/bin/env bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
 # GPU busy % and VRAM of the card with the most VRAM, as waybar json
 best=""
 bestVram=-1
@@ -20,3 +25,4 @@ used=$(cat "$best/mem_info_vram_used")
 awk -v b="$busy" -v u="$used" -v t="$bestVram" 'BEGIN {
   printf "{\"text\":\"%d%%\",\"tooltip\":\"VRAM %.1f / %.1f GiB\"}\n", b, u / 1073741824, t / 1073741824
 }'
+

@@ -14,7 +14,7 @@ let
   {
     name = "git-no-binaries";
     runtimeInputs = [ pkgs.git pkgs.file pkgs.coreutils pkgs.gnugrep ];
-    text = builtins.readFile ./no-binaries.sh;
+    text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../dotfiles/bin/.local/bin/git-no-binaries);
   };
 in
 {

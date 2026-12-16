@@ -15,7 +15,7 @@ let
     pkgs.writeShellApplication
     {
       name = "waybar-gpu";
-      text = builtins.readFile ./gpu.sh;
+      text = builtins.replaceStrings [ "#!/usr/bin/env bash\n" ] [ "" ] (builtins.readFile ../../../../../dotfiles/bin/.local/bin/waybar-gpu);
     };
 
   # qs ipc call as an on-click string
