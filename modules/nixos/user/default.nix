@@ -106,6 +106,8 @@ let
     fzf
     git
     gnupg
+    # gpg-agent's, through ~/.local/bin/pinentry
+    pinentry-curses
     gpg-tui
     jujutsu
     k9s
@@ -124,7 +126,7 @@ let
     zip
   ]
   ++ lib.optionals unfree [ claude-code antigravity-cli ]
-  ++ lib.optionals llm.enable [ openclaw opencode ];
+  ++ lib.optionals llm.enable [ openclaw opencode mcp-searxng ];
 
   toys = with pkgs;
   [
@@ -152,6 +154,10 @@ let
     # what the scripts in ~/.local/bin call
     wl-screenrec pulseaudio libnotify jq procps socat imagemagick grim slurp wayfreeze satty
     xdg-utils rsync openssh gawk file iproute2 crudini
+    # and what the bar and binds call
+    brightnessctl ddcutil hyprland-guiutils
+    # it lives in libexec, which the user profile doesn't link
+    (writeShellScriptBin "hyprpolkitagent" ''exec ${hyprpolkitagent}/libexec/hyprpolkitagent "$@"'')
 
     # look: GTK, icons, cursors (Qt is the qt module below)
     adw-gtk3 bibata-cursors
@@ -214,6 +220,8 @@ in
     (lib.mkIf (!headless)
     {
       environment.sessionVariables.HYPR_PLUGIN_DIR = "${hyprPlugins}/lib";
+      # the stowed scripts, for Hyprland's binds and the bar (no login shell sets PATH there)
+      environment.localBinInPath = true;
       # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
       # Kvantum is what dotfiles/qt configures
       qt.style = lib.mkForce "kvantum";
