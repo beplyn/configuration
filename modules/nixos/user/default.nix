@@ -216,6 +216,8 @@ in
     {
       userPackages = cli ++ lib.optionals (!headless) desktop;
       users.users.${username}.packages = config.userPackages;
+      # the user profile links only these from share/; dotfiles/install.sh reads the assets there
+      environment.pathsToLink = [ "/share/dotfiles-assets" ];
     }
     (lib.mkIf (!headless)
     {

@@ -27,6 +27,7 @@
 /glow/.config/glow/glow.yml
 /glow/.config/glow/stylix.json
 /gnupg/.config/systemd/user/gpg-agent.service
+/gnupg/.gnupg/gpg-agent.conf
 /gtk/.config/gtk-3.0/gtk.css
 /gtk/.config/gtk-4.0/gtk.css
 /gtk/.local/share/gedit/styles/stylix.xml
