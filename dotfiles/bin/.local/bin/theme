@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""theme [NAME] [--no-wallpapers] [--no-reload] | --list | --current: render the dotfiles in a colour scheme and apply it.
+
+Every dotfiles/**/FILE.tmpl becomes FILE next to it (gitignored; stow links it). In a
+template, @name@ is a palette colour as #rrggbb and @name:form@ another spelling of it
+(forms below); @host@, @home@ and the keys of theme/hosts.toml for this host are there too.
+NAME is a section of theme/themes.toml; without it the last one (or gruvbox) is used.
+Needs only python3; lutgen and imagemagick for the wallpapers, if they're installed.
+"""
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[4]
+DOTFILES = REPO / "dotfiles"
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "theme"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+
+# @name:form@ spellings of a colour
+FORMS = {
+    "hash": lambda c: "#%02x%02x%02x" % c,
+    "hex": lambda c: "%02x%02x%02x" % c,
+    "HASH": lambda c: "#%02X%02X%02X" % c,
+    "HEX": lambda c: "%02X%02X%02X" % c,
+    "rgb": lambda c: "%d, %d, %d" % c,
+    "rgbc": lambda c: "%d,%d,%d" % c,
+    "rgbf": lambda c: "%d.0, %d.0, %d.0" % c,
+    "dec": lambda c: "%.6f, %.6f, %.6f" % tuple(x / 256 for x in c),
+}
+
+# base16 slot -> name; the one colour vocabulary every template uses
+NAMES = {
+    "base00": "background", "base01": "mantle", "base02": "surface", "base03": "muted",
+    "base04": "subtext", "base05": "foreground", "base06": "bright", "base07": "brightest",
+    "base08": "red", "base09": "orange", "base0A": "yellow", "base0B": "green",
+    "base0C": "cyan", "base0D": "blue", "base0E": "purple", "base0F": "brown",
+}
+ALIASES = {"accent": "purple", "primary": "blue", "secondary": "purple", "tertiary": "cyan",
+           "error": "red", "success": "green", "warning": "yellow"}
+
+# derived colours: pct of a, the rest of b, per channel
+MIXES = {
+    "shade": (80, "background", "#000000"),
+    "crust": (57, "background", "#000000"),
+    "pink": (50, "red", "purple"),
+    "maroon": (70, "red", "bright"),
+    "sky": (50, "cyan", "blue"),
+    "sapphire": (70, "blue", "cyan"),
+    "subtext1": (50, "foreground", "subtext"),
+    "overlay2": (67, "subtext", "muted"),
+    "overlay1": (33, "subtext", "muted"),
+    "surface2": (50, "surface", "muted"),
+    "accent90": (90, "accent", "foreground"),
+    "accent80": (80, "accent", "foreground"),
+    "accent65": (65, "accent", "foreground"),
+    "accent50": (50, "accent", "foreground"),
+    "accent30": (30, "accent", "foreground"),
+    "accentdark": (80, "accent", "#000000"),
+    "emphasis": (60, "foreground", "#ffffff"),
+}
+
+
+def channels(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(pct, a, b):
+    return tuple((x * pct + y * (100 - pct)) // 100 for x, y in zip(a, b))
+
+
+def scheme(name):
+    """baseXX -> rgb, plus the scheme's name, from theme/schemes/NAME.yaml."""
+    slots, meta = {}, {}
+    for line in (REPO / "theme/schemes" / f"{name}.yaml").read_text().splitlines():
+        m = re.match(r'\s*(base0[0-9A-F]):\s*"?#?([0-9a-fA-F]{6})', line)
+        if m:
+            slots[m.group(1)] = channels(m.group(2))
+            continue
+        m = re.match(r'(name|author|variant):\s*"?(.*?)"?\s*$', line)
+        if m:
+            meta[m.group(1)] = m.group(2)
+    return slots, meta
+
+
+def palette(theme):
+    """name -> rgb tuple (colours) or str (everything else)."""
+    slots, meta = scheme(theme["scheme"])
+    # the scheme's own colours, before the primary (the logo keeps blue and purple apart)
+    raw = {"scheme_" + k: v for k, v in slots.items()}
+    if "primary" in theme:
+        slots["base0D"] = slots["base0E"] = channels(theme["primary"])
+    p = {NAMES[k]: v for k, v in slots.items()}
+    p.update({k: p[v] for k, v in ALIASES.items()})
+    for name, (pct, a, b) in MIXES.items():
+        p[name] = mix(pct, p[a] if a in p else channels(a), p[b] if b in p else channels(b))
+    p.update(slots)
+    p.update(raw)
+    p["scheme"] = theme["scheme"]
+    p["scheme_name"] = meta.get("name", theme["scheme"])
+    p["scheme_author"] = meta.get("author", "")
+    p["folder"] = theme.get("folder", "")
+    return p
+
+
+def host_vars():
+    # THEME_HOST: render for another machine (to check its files)
+    host = os.environ.get("THEME_HOST") or socket.gethostname().split(".")[0]
+    hosts = REPO / "theme/hosts.toml"
+    table = tomllib.loads(hosts.read_text()) if hosts.exists() else {}
+    v = {}
+    for section in (table.get("default", {}), table.get(host, {})):
+        # scalars only: tables like [<host>.stow] are for the install script
+        v.update({k: (str(x).lower() if isinstance(x, bool) else str(x))
+                  for k, x in section.items() if isinstance(x, (str, int, float, bool))})
+    v.setdefault("mono", "JetBrainsMono Nerd Font")
+    v["host"] = host
+    v["home"] = str(Path.home())
+    return v
+
+
+TOKEN = re.compile(r"@([A-Za-z][A-Za-z0-9_]*)(?::([A-Za-z]+))?@")
+
+
+def render(text, values, where):
+    def sub(m):
+        name, form = m.group(1), m.group(2) or "hash"
+        if name not in values:
+            # not ours (e.g. a literal @foo@ in the file): leave it
+            return m.group(0)
+        v = values[name]
+        if isinstance(v, tuple):
+            if form not in FORMS:
+                raise SystemExit(f"{where}: unknown form {form} in {m.group(0)}")
+            return FORMS[form](v)
+        return v
+    return TOKEN.sub(sub, text)
+
+
+def templates():
+    """every .tmpl in the stow tree, then theme/copies (copied into place, not stowed)."""
+    for p in sorted(DOTFILES.rglob("*.tmpl")):
+        if ".git" not in p.parts:
+            yield p
+    yield from sorted((REPO / "theme/copies").glob("*.tmpl"))
+
+
+def write_if_changed(path, data, mode=None):
+    old = path.read_bytes() if path.exists() and not path.is_symlink() else None
+    if old != data:
+        if path.is_symlink():
+            path.unlink()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    if mode is not None:
+        path.chmod(mode)
+    return old != data
+
+
+def ignore(outputs):
+    """keep every rendered file in dotfiles/.gitignore, so git never sees them."""
+    gi = DOTFILES / ".gitignore"
+    head = "# rendered by `theme` from the .tmpl next to each; don't edit\n"
+    lines = sorted("/" + str(o.relative_to(DOTFILES)) for o in outputs if o.is_relative_to(DOTFILES))
+    write_if_changed(gi, (head + "\n".join(lines) + "\n").encode())
+
+
+def wallpapers(theme):
+    """recoloured copies of wallpapers/ in ~/.cache/wallpapers, one set per theme."""
+    src = REPO / "wallpapers"
+    if not src.is_dir() or not shutil.which("lutgen"):
+        return
+    out = CACHE / "wallpapers" / "themes" / theme["name"]
+    thumbs = out / "thumbs"
+    thumbs.mkdir(parents=True, exist_ok=True)
+    for img in sorted(src.iterdir()):
+        if img.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+            continue
+        dst = out / (img.stem + ".jpg")
+        if not dst.exists():
+            subprocess.run(["lutgen", "apply", "-p", theme["scheme"], "-o", str(dst), str(img)],
+                           check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        thumb = thumbs / dst.name
+        if dst.exists() and not thumb.exists() and shutil.which("magick"):
+            subprocess.run(["magick", str(dst), "-resize", "640x360^", "-gravity", "center",
+                            "-extent", "640x360", "-quality", "85", str(thumb)], check=False)
+    # ~/.cache/wallpapers/*.jpg and thumbs/ follow the theme; current.jpg keeps its name
+    top = CACHE / "wallpapers"
+    for link_dir, target_dir in ((top, out), (top / "thumbs", thumbs)):
+        link_dir.mkdir(parents=True, exist_ok=True)
+        for old in link_dir.glob("*.jpg"):
+            if old.is_symlink() and old.name != "current.jpg":
+                old.unlink()
+        for f in target_dir.glob("*.jpg"):
+            (link_dir / f.name).symlink_to(f)
+    current = top / "current.jpg"
+    name = os.readlink(current).rsplit("/", 1)[-1] if current.is_symlink() else None
+    pick = (top / name) if name and (top / name).exists() else next(iter(sorted(top.glob("*.jpg"))), None)
+    if pick and pick != current:
+        tmp = top / ".current.jpg"
+        tmp.unlink(missing_ok=True)
+        tmp.symlink_to(pick.resolve())
+        tmp.replace(current)
+
+
+def logo():
+    """fastfetch's logo (and pfp's fallback) as a png, from the rendered svg."""
+    svg = DOTFILES / "fastfetch/.config/fastfetch/logo.svg"
+    png = svg.with_suffix(".png")
+    if not svg.exists() or not shutil.which("magick"):
+        return
+    if png.exists() and png.stat().st_mtime >= svg.stat().st_mtime:
+        return
+    subprocess.run(["magick", "-background", "none", "-density", "600", str(svg), "-trim", "+repage",
+                    "-resize", "256x256", "PNG32:" + str(png)], check=False)
+
+
+def reload():
+    """tell running programs; each is optional."""
+    def run(*cmd):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        run("hyprctl", "reload")
+    run("pkill", "-SIGUSR2", "-x", "waybar")
+    run("pkill", "-SIGUSR1", "-x", "kitty")
+    run("tmux", "source-file", str(Path.home() / ".config/tmux/tmux.conf"))
+
+
+def main(argv):
+    flags = {a for a in argv if a in ("--no-wallpapers", "--no-reload")}
+    argv = [a for a in argv if a not in flags]
+    themes = tomllib.loads((REPO / "theme/themes.toml").read_text())
+    if argv[:1] == ["--list"]:
+        print("\n".join(themes))
+        return 0
+    saved = STATE / "current"
+    if argv[:1] == ["--current"]:
+        print(saved.read_text().strip() if saved.exists() else "gruvbox")
+        return 0
+    name = argv[0] if argv else (saved.read_text().strip() if saved.exists() else "gruvbox")
+    if name not in themes:
+        print(f"theme: no theme {name}; one of: {' '.join(themes)}", file=sys.stderr)
+        return 2
+    theme = dict(themes[name], name=name)
+    values = {**palette(theme), **host_vars(), "theme": name}
+
+    outputs = []
+    for t in templates():
+        out = t.with_suffix("")
+        data = render(t.read_text(), values, t).encode()
+        write_if_changed(out, data, t.stat().st_mode & 0o777)
+        outputs.append(out)
+    logo()
+    ignore(outputs + [DOTFILES / "fastfetch/.config/fastfetch/logo.png"])
+
+    STATE.mkdir(parents=True, exist_ok=True)
+    (STATE / "current").write_text(name + "\n")
+    # copies, not links: these programs miss changes through a symlink
+    for src, dst in COPIES:
+        s, d = REPO / "theme/copies" / src, Path.home() / dst
+        # only where the program is set up (its folder is there)
+        if s.exists() and d.parent.parent.is_dir():
+            write_if_changed(d, s.read_bytes())
+    if "--no-wallpapers" not in flags:
+        wallpapers(theme)
+    if "--no-reload" not in flags:
+        reload()
+    print(f"theme: {name}")
+    return 0
+
+
+# theme/copies/<file> -> ~/<path>: real files, as these programs miss a change through a
+# symlink (Equibop, Millennium) or sit in a folder that isn't ours (SpaceTheme)
+COPIES = [
+    ("equibop-quickcss.css", ".config/equibop/settings/quickCss.css"),
+    ("millennium-quick.css", ".config/millennium/quick.css"),
+    ("spacetheme-root.css", ".local/share/Steam/millennium/themes/SpaceTheme for Steam/src/css/root.css"),
+]
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

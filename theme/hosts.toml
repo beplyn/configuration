@@ -1,0 +1,20 @@
+# Per-machine values for the dotfiles templates (@kb_layout@, @laptop@). A machine that
+# isn't listed gets [default]; `theme` also sets @host@ (its hostname) and @home@.
+
+[default]
+kb_layout = "us"
+laptop = false
+
+[chonktop]
+kb_layout = "gb"
+
+[larptop]
+laptop = true
+
+# stow packages (dotfiles/<name>) for a machine; [default]'s "all" is every package
+[default.stow]
+packages = ["all"]
+
+[hoststop.stow]
+packages = ["atuin", "bat", "bin", "btop", "eza", "fastfetch", "fish", "gdu", "git", "gnupg", "jj",
+            "k9s", "lazygit", "netspd", "ripgrep", "ssh", "theme", "tmux", "yazi"]
