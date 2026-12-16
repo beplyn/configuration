@@ -4,6 +4,10 @@ All apps live at `https://<subdomain>.<domain>`. Defined in `modules/nixos/servi
 with manifests in `modules/nixos/services/k3s/manifests/`. Enable one by adding its name to
 `k3s.apps` in `hosts/hoststop/default.nix`.
 
+Remove one by taking it out of `k3s.apps`. On the next switch, `k3s-prune-manifests` deletes the
+app's k3s AddOn and its manifest link, which stops it. Its namespace stays, so delete that by hand
+(`kubectl delete namespace <app>`). Its data on disk is never touched.
+
 ## Login types
 
 - **Tinyauth:** the passkey gate in front of the app (`auth = true` in `apps.nix`).
