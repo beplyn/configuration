@@ -1,0 +1,12 @@
+[magnify]
+factor = 2.0
+
+[pyprland]
+plugins = ["scratchpads", "magnify"]
+
+[scratchpads.term]
+animation = "fromTop"
+class = "haku-dropdown"
+command = "wezterm start --class haku-dropdown"
+margin = 50
+size = "75% 60%"

@@ -1,0 +1,97 @@
+animations {
+  enabled=true
+}
+
+background {
+  blur_passes=2
+  blur_size=4
+  color=rgb(@background:hex@)
+  path=@home@/.cache/wallpapers/current.jpg
+}
+
+general {
+  hide_cursor=true
+  ignore_empty_input=true
+}
+
+image {
+  size=96
+  border_color=rgb(@blue:hex@)
+  border_size=2
+  halign=center
+  path=@home@/.cache/pfp.png
+  position=0, 70
+  rounding=-1
+  valign=center
+}
+
+input-field {
+  size=300, 46
+  check_color=rgb(@blue:hex@)
+  dots_center=true
+  dots_size=0.220000
+  dots_spacing=0.400000
+  fade_on_empty=false
+  fail_color=rgb(@red:hex@)
+  fail_text=<i>Wrong password</i>
+  font_color=rgb(@foreground:hex@)
+  font_family=JetBrainsMono Nerd Font
+  halign=center
+  inner_color=rgba(@background:hex@ee)
+  outer_color=rgb(@surface:hex@)
+  outline_thickness=1
+  placeholder_text=<i>Password</i>
+  position=0, -60
+  rounding=-1
+  valign=center
+}
+
+label {
+  color=rgb(@foreground:hex@)
+  font_family=JetBrainsMono Nerd Font Bold
+  font_size=96
+  halign=center
+  position=0, 250
+  text=$TIME
+  valign=center
+}
+
+label {
+  color=rgb(@subtext:hex@)
+  font_family=JetBrainsMono Nerd Font
+  font_size=20
+  halign=center
+  position=0, 160
+  text=cmd[update:60000] date +"%A, %d %B"
+  valign=center
+}
+
+label {
+  color=rgb(@foreground:hex@)
+  font_family=JetBrainsMono Nerd Font
+  font_size=18
+  halign=center
+  position=0, -20
+  text=$USER
+  valign=center
+}
+
+label {
+  color=rgb(@yellow:hex@)
+  font_family=JetBrainsMono Nerd Font
+  font_size=13
+  halign=center
+  position=0, -100
+  text=cmd[update:500] if grep -qs 1 /sys/class/leds/*capslock/brightness; then echo "Caps Lock is on"; fi
+  valign=center
+}
+
+label {
+  color=rgb(@subtext:hex@)
+  font_family=JetBrainsMono Nerd Font
+  font_size=13
+  halign=right
+  position=-32, 32
+  text=$LAYOUT
+  valign=bottom
+}

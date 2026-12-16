@@ -1,0 +1,15 @@
+[Install]
+WantedBy=default.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec openclaw gateway --port 18789'
+Restart=always
+RestartPreventExitStatus=78
+RestartSec=5
+
+[Unit]
+After=network-online.target
+Description=OpenClaw Gateway
+StartLimitBurst=5
+StartLimitIntervalSec=60
+Wants=network-online.target

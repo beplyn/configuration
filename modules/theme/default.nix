@@ -1,12 +1,10 @@
-# Shared by NixOS and HM; stylix.nix is NixOS only.
-{ lib, ... }:
-
+# The scheme (Stylix) and the names every module uses for its colours.
 {
   imports =
   [
     ./palette.nix
     ./logo.nix
     ./shell.nix
-  ]
-  ++ lib.optional (!(lib ? hm)) ./stylix.nix;
+    ./stylix.nix
+  ];
 }

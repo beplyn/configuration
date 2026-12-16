@@ -1,0 +1,12 @@
+[Install]
+WantedBy=graphical-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec syncthingtray --wait'
+
+[Unit]
+After=graphical-session.target
+After=tray.target
+Description=syncthingtray
+PartOf=graphical-session.target
+Requires=tray.target

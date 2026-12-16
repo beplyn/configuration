@@ -1,0 +1,99 @@
+[[help.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-/>"
+run = "close"
+
+[[help.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-7>"
+run = "close"
+
+[[mgr.prepend_keymap]]
+desc = "Toggle hidden files"
+on = "<C-h>"
+run = "hidden toggle"
+
+[[mgr.prepend_keymap]]
+desc = "Enter the child directory, or open the file"
+on = "l"
+run = "plugin smart-enter"
+
+[[mgr.prepend_keymap]]
+desc = "Jump to char"
+on = "f"
+run = "plugin jump-to-char"
+
+[[mgr.prepend_keymap]]
+desc = "Smart filter"
+on = "F"
+run = "plugin smart-filter"
+
+[[mgr.prepend_keymap]]
+desc = "Maximize or restore the preview pane"
+on = "T"
+run = "plugin toggle-pane max-preview"
+
+[[mgr.prepend_keymap]]
+desc = "Mount manager"
+on = "M"
+run = "plugin mount"
+
+[[mgr.prepend_keymap]]
+desc = "Chmod on selected files"
+on = ["c", "m"]
+run = "plugin chmod"
+
+[[mgr.prepend_keymap]]
+desc = "Lazygit"
+on = ["g", "i"]
+run = "plugin lazygit"
+
+[[mgr.prepend_keymap]]
+desc = "Copy files to the system clipboard"
+on = "<C-y>"
+run = "plugin wl-clipboard"
+
+[[mgr.prepend_keymap]]
+desc = "Compress, tar.gz unless the name says otherwise"
+on = "C"
+run = "plugin ouch tar.gz"
+
+[[mgr.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-/>"
+run = "help"
+
+[[mgr.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-7>"
+run = "help"
+
+[[pick.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-/>"
+run = "help"
+
+[[pick.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-7>"
+run = "help"
+
+[[spot.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-/>"
+run = "help"
+
+[[spot.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-7>"
+run = "help"
+
+[[tasks.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-/>"
+run = "help"
+
+[[tasks.prepend_keymap]]
+desc = "Keybinds"
+on = "<C-7>"
+run = "help"

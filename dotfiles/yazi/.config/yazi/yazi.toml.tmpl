@@ -1,0 +1,201 @@
+[mgr]
+show_hidden = false
+
+[[open.prepend_rules]]
+mime = "application/{,x-}{executable,pie-executable}"
+use = ["run", "reveal"]
+
+[[open.prepend_rules]]
+url = "*.nix"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.lua"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.sh"
+use = ["edit", "run-sh"]
+
+[[open.prepend_rules]]
+url = "*.toml"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.yaml"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.yml"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.json"
+use = "edit"
+
+[[open.prepend_rules]]
+url = "*.md"
+use = "edit"
+
+[[open.prepend_rules]]
+mime = "text/*"
+use = "edit"
+
+[[open.prepend_rules]]
+mime = "application/x-subrip"
+use = "edit"
+
+[[opener.edit]]
+block = true
+for = "unix"
+run = "nvim %s"
+
+[[opener.run]]
+desc = "Run in wezterm"
+for = "unix"
+orphan = true
+run = """wezterm start --cwd %d1 -- fish -c 'env --ignore-signal=HUP $argv[1]; echo "[exit $status]"; exec fish' %s1"""
+
+[[opener.run-sh]]
+desc = "Run in wezterm"
+for = "unix"
+orphan = true
+run = """wezterm start --cwd %d1 -- fish -c 'env --ignore-signal=HUP bash $argv[1]; echo "[exit $status]"; exec fish' %s1"""
+
+[[plugin.prepend_fetchers]]
+group = "git"
+run = "git"
+url = "*"
+
+[[plugin.prepend_fetchers]]
+group = "git"
+run = "git"
+url = "*/"
+
+[[plugin.prepend_previewers]]
+run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s="@home@/.config/glow/stylix.json" "$1"'
+url = "*.md"
+
+[[plugin.prepend_previewers]]
+mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}"
+run = "ouch"
+
+[theme.confirm.body]
+fg = "@foreground@"
+
+[theme.confirm.border]
+fg = "@accent@"
+
+[theme.confirm.btn_no]
+bg = "@red@"
+fg = "@background@"
+
+[theme.confirm.btn_yes]
+bg = "@green@"
+fg = "@background@"
+
+[theme.confirm.list]
+fg = "@foreground@"
+
+[theme.confirm.title]
+fg = "@accent@"
+
+[theme.git.added]
+fg = "@green@"
+
+[theme.git.deleted]
+fg = "@red@"
+
+[theme.git.ignored]
+fg = "@muted@"
+
+[theme.git.staged]
+fg = "@green@"
+
+[theme.git.unstaged]
+fg = "@yellow@"
+
+[theme.git.untracked]
+fg = "@blue@"
+
+[theme.git.updated]
+fg = "@yellow@"
+
+[theme.mgr.border_style]
+fg = "@muted@"
+
+[theme.mgr.cwd]
+fg = "@accent@"
+
+[theme.mgr.find_keyword]
+fg = "@yellow@"
+italic = true
+
+[theme.mgr.find_position]
+fg = "@red@"
+italic = true
+
+[theme.mgr.hovered]
+bg = "@accent@"
+fg = "@background@"
+
+[theme.mgr.marker_copied]
+bg = "@green@"
+fg = "@green@"
+
+[theme.mgr.marker_cut]
+bg = "@red@"
+fg = "@red@"
+
+[theme.mgr.marker_marked]
+bg = "@yellow@"
+fg = "@yellow@"
+
+[theme.mgr.marker_selected]
+bg = "@accent@"
+fg = "@accent@"
+
+[theme.mgr.preview_hovered]
+underline = true
+
+[theme.mgr.tab_active]
+bg = "@accent@"
+fg = "@background@"
+
+[theme.mgr.tab_inactive]
+bg = "@surface@"
+fg = "@foreground@"
+
+[theme.mode.normal_main]
+bg = "@accent@"
+bold = true
+fg = "@background@"
+
+[theme.mode.select_main]
+bg = "@green@"
+bold = true
+fg = "@background@"
+
+[theme.mode.unset_main]
+bg = "@red@"
+bold = true
+fg = "@background@"
+
+[theme.status.overall]
+bg = "@surface@"
+fg = "@foreground@"
+
+[theme.which]
+separator = "  "
+
+[theme.which.cand]
+fg = "@blue@"
+
+[theme.which.desc]
+fg = "@accent@"
+
+[theme.which.mask]
+bg = "@background@"
+
+[theme.which.rest]
+fg = "@muted@"

@@ -1,0 +1,2799 @@
+{
+  "autoUpdate": false,
+  "autoUpdateNotification": false,
+  "disableMinSize": false,
+  "enableOnlineThemes": true,
+  "enableReactDevtools": false,
+  "enabledThemeLinks": [],
+  "enabledThemes": [
+    "stylix.theme.css"
+  ],
+  "frameless": false,
+  "nativeTitleBar": false,
+  "notifyAboutUpdates": false,
+  "plugins": {
+    "AccountPanelServerProfile": {
+      "enabled": true,
+      "prioritizeServerProfile": false
+    },
+    "AddAttachments": {
+      "enabled": true
+    },
+    "AdvancedPermissions": {
+      "collapsedByDefault": false,
+      "enabled": true,
+      "simplifiedCard": "hide"
+    },
+    "AltKrispSwitch": {
+      "enabled": false
+    },
+    "AlwaysAnimate": {
+      "enabled": false,
+      "icons": true,
+      "nameplates": true,
+      "roleGradients": true,
+      "serverBanners": true,
+      "statusEmojis": true
+    },
+    "AlwaysExpandProfiles": {
+      "enabled": false
+    },
+    "AlwaysExpandRoles": {
+      "enabled": false,
+      "hideArrow": false
+    },
+    "AlwaysTrust": {
+      "confirmModal": true,
+      "domain": true,
+      "enabled": false,
+      "file": true,
+      "noDeleteSafety": true
+    },
+    "Animalese": {
+      "enabled": false,
+      "messageLengthLimit": 50,
+      "pitch": 1.0,
+      "processOwnMessages": true,
+      "soundQuality": "high",
+      "speed": 1.0,
+      "volume": 0.5
+    },
+    "AnonymiseFileNames": {
+      "anonymiseByDefault": true,
+      "consistent": "image",
+      "dateFormat": "YYYY-MM-DD_HH-mm-ss-SSS",
+      "enabled": true,
+      "method": 2,
+      "randomisedLength": 7,
+      "spoilerMessages": false
+    },
+    "AtSomeone": {
+      "enabled": false
+    },
+    "AudioPlayerAPI": {
+      "enabled": true
+    },
+    "AutoDNDWhilePlaying": {
+      "enabled": false,
+      "statusToSet": "dnd"
+    },
+    "AutoJumpToMessage": {
+      "enabled": false,
+      "onlyWhenUnfocused": true
+    },
+    "AutoZipper": {
+      "enabled": true,
+      "extensions": ".psd,.blend,.exe,.dmg,.app,.apk,.iso"
+    },
+    "BadgeAPI": {
+      "enabled": true
+    },
+    "BannersEverywhere": {
+      "animate": false,
+      "enabled": false,
+      "preferNameplate": false
+    },
+    "BetterActivities": {
+      "allActivitiesStyle": "carousel",
+      "enabled": false,
+      "hideTooltip": true,
+      "iconSize": 15.0,
+      "memberList": true,
+      "removeGameActivityStatus": false,
+      "renderGifs": true,
+      "specialFirst": true,
+      "userPopout": true
+    },
+    "BetterAudioPlayer": {
+      "enabled": false,
+      "oscilloscope": true,
+      "oscilloscopeColor": "255, 255, 255",
+      "oscilloscopeSolidColor": false,
+      "spectrograph": true,
+      "spectrographColor": "33, 150, 243",
+      "spectrographSolidColor": false
+    },
+    "BetterBackreading": {
+      "addChatbarButton": false,
+      "channelOpenScrollMode": "saved",
+      "enabled": false,
+      "imageScrollMargin": "1500",
+      "maximumLastReadAge": "10080",
+      "messageCount": "50",
+      "messageLoadBuffer": "1500",
+      "showJumpToPresentSooner": true,
+      "useDiscordMessageCount": true
+    },
+    "BetterBanReasons": {
+      "enabled": false,
+      "isTextInputDefault": false,
+      "reasons": []
+    },
+    "BetterBlockedUsers": {
+      "enabled": true
+    },
+    "BetterCommands": {
+      "autoFillArguments": true,
+      "enabled": false
+    },
+    "BetterFolders": {
+      "closeAllFolders": false,
+      "closeAllHomeButton": false,
+      "closeOthers": false,
+      "closeServerFolder": false,
+      "enabled": false,
+      "forceOpen": false,
+      "keepIcons": false,
+      "showFolderIcon": 1,
+      "sidebar": true,
+      "sidebarAnim": true
+    },
+    "BetterForwards": {
+      "dontFollowForwards": false,
+      "enabled": true,
+      "forwardPreface": ">",
+      "resendOnFail": true,
+      "selfForward": false
+    },
+    "BetterGifAltText": {
+      "enabled": false
+    },
+    "BetterGifLoad": {
+      "enabled": true,
+      "gifQuality": 1
+    },
+    "BetterGifPicker": {
+      "enabled": true,
+      "keepOpen": false
+    },
+    "BetterImageEditor": {
+      "askBeforeSavingCropped": false,
+      "enabled": false,
+      "librarySize": 24.0,
+      "rememberCrop": true,
+      "saveCropped": true
+    },
+    "BetterInvites": {
+      "enabled": true
+    },
+    "BetterMutualServers": {
+      "enabled": false
+    },
+    "BetterPlusReacts": {
+      "enabled": false
+    },
+    "BetterPollDetails": {
+      "enabled": false
+    },
+    "BetterRoleContext": {
+      "enabled": true,
+      "roleIconFileFormat": "png"
+    },
+    "BetterRoleDot": {
+      "bothStyles": false,
+      "copyRoleColorInProfilePopout": false,
+      "enabled": false
+    },
+    "BetterSearch": {
+      "enabled": false
+    },
+    "BetterSessions": {
+      "backgroundCheck": false,
+      "checkInterval": 20,
+      "enabled": false
+    },
+    "BetterSettings": {
+      "disableFade": true,
+      "eagerLoad": true,
+      "enabled": true,
+      "organizeMenu": true
+    },
+    "BetterTimeMention": {
+      "enabled": false
+    },
+    "BetterUploadButton": {
+      "enabled": false
+    },
+    "BetterYouTubeEmbeds": {
+      "blockAds": true,
+      "enabled": false,
+      "fixBlockedEmbeds": true,
+      "youtubeDescription": false
+    },
+    "BiggerStreamPreview": {
+      "enabled": true
+    },
+    "BlockKeywords": {
+      "blockedWords": "",
+      "caseSensitive": false,
+      "enabled": false,
+      "ignoreBlockedMessages": true,
+      "useRegex": false
+    },
+    "BlockKrisp": {
+      "enabled": true
+    },
+    "BlurNSFW": {
+      "blurAllChannels": false,
+      "blurAmount": 10,
+      "enabled": false,
+      "ignoredChannels": ""
+    },
+    "BypassPinPrompt": {
+      "enabled": true
+    },
+    "BypassStatus": {
+      "allowOutsideOfDms": false,
+      "channels": "",
+      "enabled": false,
+      "guilds": "",
+      "notificationSound": true,
+      "respectSilentPings": true,
+      "statusToUse": "dnd",
+      "users": ""
+    },
+    "CallTimer": {
+      "allCallTimers": false,
+      "enabled": true,
+      "format": "stopwatch",
+      "showInHoverCard": true,
+      "showRoleColor": false,
+      "showSeconds": false,
+      "showWithoutHover": false,
+      "trackSelf": false,
+      "watchLargeGuilds": false
+    },
+    "CancelFriendRequest": {
+      "enabled": false
+    },
+    "ChannelBadges": {
+      "announcementBadgeColor": null,
+      "announcementBadgeLabel": "News",
+      "announcementThreadBadgeColor": null,
+      "announcementThreadBadgeLabel": "News Thread",
+      "categoryBadgeColor": null,
+      "categoryBadgeLabel": "Category",
+      "directoryBadgeColor": null,
+      "directoryBadgeLabel": "Directory",
+      "enabled": true,
+      "forumBadgeColor": null,
+      "forumBadgeLabel": "Forum",
+      "lockedBadgeColor": null,
+      "lockedBadgeLabel": "Locked",
+      "mediaBadgeColor": null,
+      "mediaBadgeLabel": "Media",
+      "nsfwBadgeColor": null,
+      "nsfwBadgeLabel": "NSFW",
+      "oneBadgePerChannel": false,
+      "privateThreadBadgeColor": null,
+      "privateThreadBadgeLabel": "Private Thread",
+      "publicThreadBadgeColor": null,
+      "publicThreadBadgeLabel": "Thread",
+      "rulesBadgeColor": null,
+      "rulesBadgeLabel": "Rules",
+      "showAnnouncementBadge": true,
+      "showAnnouncementThreadBadge": true,
+      "showCategoryBadge": true,
+      "showDirectoryBadge": true,
+      "showForumBadge": true,
+      "showLockedBadge": true,
+      "showMediaBadge": true,
+      "showNSFWBadge": true,
+      "showPrivateThreadBadge": true,
+      "showPublicThreadBadge": true,
+      "showRulesBadge": true,
+      "showStageBadge": true,
+      "showTextBadge": true,
+      "showUnknownBadge": true,
+      "showVoiceBadge": true,
+      "stageBadgeColor": null,
+      "stageBadgeLabel": "Stage",
+      "textBadgeColor": null,
+      "textBadgeLabel": "Text",
+      "unknownBadgeColor": null,
+      "unknownBadgeLabel": "Unknown",
+      "voiceBadgeColor": null,
+      "voiceBadgeLabel": "Voice"
+    },
+    "ChannelTabs": {
+      "animationCloseRotation": true,
+      "animationCompactExpand": true,
+      "animationDragDrop": true,
+      "animationEnterExit": true,
+      "animationHover": true,
+      "animationIconPop": true,
+      "animationMentionGlow": true,
+      "animationPlusPulse": true,
+      "animationQuestsActive": true,
+      "animationResizeHandle": true,
+      "animationSelectedBackground": true,
+      "animationSelectedBorder": true,
+      "animationSelection": true,
+      "animationTabPositioning": true,
+      "animationTabShadows": true,
+      "bookmarkNotificationDot": true,
+      "bookmarks": {},
+      "bookmarksIndependentFromTabs": true,
+      "closeTabKeybind": "CTRL+W",
+      "compactAutoExpandOnHover": true,
+      "compactAutoExpandSelected": true,
+      "createNewTabIfNotExists": false,
+      "cycleTabBackwardKeybind": "CTRL+SHIFT+TAB",
+      "cycleTabForwardKeybind": "CTRL+TAB",
+      "enableCloseTabShortcut": true,
+      "enableNewTabShortcut": true,
+      "enableNumberKeySwitching": true,
+      "enableRapidNavigation": false,
+      "enableTabCycleShortcut": true,
+      "enabled": false,
+      "maxOpenTabs": 0.0,
+      "newTabButtonBehavior": true,
+      "newTabKeybind": "CTRL+T",
+      "numberKeySwitchCount": 3.0,
+      "onStartup": "nothing",
+      "oneTabPerServer": false,
+      "openInNewTabAutoSwitch": true,
+      "openNewTabsInCompactMode": false,
+      "persistUnreadCountFallback": true,
+      "rapidNavigationThreshold": 3.0,
+      "renderAllTabs": false,
+      "showBookmarkBar": true,
+      "showResizeHandle": true,
+      "showStatusIndicators": true,
+      "showTabNumbers": false,
+      "switchToExistingTab": false,
+      "tabBarPosition": "top",
+      "tabHeightScale": 100,
+      "tabNumberPosition": "left",
+      "tabSet": {},
+      "tabWidthScale": 100,
+      "widerTabsAndBookmarks": false
+    },
+    "CharacterCounter": {
+      "colorEffects": true,
+      "enabled": true
+    },
+    "ChatInputButtonAPI": {
+      "enabled": true
+    },
+    "CleanChannelName": {
+      "enabled": false,
+      "ignoredChannels": ""
+    },
+    "CleanerChannelGroups": {
+      "enabled": true
+    },
+    "ClearURLs": {
+      "enabled": false
+    },
+    "ClickableRoles": {
+      "enabled": false
+    },
+    "ClientSideBlock": {
+      "blockedReplyDisplay": "displayText",
+      "enabled": false,
+      "guildBlackList": "",
+      "guildWhiteList": "",
+      "hideBlockedMessages": true,
+      "hideBlockedUsers": true,
+      "hideEmptyRoles": true,
+      "hideVc": false,
+      "usersToBlock": ""
+    },
+    "ClientTheme": {
+      "color": "313338",
+      "enabled": false
+    },
+    "ClipUpload": {
+      "enabled": false
+    },
+    "ClipsEnhancements": {
+      "enabled": false,
+      "richPresenceTagging": "whenMatched"
+    },
+    "CollapsibleUI": {
+      "channelListCollapsed": false,
+      "chatButtonsCollapsed": false,
+      "detachUserArea": false,
+      "detachedUserAreaX": -1,
+      "detachedUserAreaY": -1,
+      "enabled": false,
+      "guildBarCollapsed": false,
+      "headerBarCollapsed": false,
+      "membersListCollapsed": false,
+      "titleBarCollapsed": false,
+      "userAreaCollapsed": false
+    },
+    "ColorSighted": {
+      "enabled": true
+    },
+    "CommandPalette": {
+      "closeAfterExecute": true,
+      "enabled": false
+    },
+    "CommandsAPI": {
+      "enabled": true
+    },
+    "ConcatenatedComponentExtractor": {
+      "enabled": true
+    },
+    "ConcatenatedModules": {
+      "enabled": false
+    },
+    "ConsoleJanitor": {
+      "allowLevel": {
+        "debug": false,
+        "error": true,
+        "info": false,
+        "log": false,
+        "trace": false,
+        "warn": false
+      },
+      "disableLoggers": false,
+      "disableSpotifyLogger": true,
+      "enabled": false,
+      "whitelistedLoggers": "GatewaySocket; Routing/Utils"
+    },
+    "ConsoleShortcuts": {
+      "enabled": false
+    },
+    "ContentWarning": {
+      "enabled": false,
+      "onClick": false,
+      "triggerWords": null
+    },
+    "ContextMenuAPI": {
+      "enabled": true
+    },
+    "CopyEmojiMarkdown": {
+      "copyUnicode": true,
+      "enabled": false
+    },
+    "CopyFileContents": {
+      "enabled": false
+    },
+    "CopyProfileColors": {
+      "enabled": false
+    },
+    "CopyStatusUrls": {
+      "enabled": false
+    },
+    "CopyUserMention": {
+      "enabled": false
+    },
+    "CopyUserURLs": {
+      "enabled": false
+    },
+    "CrashHandler": {
+      "attemptToNavigateToHome": false,
+      "attemptToPreventCrashes": true,
+      "enabled": true
+    },
+    "CursorBuddy": {
+      "buddy": "oneko",
+      "enabled": false,
+      "fade": true,
+      "fps": 24,
+      "freeroam": true,
+      "furColor": "#FFFFFF",
+      "outlineColor": "#000000",
+      "shake": false,
+      "size": 120,
+      "speed": 10
+    },
+    "CustomCommands": {
+      "enabled": false,
+      "tagsList": {}
+    },
+    "CustomFolderIcons": {
+      "enabled": false,
+      "folderIcons": {},
+      "solidIcon": false
+    },
+    "CustomIdle": {
+      "enabled": false,
+      "idleTimeout": 10.0,
+      "remainInIdle": true
+    },
+    "CustomRPC": {
+      "enablePresence": true,
+      "enabled": false
+    },
+    "CustomSounds": {
+      "activity_end": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "activity_launch": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "activity_user_join": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "activity_user_left": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "asmr_message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "bit_message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "bop_message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "call_calling": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "call_ringing": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "clip_error": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "clip_save": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ddr-down": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ddr-left": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ddr-right": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ddr-up": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "deafen": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "discodo": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "disconnect": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ducky_message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "enabled": false,
+      "hang_status_select": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "highfive_clap": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "highfive_whistle": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "human_man": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "lofi_message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "mention1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "mention2": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "mention3": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "message1": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "message2": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "message3": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "mute": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "overlayunlock": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "poggermode_achievement_unlock": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "poggermode_applause": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "poggermode_enabled": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "poggermode_message_send": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ptt_start": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "ptt_stop": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "reconnect": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "robot_man": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "soundpack": "",
+      "stage_waiting": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "stream_ended": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "stream_started": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "stream_user_joined": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "stream_user_left": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "success": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "undeafen": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "unmute": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "user_join": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "user_leave": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "user_moved": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}",
+      "vibing_wumpus": "{\"enabled\":false,\"selectedSound\":\"default\",\"volume\":100,\"useFile\":false}"
+    },
+    "CustomStatusTimeouts": {
+      "enabled": false,
+      "extraDays": "1, 2",
+      "extraHours": "2, 4, 6, 12",
+      "extraMinutes": "5, 10, 30",
+      "extraSeconds": "15, 30, 45",
+      "showForeverOnTop": true
+    },
+    "CustomTimestamps": {
+      "enabled": false,
+      "formats": {
+        "enabled": false
+      }
+    },
+    "CustomUserColors": {
+      "colorInServers": true,
+      "dmList": true,
+      "enabled": false
+    },
+    "Dearrow": {
+      "dearrowByDefault": true,
+      "enabled": false,
+      "hideButton": false,
+      "replaceElements": 0
+    },
+    "Declutter": {
+      "alwaysShowUsername": true,
+      "enabled": false,
+      "removeAccountPopoutBadges": false,
+      "removeAccountPopoutOrbs": false,
+      "removeAudioMenus": true,
+      "removeAvatarDecoration": false,
+      "removeBillingSettings": true,
+      "removeButtonTooltips": false,
+      "removeClanTag": true,
+      "removeDisplayNameStyles": true,
+      "removeFamilyCenterAboveDms": false,
+      "removeGiftButton": true,
+      "removeInvisibleWarning": false,
+      "removeLibraryAboveDms": false,
+      "removeNameplate": true,
+      "removeProfileEffect": true,
+      "removeProfileFrame": true,
+      "removeQuestsAboveDms": false,
+      "removeServerBoostInfo": true,
+      "removeShopAboveDms": false,
+      "removeUnavailableEmojiPicker": true
+    },
+    "DecodeBase64": {
+      "clickMethod": "Left",
+      "enabled": false
+    },
+    "Decor": {
+      "agreedToGuidelines": false,
+      "baseUrl": "https://decor.fieryflames.dev",
+      "enabled": false
+    },
+    "DevCompanion": {
+      "enabled": false,
+      "notifyOnAutoConnect": true,
+      "reloadAfterToggle": true,
+      "usePatchedModule": true
+    },
+    "DirectFileDownload": {
+      "enabled": false
+    },
+    "DisableCallIdle": {
+      "enabled": false
+    },
+    "DisableCameras": {
+      "enabled": false
+    },
+    "DisableDeepLinks": {
+      "enabled": true
+    },
+    "DiscordDevBanner": {
+      "enabled": false,
+      "format": "{equicordIcon} Equicord {equicordVersion} ({equicordHash})"
+    },
+    "DontRoundMyTimestamps": {
+      "enabled": false
+    },
+    "DownloadAllAttachments": {
+      "downloadAllFileTypes": false,
+      "enabled": false
+    },
+    "DraftNavigator": {
+      "enabled": false
+    },
+    "DragFavoriteEmotes": {
+      "enabled": false
+    },
+    "Dragify": {
+      "allowChatBodyDrop": false,
+      "channelOutput": "mention",
+      "enabled": false,
+      "inviteExpireAfter": 0,
+      "inviteMaxUses": 0,
+      "inviteTemporaryMembership": false,
+      "reuseExistingInvites": false,
+      "userOutput": "mention"
+    },
+    "DuplicateCategory": {
+      "enabled": false
+    },
+    "DynamicImageModalAPI": {
+      "enabled": true
+    },
+    "EditUsers": {
+      "enabled": false
+    },
+    "ElementHighlighter": {
+      "enabled": false,
+      "keybind": [
+        "mod",
+        "shift",
+        "y"
+      ],
+      "showBorderRadius": false,
+      "showClasses": false,
+      "showDisplay": false,
+      "showFont": false,
+      "showId": false,
+      "showMargin": false,
+      "showPadding": false,
+      "showPosition": false
+    },
+    "EquiTweaks": {
+      "accountStandingButton": false,
+      "autoCorrect": false,
+      "disableAdoptTagPrompt": false,
+      "disableHolidayNotifications": false,
+      "enableAutoCorrect": false,
+      "enabled": true,
+      "forceRoleIcon": false,
+      "gifPickerTyping": false,
+      "hideVoiceIndicatorForMutedChannels": false,
+      "jsonGateway": false,
+      "noBulletPoints": false,
+      "noMirroredCamera": false,
+      "noModalAnimation": false,
+      "noOnboarding": false,
+      "refreshSlashCommands": false,
+      "removeActivitySection": false,
+      "removeChannelSuggestions": false,
+      "restoreFileDownloadButton": false,
+      "showAllBadges": false,
+      "showYourOwnActivityButtons": false
+    },
+    "EquibopStreamFixes": {
+      "bitsPerPixelPct": 8,
+      "enabled": false,
+      "forceEncoderSettings": true,
+      "keyframeInterval": 5000,
+      "minBitrate": 500,
+      "preventDownscale": true,
+      "preventFramerateReduction": true,
+      "raiseBitrateCaps": true,
+      "removeResolutionCap": true,
+      "unlockQualityOptions": true
+    },
+    "EquicordHelper": {
+      "enabled": false
+    },
+    "EquicordToolbox": {
+      "enabled": false,
+      "showPluginMenu": true
+    },
+    "Equissant": {
+      "amount": 10,
+      "enabled": false
+    },
+    "ExitSounds": {
+      "enabled": false,
+      "soundGuildId": null,
+      "soundId": null
+    },
+    "Experiments": {
+      "enabled": false,
+      "toolbarDevMenu": false
+    },
+    "ExportMessages": {
+      "enabled": false,
+      "exportContacts": false,
+      "openFileAfterExport": true
+    },
+    "ExpressionManager": {
+      "editAndDelete": true,
+      "enabled": false,
+      "recents": true,
+      "stickerCopyAndOpen": true
+    },
+    "ExtraContextMenusAPI": {
+      "enabled": true
+    },
+    "F8Break": {
+      "enabled": false
+    },
+    "FakeNitro": {
+      "disableEmbedPermissionCheck": false,
+      "emojiSize": 48,
+      "enableEmojiBypass": true,
+      "enableStickerBypass": true,
+      "enableStreamQualityBypass": true,
+      "enabled": false,
+      "hyperLinkText": "{{NAME}}",
+      "stickerSize": 160,
+      "transformCompoundSentence": false,
+      "transformEmojis": true,
+      "transformStickers": true,
+      "useEmojiHyperLinks": true,
+      "useStickerHyperLinks": true
+    },
+    "FakeProfileThemes": {
+      "enabled": false,
+      "nitroFirst": true
+    },
+    "FastDeleteChannels": {
+      "enabled": false,
+      "keyBind": "KeyZ",
+      "reqAlt": false,
+      "reqCtrl": true,
+      "reqShift": true
+    },
+    "FavoriteAnything": {
+      "enabled": false,
+      "localThumbnails": false
+    },
+    "FavoriteEmojiFirst": {
+      "enabled": false
+    },
+    "FileUpload": {
+      "apngToGif": false,
+      "autoCopy": true,
+      "autoFormat": false,
+      "autoSend": false,
+      "autoUploadPastedFiles": false,
+      "bypassDiscordUpload": true,
+      "bypassDiscordUploadOnlyOverLimit": true,
+      "catboxUserhash": "",
+      "corsProxyUrl": "",
+      "customDiscordFileSizeLimitMB": 0,
+      "disableFallbacks": false,
+      "embedProxyEnabled": false,
+      "embedProxyService": "nfp",
+      "enabled": false,
+      "encryptingHostColor": "",
+      "encryptingHostDomains": "[\"offensive\"]",
+      "encryptingHostFakelink": "",
+      "encryptingHostKey": "",
+      "encryptingHostTitle": "",
+      "encryptingHostUrlStyle": "query",
+      "ezHostKey": "",
+      "fallbackOrder": "zipline,ezhost,nest,encryptinghost,s3,catbox,0x0,litterbox,gofile,tmpfiles,buzzheavier,tempsh,filebin,pixelvault,pixeldrain,webdav,sharex",
+      "folderId": "",
+      "gofileToken": "",
+      "litterboxExpiry": "24h",
+      "nestToken": "",
+      "pixelDrainKey": "",
+      "pixelVaultKey": "",
+      "preserveOriginalFilename": true,
+      "s3AccessKeyId": "",
+      "s3Bucket": "",
+      "s3Endpoint": "",
+      "s3ForcePathStyle": true,
+      "s3Prefix": "",
+      "s3PublicUrl": "",
+      "s3Region": "auto",
+      "s3SecretAccessKey": "",
+      "s3SessionToken": "",
+      "serviceType": "zipline",
+      "serviceUrl": "",
+      "sharexConfig": "",
+      "stripQueryParams": false,
+      "uploadAllowedFileTypes": "",
+      "uploadTimeoutMs": 300000,
+      "webdavDirectory": "",
+      "webdavPassword": "",
+      "webdavServerType": "nextcloud",
+      "webdavShareType": "share-page",
+      "webdavUrl": "",
+      "webdavUsername": "",
+      "ziplineOriginalName": false,
+      "ziplineStripExtension": false,
+      "ziplineToken": ""
+    },
+    "FindReply": {
+      "enabled": false,
+      "hideButtonIfNoReply": true,
+      "includeAuthor": false,
+      "includePings": false
+    },
+    "FixCodeblockGap": {
+      "enabled": false
+    },
+    "FixDiscordCss": {
+      "enabled": false
+    },
+    "FixFileExtensions": {
+      "enabled": false
+    },
+    "FixImagesQuality": {
+      "enabled": false,
+      "originalImagesInChat": false
+    },
+    "FixSpotifyEmbeds": {
+      "enabled": true,
+      "volume": 10
+    },
+    "FlattenCopyServerInfo": {
+      "enabled": false
+    },
+    "FolderNotificationSettings": {
+      "enabled": false
+    },
+    "FollowVoiceUser": {
+      "enabled": false,
+      "leaveWhenUserLeaves": false,
+      "onlyWhenInVoice": true
+    },
+    "FontLoader": {
+      "applyOnCodeBlocks": false,
+      "enabled": false,
+      "selectedFont": ""
+    },
+    "ForceOwnerCrown": {
+      "enabled": true
+    },
+    "FrequentQuickSwitcher": {
+      "enabled": false
+    },
+    "FriendCodes": {
+      "enabled": false
+    },
+    "FriendInvites": {
+      "enabled": false
+    },
+    "FriendTags": {
+      "enabled": false
+    },
+    "FriendsSince": {
+      "enabled": true
+    },
+    "FriendshipRanks": {
+      "enabled": false,
+      "showFriendsInChat": false
+    },
+    "FullSearchContext": {
+      "enabled": false
+    },
+    "FullVCPFP": {
+      "enabled": false
+    },
+    "GameActivityToggle": {
+      "enabled": true,
+      "location": "PANEL",
+      "oldIcon": false
+    },
+    "Ghosted": {
+      "enabled": false,
+      "exemptedChannels": "",
+      "ignoreBots": true,
+      "ignoreGroupDms": false,
+      "maxInactiveTimeMs": 0,
+      "showDmIcons": true,
+      "showIndicator": true
+    },
+    "GifCollections": {
+      "collectionPrefix": "gc:",
+      "collectionsSortOrder": "asc",
+      "collectionsSortType": 1,
+      "defaultEmptyCollectionImage": "https://c.tenor.com/YEG33HsLEaIAAAAC/parksandrec-oops.gif",
+      "enabled": false,
+      "itemPrefix": "gc-item:",
+      "onlyShowCollections": false,
+      "preventDuplicates": false,
+      "showCopyImageLink": false,
+      "stopWarnings": false
+    },
+    "GifMaker": {
+      "enabled": true,
+      "lastBubbleTipBase": 0.1,
+      "lastCaptionMode": "none",
+      "lastCaptionSize": 40,
+      "lastCaptionText": "",
+      "lastFontFamily": "Arial",
+      "lastHeight": 256,
+      "lastWidth": 256,
+      "maxHeight": 720,
+      "maxWidth": 1280
+    },
+    "GifPaste": {
+      "enabled": false
+    },
+    "GifProviderSwitcher": {
+      "enabled": true,
+      "provider": [
+        "tenor",
+        "giphy",
+        "klipy"
+      ]
+    },
+    "GitHubRepos": {
+      "enabled": false,
+      "showLanguage": true,
+      "showStars": true
+    },
+    "GlobalBadges": {
+      "apiUrl": "https://badges.equicord.org/",
+      "enabled": false,
+      "showAero": true,
+      "showAliucord": true,
+      "showBetterDiscord": true,
+      "showBunny": true,
+      "showCustom": true,
+      "showEnmity": true,
+      "showGooseMod": true,
+      "showNekocord": true,
+      "showPaicord": true,
+      "showRaincord": true,
+      "showReCord": true,
+      "showReplugged": true,
+      "showRevenge": true,
+      "showReviewDB": true,
+      "showVelocity": true,
+      "showVendroidEnhanced": true
+    },
+    "GoogleThat": {
+      "customEngineURL": null,
+      "defaultEngine": "Google",
+      "embed": true,
+      "enabled": false,
+      "hyperlink": false
+    },
+    "GreetStickerPicker": {
+      "enabled": false,
+      "greetMode": "Greet"
+    },
+    "GuildPickerDumper": {
+      "enabled": false
+    },
+    "HeaderBarAPI": {
+      "enabled": true
+    },
+    "HideChatButtons": {
+      "color": false,
+      "enabled": false,
+      "open": false
+    },
+    "HideMedia": {
+      "enabled": false
+    },
+    "HideMessages": {
+      "enabled": false,
+      "hidePopoverButton": false
+    },
+    "HideServers": {
+      "enabled": false,
+      "showIndicator": true
+    },
+    "HomeTyping": {
+      "enabled": true
+    },
+    "HopOn": {
+      "enabled": false,
+      "regex": "hop on (?:fortnite|fn)",
+      "url": "com.epicgames.launcher://apps/fn%3A4fe75bbc5a674f4f9b356b5c90567da5%3AFortnite?action=launch&silent=true"
+    },
+    "Husk": {
+      "emojiID": 1026532993923293184,
+      "emojiName": "husk",
+      "enabled": false,
+      "findInServer": true
+    },
+    "ILoveSpam": {
+      "enabled": false
+    },
+    "IRememberYou": {
+      "enabled": false
+    },
+    "IconViewer": {
+      "enabled": false
+    },
+    "IdleAutoRestart": {
+      "enabled": false,
+      "idleMinutes": 30.0,
+      "isEnabled": true
+    },
+    "IgnoreActivities": {
+      "enabled": false,
+      "idsList": "",
+      "ignoreCompeting": false,
+      "ignoreListening": false,
+      "ignorePlaying": false,
+      "ignoreStreaming": false,
+      "ignoreWatching": false,
+      "ignoredActivities": [],
+      "listMode": 0
+    },
+    "IgnoreCalls": {
+      "enabled": false,
+      "permanentlyIgnoredUsers": ""
+    },
+    "ImageFilename": {
+      "enabled": true,
+      "showFullUrl": false
+    },
+    "ImageLink": {
+      "enabled": false
+    },
+    "ImageZoom": {
+      "enabled": true,
+      "invertScroll": true,
+      "nearestNeighbour": false,
+      "saveZoomValues": true,
+      "size": 344.04761904761904,
+      "square": false,
+      "zoom": 3.349333333333334,
+      "zoomSpeed": 0.9788888888888889
+    },
+    "ImplicitRelationships": {
+      "enabled": false,
+      "sortByAffinity": true
+    },
+    "InRole": {
+      "enabled": false
+    },
+    "Ingtoninator": {
+      "enabled": false,
+      "isEnabled": true,
+      "showIcon": true
+    },
+    "InstantScreenshare": {
+      "autoDeafen": false,
+      "autoMute": false,
+      "enabled": false,
+      "focusDiscord": true,
+      "includeVideoDevices": false,
+      "instantScreenshare": true,
+      "keybindScreenshare": false,
+      "streamMedia": null,
+      "toolboxManagement": true
+    },
+    "InvisibleChat": {
+      "enabled": false,
+      "savedPasswords": "password, Password"
+    },
+    "InviteDefaults": {
+      "enabled": false,
+      "inviteDuration": 0,
+      "maxUses": 0,
+      "temporaryMembership": false
+    },
+    "IrcColors": {
+      "applyColorOnlyInDms": false,
+      "applyColorOnlyToUsersWithoutColor": false,
+      "enabled": false,
+      "lightness": 70,
+      "memberListColors": true,
+      "saturation": 100,
+      "seed": ""
+    },
+    "JumpTo": {
+      "enabled": false
+    },
+    "JumpToTop": {
+      "enabled": false
+    },
+    "KeepCurrentChannel": {
+      "enabled": false
+    },
+    "KeyboardNavigation": {
+      "allowMouseControl": true,
+      "enabled": false,
+      "hotkey": [
+        "Control",
+        "Shift",
+        "P"
+      ]
+    },
+    "KeyboardSounds": {
+      "enabled": false,
+      "soundPack": "operagx",
+      "volume": 100.0
+    },
+    "KeywordNotify": {
+      "amountToKeep": 50,
+      "enabled": false,
+      "ignoreBots": true
+    },
+    "LastActive": {
+      "enabled": false
+    },
+    "LimitlessScreenshare": {
+      "enabled": false,
+      "fpss": [
+        {
+          "label": "15fps",
+          "value": 15
+        },
+        {
+          "label": "30fps",
+          "value": 30
+        },
+        {
+          "label": "60fps",
+          "value": 60
+        }
+      ],
+      "maxFPS": 120,
+      "maxResolution": 1080,
+      "resolutions": [
+        {
+          "label": "480p",
+          "value": 480
+        },
+        {
+          "label": "720p",
+          "value": 720
+        },
+        {
+          "label": "1080p",
+          "value": 1080
+        },
+        {
+          "label": "1440p",
+          "value": 1440
+        },
+        {
+          "label": "Source",
+          "value": 0
+        }
+      ],
+      "roundResolution": false
+    },
+    "LoadingQuotes": {
+      "additionalQuotes": "",
+      "additionalQuotesDelimiter": "|",
+      "enableDiscordPresetQuotes": false,
+      "enablePluginPresetQuotes": true,
+      "enabled": false,
+      "replaceEvents": true
+    },
+    "LoginWithQR": {
+      "enabled": false
+    },
+    "MarkdownTables": {
+      "enabled": false,
+      "hideToggle": true
+    },
+    "MediaPlaybackSpeed": {
+      "defaultAudioSpeed": 1.0,
+      "defaultVideoSpeed": 1.0,
+      "defaultVoiceMessageSpeed": 1.0,
+      "enabled": false
+    },
+    "MemberCount": {
+      "enabled": true,
+      "memberList": true,
+      "toolTip": true,
+      "voiceActivity": true
+    },
+    "MemberListDecoratorsAPI": {
+      "enabled": true
+    },
+    "MentionAvatars": {
+      "enabled": false,
+      "showAtSymbol": true
+    },
+    "MessageAccessoriesAPI": {
+      "enabled": true
+    },
+    "MessageBurst": {
+      "enabled": false,
+      "shouldMergeWithAttachment": false,
+      "timePeriod": 3,
+      "useSpace": false
+    },
+    "MessageClickActions": {
+      "addAdditionalReacts": false,
+      "additionalReactEmojis": "",
+      "clickTimeout": 300,
+      "deferDoubleClickForTriple": false,
+      "disableInDms": false,
+      "disableInSystemDms": true,
+      "doubleClickAction": "EDIT",
+      "doubleClickHoldThreshold": 150,
+      "doubleClickModifier": "NONE",
+      "doubleClickOthersAction": "REPLY",
+      "enabled": false,
+      "quoteWithReply": true,
+      "reactEmoji": "💀",
+      "selectionHoldTimeout": 300,
+      "singleClickAction": "DELETE",
+      "singleClickModifier": "BACKSPACE",
+      "singleClickOthersAction": "DELETE",
+      "singleClickOthersModifier": "BACKSPACE",
+      "tripleClickAction": "REACT",
+      "tripleClickModifier": "NONE",
+      "useSelectionForQuote": false
+    },
+    "MessageColors": {
+      "blockView": 1,
+      "enableShortHexCodes": true,
+      "enabled": false,
+      "renderType": 1
+    },
+    "MessageDecorationsAPI": {
+      "enabled": true
+    },
+    "MessageEventsAPI": {
+      "enabled": true
+    },
+    "MessageFetchTimer": {
+      "enabled": false,
+      "iconColor": "#00d166",
+      "showIcon": true,
+      "showMs": true
+    },
+    "MessageLatency": {
+      "detectDiscordKotlin": true,
+      "enabled": false,
+      "ignoreSelf": false,
+      "latency": 2,
+      "showMillis": false
+    },
+    "MessageLinkEmbeds": {
+      "automodEmbeds": "never",
+      "enabled": false,
+      "idList": "",
+      "listMode": "blacklist",
+      "messageBackgroundColor": false
+    },
+    "MessageLinkTooltip": {
+      "display": "auto",
+      "enabled": false,
+      "onForward": true,
+      "onLink": true,
+      "onReply": true
+    },
+    "MessageLogger": {
+      "collapseDeleted": false,
+      "deleteStyle": "text",
+      "enabled": false,
+      "ignoreBots": true,
+      "ignoreChannels": "",
+      "ignoreGuilds": "",
+      "ignoreSelf": false,
+      "ignoreSelfEdits": false,
+      "ignoreUsers": "",
+      "inlineEdits": true,
+      "logDeletedAttachments": true,
+      "logDeletes": true,
+      "logEdits": true,
+      "separatedDiffs": false,
+      "showEditDiffs": false
+    },
+    "MessageLoggerEnhanced": {
+      "ShowLogsButton": true,
+      "ShowWhereMessageIsFrom": false,
+      "alwaysLogCurrentChannel": true,
+      "alwaysLogDirectMessages": true,
+      "attachmentFileExtensions": "png,jpg,jpeg,gif,webp,mp4,webm,mp3,ogg,wav",
+      "attachmentSizeLimitInMegabytes": 12,
+      "blacklistedIds": "",
+      "cacheLimit": 1000,
+      "cacheMessagesFromServers": false,
+      "clearLogsOnRestart": false,
+      "enabled": false,
+      "hideMessageFromMessageLoggers": false,
+      "hideMessageFromMessageLoggersDeletedMessage": "redacted eh",
+      "ignoreBots": false,
+      "ignoreMutedCategories": false,
+      "ignoreMutedChannels": false,
+      "ignoreMutedGuilds": false,
+      "ignoreSelf": false,
+      "ignoreWebhooks": false,
+      "imageCacheDir": null,
+      "logsDir": null,
+      "messageLimit": 200,
+      "messagesToDisplayAtOnceInLogs": 100,
+      "permanentlyRemoveLogByDefault": false,
+      "preserveCurrentChannel": true,
+      "saveImages": false,
+      "saveMessages": true,
+      "sortNewest": true,
+      "timeBasedCleanupMinutes": 0,
+      "whitelistedIds": ""
+    },
+    "MessageNotifier": {
+      "enabled": false,
+      "users": ""
+    },
+    "MessagePeek": {
+      "enabled": false,
+      "hideMuted": false
+    },
+    "MessagePopoverAPI": {
+      "enabled": true
+    },
+    "MessageTranslate": {
+      "autoTranslate": true,
+      "confidenceRequirement": 0.8,
+      "enabled": false,
+      "excludedLanguages": "en",
+      "ignoredChannels": "",
+      "ignoredGuilds": "",
+      "ignoredUsers": "",
+      "showIndicator": true,
+      "showOriginal": "no-orig",
+      "skipBotMessages": false,
+      "skipOwnMessages": true,
+      "targetLanguage": "en"
+    },
+    "MessageUpdaterAPI": {
+      "enabled": true
+    },
+    "MicLoopbackTester": {
+      "enabled": false
+    },
+    "MiddleClickTweaks": {
+      "enabled": false,
+      "openScope": "none",
+      "pasteScope": "always",
+      "pasteThreshold": 100
+    },
+    "MoreCommands": {
+      "addFreakyEnding": false,
+      "enabled": false,
+      "uwuEveryMessage": false,
+      "uwuEverything": false
+    },
+    "MoreQuickReactions": {
+      "columns": 4.0,
+      "compactMode": false,
+      "enabled": false,
+      "frequentEmojis": true,
+      "reactionCount": 5,
+      "rows": 2.0,
+      "scroll": true
+    },
+    "MoreStickers": {
+      "enabled": false,
+      "promptToUpload": false
+    },
+    "MoreUserTags": {
+      "dontShowBotTag": false,
+      "dontShowForBots": false,
+      "enabled": false,
+      "noAppsAllowed": false,
+      "showWebhookTagFully": false,
+      "tagSettings": {
+        "ADMINISTRATOR": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Admin"
+        },
+        "CHAT_MODERATOR": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Chat Mod"
+        },
+        "MODERATOR": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Mod"
+        },
+        "MODERATOR_STAFF": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Staff"
+        },
+        "OWNER": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Owner"
+        },
+        "VOICE_MODERATOR": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "VC Mod"
+        },
+        "WEBHOOK": {
+          "enabled": false,
+          "showInChat": true,
+          "showInNotChat": true,
+          "text": "Webhook"
+        },
+        "enabled": false
+      }
+    },
+    "Moyai": {
+      "enabled": true,
+      "ignoreBlocked": true,
+      "ignoreBots": true,
+      "quality": "HD",
+      "triggerWhenUnfocused": true,
+      "volume": 0.5
+    },
+    "MusicControls": {
+      "enabled": false,
+      "hoverControls": false,
+      "lyricDelay": 0.0,
+      "lyricsConversion": "None",
+      "lyricsPosition": "below",
+      "previousButtonRestartsTrack": true,
+      "showFailedToasts": true,
+      "showMusicNoteOnNoLyrics": true,
+      "showSpotifyControls": false,
+      "showSpotifyLyrics": false,
+      "showTidalControls": false,
+      "showTidalLyrics": false,
+      "translateTo": "en",
+      "useSpotifyUris": false,
+      "websocketURL": "ws://localhost:24123"
+    },
+    "MusicRichPresence": {
+      "apiKey": null,
+      "clickableLinks": true,
+      "enabled": false,
+      "hideWithActivity": false,
+      "hideWithSpotify": true,
+      "instanceAPIBaseUrl": null,
+      "instanceBaseURL": null,
+      "missingArt": "logo",
+      "nameFormat": "status-name",
+      "scrobblerBackend": "lastfm",
+      "shareUsername": false,
+      "showAlbumCover": true,
+      "showLogo": true,
+      "statusDisplayType": "artist",
+      "statusName": "some music",
+      "useListeningStatus": false,
+      "username": null
+    },
+    "MutedServersActivityBadge": {
+      "enabled": false
+    },
+    "MutualGroupDMs": {
+      "enabled": false
+    },
+    "NeverPausePreviews": {
+      "enabled": false
+    },
+    "NewGuildSettings": {
+      "enabled": false,
+      "events": true,
+      "everyone": true,
+      "guild": true,
+      "highlights": true,
+      "messages": 3,
+      "mobilePush": true,
+      "role": true,
+      "showAllChannels": true,
+      "voiceChannels": false
+    },
+    "NewPluginsManager": {
+      "enabled": false
+    },
+    "NicknameIconsAPI": {
+      "enabled": true
+    },
+    "NoBlockedMessages": {
+      "allowAutoModMessages": true,
+      "alsoHideIgnoredUsers": true,
+      "defaultHideUsers": true,
+      "disableNotifications": false,
+      "enabled": false,
+      "hideBlockedUserReplies": false,
+      "overrideUsers": ""
+    },
+    "NoDevtoolsWarning": {
+      "enabled": false
+    },
+    "NoF1": {
+      "enabled": true
+    },
+    "NoMaskedUrlPaste": {
+      "enabled": false
+    },
+    "NoMiddleClickPaste": {
+      "enabled": false
+    },
+    "NoMosaic": {
+      "enabled": false,
+      "inlineVideo": true
+    },
+    "NoNitroUpsell": {
+      "enabled": false
+    },
+    "NoOnboardingDelay": {
+      "enabled": false
+    },
+    "NoPendingCount": {
+      "enabled": true,
+      "hideFriendRequestsCount": true,
+      "hideMessageRequestsCount": true,
+      "hidePremiumOffersCount": true
+    },
+    "NoProfileThemes": {
+      "enabled": false
+    },
+    "NoPushToTalk": {
+      "enabled": false
+    },
+    "NoRPC": {
+      "enabled": false
+    },
+    "NoReplyMention": {
+      "dmMentionToggle": true,
+      "enabled": false,
+      "inverseShiftReply": false,
+      "roleList": "1234567890123445,1234567890123445",
+      "shouldPingListed": true,
+      "userList": "1234567890123445,1234567890123445"
+    },
+    "NoRoleHeaders": {
+      "enabled": false
+    },
+    "NoServerEmojis": {
+      "enabled": false,
+      "shownEmojis": "onlyUnicode"
+    },
+    "NoSystemBadge": {
+      "enabled": false
+    },
+    "NoTrack": {
+      "allowBadgeTracking": true,
+      "disableAnalytics": true,
+      "disableStackDumping": false,
+      "enabled": true
+    },
+    "NoTypingAnimation": {
+      "enabled": false
+    },
+    "NoUnblockToJump": {
+      "enabled": false
+    },
+    "NormalizeMessageLinks": {
+      "enabled": false
+    },
+    "NoticesAPI": {
+      "enabled": true
+    },
+    "NotificationTitle": {
+      "enabled": false
+    },
+    "NotificationVolume": {
+      "enabled": false,
+      "notificationVolume": 100.0
+    },
+    "OnePingPerDM": {
+      "allowEveryone": false,
+      "allowMentions": false,
+      "alwaysPlaySound": false,
+      "channelToAffect": "both_dms",
+      "enabled": false,
+      "ignoreUsers": ""
+    },
+    "OpenInApp": {
+      "enabled": false,
+      "epic": true,
+      "itunes": true,
+      "spotify": true,
+      "steam": true,
+      "telegram": true,
+      "tidal": true,
+      "vrcx": true
+    },
+    "OpenInMpv": {
+      "enabled": false,
+      "openOnClick": false
+    },
+    "OrbolayBridge": {
+      "enabled": false,
+      "port": 6888
+    },
+    "OverrideForumDefaults": {
+      "defaultLayout": 1,
+      "defaultSortOrder": 0,
+      "enabled": false
+    },
+    "PartyMode": {
+      "enabled": false,
+      "superIntensePartyMode": 0
+    },
+    "PauseInvitesForever": {
+      "enabled": false
+    },
+    "PermissionFreeWill": {
+      "enabled": false,
+      "lockout": true,
+      "onboarding": true
+    },
+    "PermissionsViewer": {
+      "enabled": false,
+      "permissionsSortOrder": 0
+    },
+    "PetPet": {
+      "enabled": true
+    },
+    "PictureInPicture": {
+      "enabled": false,
+      "loop": true
+    },
+    "PinDMs": {
+      "canCollapseDmSection": false,
+      "dmSectionCollapsed": false,
+      "enabled": false,
+      "friendsSidebarGroupDms": true,
+      "pinOrder": 0,
+      "userBasedCategoryList": {}
+    },
+    "PinIcon": {
+      "enabled": false
+    },
+    "PingNotifications": {
+      "dms": true,
+      "enabled": false,
+      "friends": false,
+      "ignoreMuted": true,
+      "mentions": true,
+      "showInActive": false
+    },
+    "PlainFolderIcon": {
+      "enabled": false
+    },
+    "PlatformIndicators": {
+      "ConsoleIcon": "suncord",
+      "colorMobileIndicator": true,
+      "enabled": true,
+      "list": true,
+      "messages": true,
+      "profiles": true,
+      "showBots": false
+    },
+    "PlatformSpoofer": {
+      "enabled": true,
+      "platform": "desktop"
+    },
+    "PolishWording": {
+      "blockedWords": "",
+      "enabled": false,
+      "expandContractions": false,
+      "fixApostrophes": true,
+      "fixCapitalization": false,
+      "fixPunctuation": false,
+      "fixPunctuationFrequency": 100.0,
+      "quickDisable": false
+    },
+    "PreviewMessage": {
+      "enabled": false
+    },
+    "ProfileCollectionsAPI": {
+      "enabled": true
+    },
+    "ProfileSectionsAPI": {
+      "enabled": true
+    },
+    "ProfileSets": {
+      "avatarSize": 56.0,
+      "enabled": false
+    },
+    "Questify": {
+      "acknowledgedNotices": {},
+      "allowChangingDangerousSettings": false,
+      "autoCompleteQuestCombinations": [],
+      "autoCompleteQuests": false,
+      "autoCompleteQuestsSimultaneously": false,
+      "autoEnrollQuests": false,
+      "claimedSubsort": "Claimed DESC",
+      "completeVideoQuestsQuicker": false,
+      "disableAccountPanelPromo": true,
+      "disableAccountPanelQuestProgress": false,
+      "disableFriendsListPromo": true,
+      "disableMembersListPromo": true,
+      "disableOrbsAndQuestsBadges": false,
+      "disableQuestsEverything": false,
+      "disableSponsoredBanner": false,
+      "enabled": false,
+      "expiredSubsort": "Expiring DESC",
+      "hiddenQuestCombinations": [],
+      "hiddenQuestStatuses": [],
+      "hiddenQuestTerms": "",
+      "hideNonAutoCompletableQuests": false,
+      "ignoredQuestIDs": {
+        "questIDs": []
+      },
+      "ignoredSubsort": "Recent DESC",
+      "isOnQuestsPage": false,
+      "lastQuestPageFilters": {},
+      "lastQuestPageSort": "questify",
+      "makeMobileVideoQuestsDesktopCompatible": false,
+      "migrationVersion": 2,
+      "newExcludedQuestAlertSound": null,
+      "newExcludedQuestAlertVolume": 100,
+      "newQuestAlertSound": "discodo",
+      "newQuestAlertVolume": 100,
+      "notifyOnNewExcludedQuests": false,
+      "notifyOnNewQuests": true,
+      "notifyOnQuestComplete": true,
+      "preventNotificationCombinations": [],
+      "preventNotificationTerms": "",
+      "preventVideoQuestsPausing": false,
+      "questButtonBadgeColor": 2842239,
+      "questButtonBadgeCount": 0,
+      "questButtonDisplay": "always",
+      "questButtonIndicator": "both",
+      "questButtonLeftClickAction": "open-quests",
+      "questButtonMiddleClickAction": "plugin-settings",
+      "questButtonRightClickAction": "context-menu",
+      "questCompletedAlertSound": "bop_message1",
+      "questCompletedAlertVolume": 100,
+      "questFetchInterval": 2700,
+      "questOrder": [
+        "UNCLAIMED",
+        "CLAIMED",
+        "IGNORED",
+        "EXPIRED"
+      ],
+      "questTileClaimedColor": {
+        "color": 6105983,
+        "enabled": true
+      },
+      "questTileExpiredColor": {
+        "color": 2368553,
+        "enabled": true
+      },
+      "questTileGradient": "intense",
+      "questTileIgnoredColor": {
+        "color": 8334124,
+        "enabled": true
+      },
+      "questTilePreload": true,
+      "questTileUnclaimedColor": {
+        "color": 2842239,
+        "enabled": true
+      },
+      "rememberQuestPageFilters": true,
+      "rememberQuestPageSort": true,
+      "resumeInterruptedQuests": false,
+      "resumeQuestIDs": {},
+      "staggerSequentialAutoCompletes": true,
+      "unclaimedSubsort": "Expiring ASC"
+    },
+    "QuickMention": {
+      "enabled": false
+    },
+    "QuickReply": {
+      "enabled": false,
+      "ignoreBlockedAndIgnored": true,
+      "shouldMention": 2
+    },
+    "QuickThemeSwitcher": {
+      "autoRefresh": true,
+      "enabled": false,
+      "includeLocal": true,
+      "includeOnline": true,
+      "showNotifications": true,
+      "sortOrder": "alphabetical"
+    },
+    "Quoter": {
+      "enabled": false,
+      "grayscale": true,
+      "quoteFont": "M PLUS Rounded 1c",
+      "saveAsGif": false,
+      "showWatermark": false,
+      "watermark": "Made with Equicord"
+    },
+    "RPCEditor": {
+      "enabled": false
+    },
+    "RandomVoice": {
+      "Servers": "",
+      "UserAmount": 3.0,
+      "UserAmountOperation": "<",
+      "autoCamera": false,
+      "autoNavigate": false,
+      "autoStream": false,
+      "avoidAfk": false,
+      "avoidStages": false,
+      "avoidStates": false,
+      "deafen": false,
+      "enabled": false,
+      "includeStates": false,
+      "keybindEnabled": false,
+      "leaveEmpty": false,
+      "mute": false,
+      "prioritizeFriends": false,
+      "selfDeafen": false,
+      "selfMute": false,
+      "spacesLeft": 3.0,
+      "spacesLeftOperation": "<",
+      "stream": false,
+      "vcLimit": 5.0,
+      "vcLimitOperation": "<",
+      "video": false
+    },
+    "ReactErrorDecoder": {
+      "enabled": false
+    },
+    "ReactionTimestamps": {
+      "enabled": true
+    },
+    "ReadAllNotificationsButton": {
+      "compact": false,
+      "enabled": false
+    },
+    "RecentDMSwitcher": {
+      "amountOfUsers": 20.0,
+      "enabled": false,
+      "overlayMode": "row",
+      "overlayRowLength": 5.0,
+      "overlayShowAvatars": true,
+      "toastDurationMs": 600.0,
+      "visualStyle": "overlay"
+    },
+    "RelationshipNotifier": {
+      "enabled": true,
+      "friendRequestCancels": true,
+      "friends": true,
+      "groups": true,
+      "notices": true,
+      "offlineRemovals": true,
+      "roles": true,
+      "servers": true
+    },
+    "RemixRevived": {
+      "enabled": false
+    },
+    "RepeatMessages": {
+      "enabled": false
+    },
+    "ReplaceGoogleSearch": {
+      "customEngineName": null,
+      "customEngineURL": null,
+      "enabled": true,
+      "replacementEngine": "Startpage"
+    },
+    "ReplyPingControl": {
+      "alwaysPingOnReply": false,
+      "enabled": false,
+      "replyPingBlacklist": "",
+      "replyPingWhitelist": ""
+    },
+    "ReplyTimestamp": {
+      "enabled": false
+    },
+    "RevealAllSpoilers": {
+      "enabled": false
+    },
+    "ReverseImageSearch": {
+      "enabled": false
+    },
+    "ReviewDB": {
+      "enabled": false,
+      "hideBlockedUsers": true,
+      "hideTimestamps": false,
+      "notifyReviews": true,
+      "showWarning": true
+    },
+    "RichMagnetLinks": {
+      "enabled": false
+    },
+    "RichPresence": {
+      "abs_enabled": false,
+      "abs_password": "",
+      "abs_serverUrl": "",
+      "abs_username": "",
+      "enabled": false,
+      "gr_enabled": false,
+      "gr_refreshInterval": 15.0,
+      "jf_apiKey": "",
+      "jf_coverType": "series",
+      "jf_customName": "",
+      "jf_enabled": false,
+      "jf_episodeFormat": "long",
+      "jf_nameDisplay": "default",
+      "jf_overrideType": "off",
+      "jf_privacyMode": false,
+      "jf_serverUrl": "",
+      "jf_showEpisodeName": false,
+      "jf_showPausedState": true,
+      "jf_userId": "",
+      "nd_activityType": 2,
+      "nd_albumArtMode": "none",
+      "nd_clientId": "",
+      "nd_detailsString": "{song}",
+      "nd_enabled": false,
+      "nd_hideOnPause": true,
+      "nd_largeTextString": "{album}",
+      "nd_lastfmApiKey": "",
+      "nd_nameString": "Navidrome",
+      "nd_password": "",
+      "nd_refreshInterval": 10.0,
+      "nd_serverUrl": "",
+      "nd_showAlbum": true,
+      "nd_showSmallImage": false,
+      "nd_stateString": "{artist}",
+      "nd_statusDisplayType": "artist",
+      "nd_username": "",
+      "px_enabled": false,
+      "px_privacyMode": false,
+      "px_serverUrl": "",
+      "px_showCover": false,
+      "px_showEpisodeName": true,
+      "px_showPausedState": true,
+      "px_token": "",
+      "px_username": "",
+      "sfm_alwaysHideArt": false,
+      "sfm_enabled": false,
+      "sfm_hideWithExternalRPC": false,
+      "sfm_hideWithSpotify": false,
+      "sfm_missingArt": "StatsFmLogo",
+      "sfm_nameFormat": "status-name",
+      "sfm_shareSong": true,
+      "sfm_shareUsername": false,
+      "sfm_showLogo": true,
+      "sfm_statusName": "Stats.fm",
+      "sfm_useListeningStatus": true,
+      "sfm_username": "",
+      "tosu_enabled": false,
+      "tosu_privacyMode": false,
+      "tosu_serverUrl": ""
+    },
+    "RoleColorEverywhere": {
+      "chatMentions": true,
+      "colorChatMessages": false,
+      "enabled": false,
+      "memberList": true,
+      "messageSaturation": 30.0,
+      "pollResults": true,
+      "reactorsList": true,
+      "voiceUsers": true
+    },
+    "SaveFavoriteGIFs": {
+      "enabled": false,
+      "showToolboxButton": true
+    },
+    "ScheduledMessages": {
+      "checkIntervalSeconds": 10.0,
+      "enabled": false,
+      "maxMessagesPerMinute": 3.0,
+      "showNotifications": true,
+      "showPhantomMessages": true
+    },
+    "ScreenRecorder": {
+      "enabled": false
+    },
+    "SearchFix": {
+      "enabled": false
+    },
+    "SecretRingToneEnabler": {
+      "enabled": false,
+      "onlySnow": false
+    },
+    "SedEnhanced": {
+      "enabled": false,
+      "regexByDefault": false
+    },
+    "SekaiStickers": {
+      "AutoCloseModal": true,
+      "enabled": false
+    },
+    "SendTimestamps": {
+      "enabled": false,
+      "replaceMessageContents": true
+    },
+    "ServerInfo": {
+      "enabled": true,
+      "sorting": "displayname"
+    },
+    "ServerListAPI": {
+      "enabled": true
+    },
+    "ServerListIndicators": {
+      "enabled": false,
+      "mode": 2
+    },
+    "ServerSearch": {
+      "enabled": false
+    },
+    "Settings": {
+      "enabled": true,
+      "includeVencordInfoWhenCopying": true,
+      "settingsLocation": "aboveNitro"
+    },
+    "ShikiCodeblocks": {
+      "bgOpacity": 100,
+      "customTheme": null,
+      "enabled": true,
+      "ignoredLanguages": "ansi",
+      "theme": "https://cdn.jsdelivr.net/gh/shikijs/textmate-grammars-themes@bc5436518111d87ea58eb56d97b3f9bec30e6b83/packages/tm-themes/themes/dark-plus.json",
+      "tryDiscordHighlighter": "SECONDARY",
+      "tryHljs": "PRIMARY",
+      "useDevIcon": "COLOR"
+    },
+    "ShowAllMessageButtons": {
+      "enabled": false,
+      "noQuickReacts": true,
+      "noShiftDelete": true,
+      "noShiftPin": true
+    },
+    "ShowBadgesInChat": {
+      "DiscordNitroPosition": 7,
+      "DiscordProfilePosition": 6,
+      "EquicordContributorPosition": 1,
+      "EquicordDonorPosition": 0,
+      "VencordContributorPosition": 5,
+      "VencordDonorPosition": 4,
+      "enabled": false,
+      "showDiscordNitro": true,
+      "showDiscordProfile": true,
+      "showEquicordContributor": true,
+      "showEquicordDonor": true,
+      "showVencordContributor": true,
+      "showVencordDonor": true
+    },
+    "ShowConnections": {
+      "enabled": false,
+      "iconSize": 32,
+      "iconSpacing": 1,
+      "showGithubOrgs": true,
+      "showOnModal": true
+    },
+    "ShowHiddenChannels": {
+      "channelFilter": 0,
+      "channelStyle": 0,
+      "defaultAllowedUsersAndRolesDropdownState": true,
+      "enabled": true,
+      "showMode": 0
+    },
+    "ShowHiddenThings": {
+      "enabled": true,
+      "showInvitesPaused": true,
+      "showModView": true,
+      "showTimeouts": true
+    },
+    "ShowMeYourName": {
+      "alwaysAnimateEffects": false,
+      "animateEffects": false,
+      "customNameColor": "Role-25",
+      "customNameOnlyInDirectMessages": false,
+      "discriminators": true,
+      "displayNameColor": "Role-25",
+      "enabled": false,
+      "friendNameColor": "Role-25",
+      "friendNameOnlyInDirectMessages": false,
+      "gradientGlow": true,
+      "hideDefaultAtSign": false,
+      "ignoreEffects": true,
+      "ignoreFonts": false,
+      "includedNames": "{custom, friend, nick} [{display}] (@{user})",
+      "memberList": true,
+      "mentions": true,
+      "messages": true,
+      "nameSeparator": " ",
+      "nicknameColor": "Role-25",
+      "profilePopout": true,
+      "reactions": true,
+      "removeDuplicates": true,
+      "replies": true,
+      "searchAutocomplete": true,
+      "styleActiveNow": true,
+      "styleDirectMessagesList": true,
+      "styleDirectMessagesMessages": true,
+      "styleFriendsList": true,
+      "triggerNameRerender": false,
+      "truncateAllNamesWithStreamerMode": true,
+      "typingIndicator": true,
+      "usernameColor": "Role-25",
+      "voiceChannels": true
+    },
+    "ShowMessageEmbeds": {
+      "enabled": false
+    },
+    "ShowResourceChannels": {
+      "enabled": true
+    },
+    "ShowRolesInChat": {
+      "enabled": false,
+      "showBots": false,
+      "useRoleColor": true
+    },
+    "ShowSongName": {
+      "enabled": false
+    },
+    "ShowTimeoutDuration": {
+      "displayStyle": "ssalggnikool",
+      "enabled": false
+    },
+    "SidebarChat": {
+      "enabled": false,
+      "persistPopoutWindows": true,
+      "persistSidebar": true,
+      "persistedPopoutWindowIds": [],
+      "popoutAlwaysOnTop": true
+    },
+    "Signature": {
+      "contextMenu": true,
+      "enabled": false,
+      "isEnabled": true,
+      "name": "a chronic discord user",
+      "showIcon": true,
+      "textHeader": ">"
+    },
+    "SilenceUsers": {
+      "enabled": false,
+      "mutedUserIds": ""
+    },
+    "SilentMessageToggle": {
+      "autoDisable": true,
+      "enabled": true,
+      "persistState": "none"
+    },
+    "SilentTyping": {
+      "alwaysEnableInActiveVoiceChat": false,
+      "chatContextMenu": true,
+      "chatIcon": true,
+      "chatIconLeftClickAction": "channel",
+      "chatIconMiddleClickAction": "settings",
+      "chatIconRightClickAction": "global",
+      "defaultHidden": true,
+      "disabledLocations": "1385605653548236860, 1012079981695864834",
+      "enabled": false,
+      "enabledGlobally": true,
+      "enabledLocations": "",
+      "hideChatBoxTypingIndicators": false,
+      "hideDmListTypingIndicators": false,
+      "hideMembersListTypingIndicators": false,
+      "temporaryEnableThresholdDirectMessages": 0,
+      "temporaryEnableThresholdServers": 0
+    },
+    "Snowfall": {
+      "enabled": false,
+      "flakesPerSecond": 5.0,
+      "maxSize": 30.0,
+      "speed": 50.0,
+      "typeOfSnow": "text"
+    },
+    "SongLink": {
+      "enabled": true,
+      "includeMetadata": true,
+      "servicesSettings": {
+        "amazonMusic": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "amazonStore": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "anghami": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "appleMusic": {
+          "enabled": true,
+          "openInNative": true
+        },
+        "audiomack": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "audius": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "bandcamp": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "boomplay": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "deezer": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "google": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "googleMusic": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "itunes": {
+          "enabled": true,
+          "openInNative": true
+        },
+        "napster": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "pandora": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "soundcloud": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "spinrilla": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "spotify": {
+          "enabled": true,
+          "openInNative": true
+        },
+        "tidal": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "yandex": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "youtube": {
+          "enabled": true,
+          "openInNative": false
+        },
+        "youtubeMusic": {
+          "enabled": true,
+          "openInNative": false
+        }
+      },
+      "userCountry": "US"
+    },
+    "SongSpotlight": {
+      "collapseSongList": false,
+      "enabled": false,
+      "previewVolume": 100.0,
+      "profileSongsLimit": 6.0
+    },
+    "SortFriends": {
+      "enabled": false,
+      "showDates": false
+    },
+    "SplitLargeMessages": {
+      "enabled": true,
+      "maxLength": 0,
+      "sendDelay": 1.0,
+      "slowmodeMax": 5.0,
+      "splitInSlowmode": false,
+      "splitMode": "newlines"
+    },
+    "SpotifyActivityToggle": {
+      "enabled": true,
+      "location": "PANEL"
+    },
+    "SpotifyCrack": {
+      "enabled": true,
+      "keepSpotifyActivityOnIdle": false,
+      "noSpotifyAutoPause": true
+    },
+    "SpotifyShareCommands": {
+      "enabled": false
+    },
+    "StartupTimings": {
+      "enabled": false
+    },
+    "StatusPresets": {
+      "StatusPresets": {},
+      "enabled": false
+    },
+    "StatusWhileActive": {
+      "enabled": false,
+      "statusToSet": "dnd"
+    },
+    "SteamStatusSync": {
+      "dndStatus": "none",
+      "enabled": false,
+      "goInvisibleIfActivityIsHidden": false,
+      "idleStatus": "away",
+      "invisibleStatus": "invisible",
+      "onlineStatus": "online"
+    },
+    "StickerBlocker": {
+      "blockedStickers": "",
+      "enabled": false,
+      "showButton": true,
+      "showGif": true,
+      "showMessage": false
+    },
+    "StickerPaste": {
+      "enabled": false
+    },
+    "StopAutoUnread": {
+      "enabled": false
+    },
+    "Streaks": {
+      "bronzeColor": "#b08d57",
+      "defaultColor": "#f59e0b",
+      "diamondColor": "#f7409c",
+      "eliteColor": "#9b39fe",
+      "enabled": false,
+      "goldColor": "#f75340",
+      "platinumColor": "#856bfe",
+      "showOnSelf": false,
+      "showOutsideDMs": true,
+      "silverColor": "#f57b0b"
+    },
+    "StreamerModeOn": {
+      "enabled": false
+    },
+    "StreamingCodecDisabler": {
+      "disableAv1Codec": false,
+      "disableH264Codec": false,
+      "disableH265Codec": false,
+      "disableVP8Codec": false,
+      "disableVP9Codec": false,
+      "enabled": false
+    },
+    "SuperReactionTweaks": {
+      "enabled": false,
+      "superReactByDefault": true,
+      "superReactionPlayingLimit": 20.0,
+      "unlimitedSuperReactionPlaying": false
+    },
+    "SupportHelper": {
+      "enabled": true
+    },
+    "SurfaceClassesAPI": {
+      "enabled": true
+    },
+    "TalkInReverse": {
+      "enabled": false
+    },
+    "TextReplace": {
+      "enabled": false
+    },
+    "ThemeAttributes": {
+      "enabled": false
+    },
+    "ThemeLibrary": {
+      "enabled": false,
+      "hideWarningCard": false
+    },
+    "TidalEmbeds": {
+      "enabled": false
+    },
+    "Timezones": {
+      "askedTimezone": false,
+      "databaseUrl": "https://timezone.creations.works",
+      "enabled": false,
+      "preferDatabaseOverLocal": true,
+      "recipientTimezoneInDms": false,
+      "showLocalTimezone": false,
+      "showMessageHeaderTime": true,
+      "showOwnTimezone": true,
+      "showProfileTime": true,
+      "showTimezoneInfo": true,
+      "twentyFourHourFormat": false,
+      "useDatabase": true
+    },
+    "Title": {
+      "enabled": false,
+      "title": "Equicord"
+    },
+    "ToastNotifications": {
+      "directMessages": true,
+      "disableInStreamerMode": true,
+      "enabled": false,
+      "friendServerNotifications": true,
+      "groupMessages": true,
+      "ignoreUsers": "",
+      "maxNotifications": 3.0,
+      "notifyFor": "",
+      "opacity": 100.0,
+      "position": "bottom-left",
+      "respectDoNotDisturb": false,
+      "timeout": 5.0
+    },
+    "ToggleVideoBind": {
+      "enabled": false,
+      "keyBind": "KeyX",
+      "reqAlt": false,
+      "reqCtrl": true,
+      "reqShift": true
+    },
+    "ToneIndicators": {
+      "customIndicators": "",
+      "enabled": false,
+      "prefix": "/"
+    },
+    "Translate": {
+      "autoTranslate": false,
+      "deeplApiKey": "",
+      "enabled": false,
+      "kagiSession": "",
+      "receivedInput": "auto",
+      "receivedOutput": "en",
+      "sentInput": "auto",
+      "sentOutput": "en",
+      "service": "google",
+      "showAutoTranslateTooltip": true
+    },
+    "Translate+": {
+      "enabled": false,
+      "shavian": true,
+      "sitelen": true,
+      "target": "en",
+      "toki": true
+    },
+    "TriviaAI": {
+      "apiKey": "",
+      "context": 0,
+      "enabled": false,
+      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "maxTokens": 500,
+      "mode": "chatbar",
+      "model": "google/gemini-3-flash-preview",
+      "passMessageAuthorName": true,
+      "sendImagesAsBase64": false,
+      "supportImages": true,
+      "systemPrompt": "You are a helpful assistant who answers questions for the user in a concise and short way while using the least amount of words and punctuation.\nCurrent user: {current_user}\nCurrent time: {current_time}",
+      "treatSelfAsAssistant": false
+    },
+    "TypingIndicator": {
+      "enabled": false,
+      "includeBlockedUsers": false,
+      "includeCurrentChannel": true,
+      "includeIgnoredUsers": false,
+      "includeMutedChannels": false,
+      "indicatorMode": 3
+    },
+    "TypingTweaks": {
+      "alternativeFormatting": true,
+      "amITyping": false,
+      "enabled": false,
+      "showAvatars": true,
+      "showRoleColors": true
+    },
+    "USRBG": {
+      "enabled": false,
+      "nitroFirst": true,
+      "voiceBackground": true
+    },
+    "Unindent": {
+      "enabled": false
+    },
+    "UnitConverter": {
+      "enabled": false,
+      "myUnits": "imperial"
+    },
+    "UniversalMention": {
+      "enabled": false,
+      "globalMention": false,
+      "onlyDMUsers": false
+    },
+    "UnlimitedAccounts": {
+      "enabled": false,
+      "maxAccounts": 0
+    },
+    "UnlockedAvatarZoom": {
+      "enabled": false,
+      "zoomMultiplier": 4.0
+    },
+    "UnreadCountBadge": {
+      "enabled": false,
+      "notificationCountLimit": false,
+      "showOnMutedChannels": false
+    },
+    "UnsuppressEmbeds": {
+      "enabled": false
+    },
+    "UrlHighlighter": {
+      "boldUrls": false,
+      "enabled": false,
+      "highlightEmbeds": false,
+      "patterns": []
+    },
+    "UserAreaAPI": {
+      "enabled": true
+    },
+    "UserMessagesPronouns": {
+      "enabled": false,
+      "pronounsFormat": "LOWERCASE",
+      "showSelf": true
+    },
+    "UserPFP": {
+      "databaseSource": "https://userpfp.github.io/UserPFP/source/data.json",
+      "enabled": false,
+      "overrideServerAvatars": true,
+      "preferNitro": true
+    },
+    "UserSettingsAPI": {
+      "enabled": true
+    },
+    "UserVoiceShow": {
+      "enabled": true,
+      "showInMemberList": true,
+      "showInMessages": true,
+      "showInUserProfileModal": true
+    },
+    "UserpluginInstaller": {
+      "allowlistedChannels": null,
+      "enabled": false,
+      "neverNotifyForPlugins": "",
+      "notifyIfUpdate": true
+    },
+    "VCPanelSettings": {
+      "camera": false,
+      "enabled": false,
+      "inputDevice": true,
+      "inputVolume": true,
+      "outputDevice": true,
+      "outputVolume": true,
+      "showInputDeviceHeader": false,
+      "showInputVolumeHeader": true,
+      "showOutputDeviceHeader": false,
+      "showOutputVolumeHeader": true,
+      "showVideoDeviceHeader": false,
+      "uncollapseSettingsByDefault": false
+    },
+    "ValidReply": {
+      "enabled": true
+    },
+    "ValidUser": {
+      "enabled": false
+    },
+    "VcNarrator": {
+      "deafenMessage": "{{USER}} deafened",
+      "enabled": false,
+      "joinMessage": "{{USER}} joined",
+      "latinOnly": false,
+      "leaveMessage": "{{USER}} left",
+      "moveMessage": "{{USER}} moved to {{CHANNEL}}",
+      "muteMessage": "{{USER}} muted",
+      "rate": 1.0,
+      "sayOwnName": false,
+      "undeafenMessage": "{{USER}} undeafened",
+      "unmuteMessage": "{{USER}} unmuted",
+      "volume": 1.0
+    },
+    "VesktopPatches": {
+      "enabled": false
+    },
+    "ViewIcons": {
+      "enabled": true,
+      "format": "webp",
+      "imgSize": "1024"
+    },
+    "ViewRaw": {
+      "clickMethod": "Left",
+      "enabled": false,
+      "messageContextMenu": false,
+      "sortKeys": true,
+      "stripSensitiveData": true
+    },
+    "VoiceButtons": {
+      "buttonPosition": "left",
+      "disableVideo": true,
+      "enabled": false,
+      "muteSoundboard": true,
+      "serverSelf": false,
+      "showButtonsSelf": "display",
+      "showChatButton": true,
+      "showDeafenButton": true,
+      "showMuteButton": true,
+      "useServer": false,
+      "whichNameToShow": "both"
+    },
+    "VoiceChannelLog": {
+      "enabled": true,
+      "ignoreBlockedUsers": false,
+      "logActivity": true,
+      "logJoinLeave": true,
+      "logMuteDeafen": true,
+      "logSoundboard": true,
+      "logStream": true,
+      "logVideo": true,
+      "soundboardFileType": ".ogg",
+      "soundboardVolume": 0.5
+    },
+    "VoiceChatDoubleClick": {
+      "enabled": true
+    },
+    "VoiceChatUtilities": {
+      "enabled": true,
+      "waitAfter": 5,
+      "waitSeconds": 2
+    },
+    "VoiceDownload": {
+      "enabled": true
+    },
+    "VoiceJoinMessages": {
+      "allowedFriends": "",
+      "enabled": false,
+      "friendDirectMessages": true,
+      "friendDirectMessagesSelf": false,
+      "friendDirectMessagesShowMemberCount": false,
+      "friendDirectMessagesShowMembers": true,
+      "friendDirectMessagesSilent": false,
+      "ignoreBlockedUsers": true,
+      "ignoredFriends": ""
+    },
+    "VoiceMessageTranscriber": {
+      "embed": false,
+      "enabled": false,
+      "maintainHorizontal": false,
+      "quantized": true,
+      "selectedModel": "onnx-community/whisper-base",
+      "useGpu": true
+    },
+    "VoiceMessages": {
+      "echoCancellation": true,
+      "enabled": true,
+      "noiseSuppression": true
+    },
+    "VoiceMessagesInBackground": {
+      "enabled": true
+    },
+    "VoiceRejoin": {
+      "applyOnlyToDms": false,
+      "enabled": false,
+      "preventReconnectIfCallEnded": "both",
+      "rejoinDelay": 2.0,
+      "rejoinTimeout": 30.0
+    },
+    "VoiceStats": {
+      "enabled": true
+    },
+    "VolumeBooster": {
+      "enabled": true,
+      "multiplier": 4
+    },
+    "WaitForSlot": {
+      "autoJoin": false,
+      "enabled": true,
+      "notificationSound": true
+    },
+    "WebContextMenus": {
+      "addBack": false,
+      "enabled": true
+    },
+    "WebKeybinds": {
+      "enabled": false,
+      "overrideCommonKeybinds": false,
+      "showNavigationButtons": true
+    },
+    "WebPWA": {
+      "enabled": false
+    },
+    "WebRichPresence": {
+      "enabled": false
+    },
+    "WebScreenShare": {
+      "contentHint": "motion",
+      "enabled": false
+    },
+    "WebScreenShareFixes": {
+      "betterCodecs": false,
+      "enabled": true
+    },
+    "WebpackTarball": {
+      "enabled": false,
+      "patched": true
+    },
+    "WhitelistedEmojis": {
+      "defaultEmojis": true,
+      "disableToasts": false,
+      "enabled": false,
+      "serverEmojis": true
+    },
+    "WhoReacted": {
+      "clickableAvatars": true,
+      "disableReadOnlyChannels": false,
+      "enabled": false,
+      "reactionLimit": 8.0,
+      "reactorLimit": 0
+    },
+    "WhosWatching": {
+      "enabled": false,
+      "showPanel": true
+    },
+    "WigglyText": {
+      "enabled": false,
+      "intensity": 4.0
+    },
+    "WriteUpperCase": {
+      "blockedWords": "http, https, ok",
+      "enabled": false
+    },
+    "XSOverlay": {
+      "botNotifications": false,
+      "callNotifications": true,
+      "channelPingColor": "#8a2be2",
+      "dmNotifications": true,
+      "enabled": false,
+      "groupDmNotifications": true,
+      "lengthBasedTimeout": true,
+      "opacity": 1.0,
+      "pingColor": "#7289da",
+      "preferUDP": false,
+      "serverNotifications": true,
+      "soundPath": "default",
+      "timeout": 3,
+      "volume": 0.2,
+      "webSocketPort": 42070
+    },
+    "ZipPreview": {
+      "enabled": true
+    }
+  },
+  "themeLinks": [],
+  "transparent": false,
+  "uiElements": {
+    "chatBarButtons": {},
+    "messagePopoverButtons": {}
+  },
+  "useQuickCss": true
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "mcp": {
+    "searxng": {
+      "command": [
+        "mcp-searxng"
+      ],
+      "enabled": true,
+      "environment": {
+        "SEARXNG_URL": "http://127.0.0.1:8888"
+      },
+      "type": "local"
+    }
+  },
+  "model": "ollama/qwen3.8:27b",
+  "provider": {
+    "ollama": {
+      "models": {
+        "qwen3.6:27b-coding": {
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "name": "qwen3.6:27b-coding",
+          "tools": true
+        },
+        "qwen3.6:35b-a3b-coding": {
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "name": "qwen3.6:35b-a3b-coding",
+          "tools": true
+        },
+        "qwen3.8:27b": {
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "name": "qwen3.8:27b",
+          "tools": true
+        }
+      },
+      "name": "Ollama (local)",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      }
+    }
+  },
+  "share": "disabled",
+  "small_model": "ollama/qwen3.8:27b"
+}

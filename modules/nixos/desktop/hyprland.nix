@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 
-# the desktop; config lives in home-manager (desktop/hyprland). The module
+# the desktop; its config is dotfiles/hyprland, stowed into ~. The module
 # brings the portal (xdph), polkit and the session file.
 {
   programs.hyprland =
@@ -9,7 +9,7 @@
     xwayland.enable = true;
   };
 
-  # hide hyprland-uwsm.desktop, hm runs the session
+  # hide hyprland-uwsm.desktop, hyprland.lua runs the session
   environment.sessionVariables.XDG_DATA_DIRS = lib.mkBefore
   [
     "${pkgs.writeTextDir "share/wayland-sessions/hyprland-uwsm.desktop" ''
@@ -20,7 +20,7 @@
     ''}/share"
   ];
 
-  # other hypr tools; the daemons run from home-manager
+  # other hypr tools; the daemons are user units (dotfiles/services)
   environment.systemPackages =
   [
     pkgs.hyprpicker

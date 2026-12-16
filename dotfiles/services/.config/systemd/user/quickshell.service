@@ -1,0 +1,11 @@
+[Install]
+WantedBy=graphical-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec quickshell --config haku'
+Restart=on-failure
+
+[Unit]
+After=graphical-session.target
+Description=quickshell
+Documentation=https://quickshell.outfoxxed.me/docs/

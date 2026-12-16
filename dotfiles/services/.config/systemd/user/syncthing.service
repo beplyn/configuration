@@ -1,0 +1,24 @@
+[Install]
+WantedBy=default.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec syncthing serve --no-browser --no-restart --no-upgrade '\''--gui-address=127.0.0.1:8384'\'''
+LockPersonality=true
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+PrivateUsers=true
+Restart=on-failure
+RestartForceExitStatus=3
+RestartForceExitStatus=4
+RestrictNamespaces=true
+SuccessExitStatus=3
+SuccessExitStatus=4
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Unit]
+After=network.target
+Description=Syncthing - Open Source Continuous File Synchronization
+Documentation=man:syncthing(1)
+StartLimitBurst=4
+StartLimitIntervalSec=60

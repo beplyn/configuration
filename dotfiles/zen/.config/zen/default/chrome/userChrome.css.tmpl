@@ -1,0 +1,137 @@
+/* Catppuccin Mocha Mauve userChrome.css*/
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zen-colors-primary: @mantle@ !important;
+    --zen-primary-color: @accent@ !important;
+    --zen-colors-secondary: @mantle@ !important;
+    --zen-colors-tertiary: @shade@ !important;
+    --zen-colors-border: @accent@ !important;
+    --toolbarbutton-icon-fill: @accent@ !important;
+    --lwt-text-color: @foreground@ !important;
+    --toolbar-field-color: @foreground@ !important;
+    --tab-selected-textcolor: rgb(204, 190, 246) !important;
+    --toolbar-field-focus-color: @foreground@ !important;
+    --toolbar-color: @foreground@ !important;
+    --newtab-text-primary-color: @foreground@ !important;
+    --arrowpanel-color: @foreground@ !important;
+    --arrowpanel-background: @background@ !important;
+    --sidebar-text-color: @foreground@ !important;
+    --lwt-sidebar-text-color: @foreground@ !important;
+    --lwt-sidebar-background-color: @crust@ !important;
+    --toolbar-bgcolor: @mantle@ !important;
+    --newtab-background-color: @background@ !important;
+    --zen-themed-toolbar-bg: @shade@ !important;
+    --zen-main-browser-background: @shade@ !important;
+    --toolbox-bgcolor-inactive: @shade@ !important;
+  }
+
+  #permissions-granted-icon {
+    color: @shade@ !important;
+  }
+
+  .sidebar-placesTree {
+    background-color: @background@ !important;
+  }
+
+  #zen-workspaces-button {
+    background-color: @background@ !important;
+  }
+
+  #TabsToolbar {
+    background-color: @shade@ !important;
+  }
+
+  .urlbar-background {
+    background-color: @background@ !important;
+  }
+
+  .content-shortcuts {
+    background-color: @background@ !important;
+    border-color: @accent@ !important;
+  }
+
+  .urlbarView-url {
+    color: @accent@ !important;
+  }
+
+  #zenEditBookmarkPanelFaviconContainer {
+    background: @crust@ !important;
+  }
+
+  #zen-media-controls-toolbar {
+    & #zen-media-progress-bar {
+      &::-moz-range-track {
+        background: @mantle@ !important;
+      }
+    }
+  }
+
+  toolbar .toolbarbutton-1 {
+    &:not([disabled]) {
+      &:is([open], [checked])
+        > :is(
+          .toolbarbutton-icon,
+          .toolbarbutton-text,
+          .toolbarbutton-badge-stack
+        ) {
+        fill: @crust@;
+      }
+    }
+  }
+
+  .identity-color-blue {
+    --identity-tab-color: @blue@ !important;
+    --identity-icon-color: @blue@ !important;
+  }
+
+  .identity-color-turquoise {
+    --identity-tab-color: @cyan@ !important;
+    --identity-icon-color: @cyan@ !important;
+  }
+
+  .identity-color-green {
+    --identity-tab-color: @green@ !important;
+    --identity-icon-color: @green@ !important;
+  }
+
+  .identity-color-yellow {
+    --identity-tab-color: @yellow@ !important;
+    --identity-icon-color: @yellow@ !important;
+  }
+
+  .identity-color-orange {
+    --identity-tab-color: @orange@ !important;
+    --identity-icon-color: @orange@ !important;
+  }
+
+  .identity-color-red {
+    --identity-tab-color: @red@ !important;
+    --identity-icon-color: @red@ !important;
+  }
+
+  .identity-color-pink {
+    --identity-tab-color: @pink@ !important;
+    --identity-icon-color: @pink@ !important;
+  }
+
+  .identity-color-purple {
+    --identity-tab-color: @accent@ !important;
+    --identity-icon-color: @accent@ !important;
+  }
+
+  hbox#titlebar {
+    background-color: @shade@ !important;
+  }
+
+  #zen-appcontent-navbar-container {
+    background-color: @shade@ !important;
+  }
+}
+/* on top of catppuccin/zen-browser: upstream literals the recolouring can't reach */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tab-selected-textcolor: color-mix(in srgb, @accent@ 60%, @foreground@) !important;
+  }
+}

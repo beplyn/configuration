@@ -1,0 +1,54 @@
+-- See https://wiki.hypr.land/Configuring/Start/
+
+-- plugins built for this Hyprland: NixOS points HYPR_PLUGIN_DIR at them
+local plugin_dir = os.getenv("HYPR_PLUGIN_DIR")
+if plugin_dir then
+    hl.plugin.load(plugin_dir .. "/libhyprfocus.so")
+    hl.plugin.load(plugin_dir .. "/libborders-plus-plus.so")
+end
+
+-- the haku modules next to this file
+local config_home = os.getenv("XDG_CONFIG_HOME") or "@home@/.config"
+package.path = config_home .. "/hypr/?.lua;" .. config_home .. "/hypr/?/init.lua;" .. package.path
+require("haku.binds")
+require("haku.look")
+require("haku.plugins")
+require("haku.rules")
+require("haku.session")
+require("haku.workspaces")
+-- settings.config
+hl.config({
+  ["decoration"] = {
+    ["shadow"] = {
+      ["color"] = "rgba(@background:hex@99)"
+    }
+  },
+  ["general"] = {
+    ["col.active_border"] = "rgb(@blue:hex@)",
+    ["col.inactive_border"] = "rgb(@muted:hex@)"
+  },
+  ["group"] = {
+    ["col.border_active"] = "rgb(@blue:hex@)",
+    ["col.border_inactive"] = "rgb(@muted:hex@)",
+    ["col.border_locked_active"] = "rgb(@cyan:hex@)",
+    ["groupbar"] = {
+      ["col.active"] = "rgb(@blue:hex@)",
+      ["col.inactive"] = "rgb(@muted:hex@)",
+      ["text_color"] = "rgb(@foreground:hex@)"
+    }
+  },
+  ["misc"] = {
+    ["background_color"] = "rgb(@background:hex@)"
+  }
+})
+
+-- startup
+hl.on("hyprland.start", function()
+  hl.exec_cmd("dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user stop graphical-session.target && systemctl --user reset-failed && systemctl --user start hyprland-session.target && session-watch && startup-timing &")
+end)
+
+-- shutdown
+hl.on("hyprland.shutdown", function()
+  os.execute("systemctl --user stop hyprland-session.target && sleep 0.1")
+end)
+

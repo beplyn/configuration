@@ -1,0 +1,222 @@
+# The user's programs, in users.users.<name>.packages; their config is the stowed dotfiles/
+# (docs/dotfiles.md). The flake's packages.<system>.desktop and .headless are these same lists,
+# for `nix profile` on another OS.
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  subst,
+  username,
+  headless,
+  themeName,
+  themeTable,
+  ...
+}:
+
+let
+  gaming = config.gaming.enable or false;
+  llm = config.llm;
+  unfree = config.unfree.enable;
+
+  browsers = import ../../../packages/browsers.nix { inherit inputs lib pkgs; };
+
+  assets = import ../../../packages/assets.nix
+  {
+    inherit gaming headless inputs lib pkgs;
+    inherit (browsers) sine;
+  };
+
+  nvim = import ../../../packages/nvim/package.nix
+  {
+    inherit inputs pkgs subst;
+    host =
+    {
+      name = config.networking.hostName;
+      theme = themeName;
+      palette = config.themes.palette;
+      base16 = lib.filterAttrs (n: _: builtins.match "base0[0-9A-F]" n != null)
+        config.lib.stylix.colors.withHashtag;
+      font =
+      {
+        inherit (config.stylix.fonts.monospace) name;
+        size = config.stylix.fonts.sizes.terminal;
+      };
+      inherit llm unfree;
+      ollamaPort = config.services.ollama.port;
+    };
+  };
+
+  # cowsay and cowthink roll a random cow every time
+  cowsay = pkgs.symlinkJoin
+  {
+    name = "cowsay-random";
+    paths = [ pkgs.cowsay ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      for b in cowsay cowthink; do
+        wrapProgram "$out/bin/$b" --add-flags -r
+      done
+    '';
+  };
+
+  openclaw = pkgs.symlinkJoin
+  {
+    name = "openclaw-nix-mode";
+    paths = [ pkgs.openclaw ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      for b in $out/bin/*; do
+        wrapProgram $b --set OPENCLAW_NIX_MODE 1
+      done
+    '';
+  };
+
+  # SVG cursors, sharp at any scale, for Hyprland; the xcursor theme is for everything else
+  bibataHyprcursor = pkgs.stdenvNoCC.mkDerivation
+  {
+    pname = "bibata-hyprcursor";
+    version = "1.1";
+    src = pkgs.fetchzip
+    {
+      url = "https://github.com/LOSEARDES77/Bibata-Cursor-hyprcursor/releases/download/v1.1/hypr_Bibata-Modern-Classic.tar.gz";
+      hash = "sha256-bR7Op9gtadeVt4ohqkkfK3QqD8iA0kcNwWEdEoZjPKU=";
+      stripRoot = false;
+    };
+    installPhase = ''
+      mkdir -p $out/share/icons/Bibata-Modern-Classic
+      cp -r manifest.hl hyprcursors $out/share/icons/Bibata-Modern-Classic/
+    '';
+  };
+
+  # every machine: the shell and its tools
+  cli = with pkgs;
+  [
+    # the dotfiles: stow links them, `theme` (python) renders them
+    stow
+    python3
+    assets
+
+    atuin
+    bat
+    btop
+    eza
+    fastfetch
+    fd
+    fzf
+    git
+    gnupg
+    gpg-tui
+    jujutsu
+    k9s
+    lazygit
+    lazyjournal
+    lazyssh
+    netspd
+    ripgrep
+    tmux
+    (yazi.override { extraPackages = [ glow lazygit ouch starship wl-clipboard ]; })
+
+    _7zz
+    curl
+    nix-output-monitor
+    unzip
+    zip
+  ]
+  ++ lib.optionals unfree [ claude-code antigravity-cli ]
+  ++ lib.optionals llm.enable [ openclaw opencode ];
+
+  toys = with pkgs;
+  [
+    sl lolcat toilet figlet cowsay ponysay fortune cmatrix pipes-rs asciiquarium-transparent cbonsai
+    nyancat genact lavat tty-clock terminal-parrot globe-cli neo boxes dotacat gti krabby cfonts bb
+    # games
+    bastet nsnake moon-buggy ninvaders _2048-in-terminal nudoku tty-solitaire ttyper
+  ];
+
+  desktop = with pkgs;
+  [
+    nvim
+
+    # more tools
+    ouch pigz hyperfine tokei license-generator tree-sitter onefetch serie glow tldr bottom cava
+
+    # toolchains
+    gcc gnumake cmake ninja gdb clang-tools ghc cabal-install cargo rustc zig go dotnet-sdk_10
+
+    # the session: Hyprland's daemons, the bar and the shell
+    waybar quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprlauncher hyprshade
+    pyprland cliphist wl-clipboard wl-clip-persist bibataHyprcursor lutgen
+    (import ../../../packages/haku-calendar.nix { inherit pkgs; })
+
+    # what the scripts in ~/.local/bin call
+    wl-screenrec pulseaudio libnotify jq procps socat imagemagick grim slurp wayfreeze satty
+    xdg-utils rsync openssh gawk file iproute2 crudini
+
+    # look: GTK, icons, cursors (Qt is the qt module below)
+    adw-gtk3 bibata-cursors
+    (papirus-icon-theme.override { color = themeTable.${themeName}.folder; })
+
+    # apps
+    browsers.zen
+    browsers.librewolf
+    kitty
+    wezterm
+    equibop
+    telegram-desktop
+    dino
+    protonmail-desktop
+    cliamp
+    mpv
+    zathura
+    loupe
+    file-roller
+    libreoffice
+    hunspell
+    hunspellDicts.en_GB-ise
+    hunspellDicts.hu_HU
+    syncthing
+    syncthingtray
+    quickemu
+    quickgui
+    spice-gtk
+    virt-viewer
+  ]
+  ++ toys
+  ++ lib.optionals gaming [ prismlauncher ];
+
+  # Hyprland's plugins, built for this Hyprland; hyprland.lua loads them from HYPR_PLUGIN_DIR
+  hyprPlugins = pkgs.symlinkJoin
+  {
+    name = "hyprland-plugins";
+    paths = with pkgs.hyprlandPlugins;
+    [
+      # hyprtasking: off until it builds against Hyprland 0.57 (raybbian/hyprtasking#140)
+      hyprfocus
+      borders-plus-plus
+    ];
+  };
+in
+{
+  options.userPackages = lib.mkOption
+  {
+    type = lib.types.listOf lib.types.package;
+    readOnly = true;
+    description = "The user's programs on this machine (also the flake's packages for nix profile).";
+  };
+
+  config = lib.mkMerge
+  [
+    {
+      userPackages = cli ++ lib.optionals (!headless) desktop;
+      users.users.${username}.packages = config.userPackages;
+    }
+    (lib.mkIf (!headless)
+    {
+      environment.sessionVariables.HYPR_PLUGIN_DIR = "${hyprPlugins}/lib";
+      # Stylix turns on qt5ct but looks its style up under "qt5ct", not "qtct", and gets none;
+      # Kvantum is what dotfiles/qt configures
+      qt.style = lib.mkForce "kvantum";
+    })
+  ];
+}

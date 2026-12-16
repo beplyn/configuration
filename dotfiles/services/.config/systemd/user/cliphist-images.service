@@ -1,0 +1,12 @@
+[Install]
+WantedBy=graphical-session.target
+
+[Service]
+ExecStart=/bin/sh -lc 'exec wl-paste --type image --watch cliphist -max-items 250 store'
+Restart=on-failure
+Type=simple
+
+[Unit]
+After=graphical-session.target
+Description=Clipboard management daemon - images
+PartOf=graphical-session.target
