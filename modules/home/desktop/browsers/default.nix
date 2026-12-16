@@ -65,8 +65,6 @@ let
     "browser.download.useDownloadDir" = false;
   };
 
-  # Floorp's homepage and new tab, in stylix colours
-  floorpHome = "file://" + pkgs.writeText "home.html" (theme.override ./floorp/home.html);
 
   # DuckDuckGo, Startpage and nixpkgs; the browser's other built-ins hidden by id
   search = engines:
@@ -110,13 +108,13 @@ let
     Uni = { id = 7; color = "blue"; icon = "fence"; };
     Personal = { id = 8; color = "yellow"; icon = "fingerprint"; };
   };
-  # Zen spaces = Floorp workspaces; glyph is the Floorp icon
+  # Zen spaces
   spaces =
   {
-    General = { id = "aaf6f51b-594d-4668-b351-774385971671"; position = 1000; icon = "🏠"; glyph = "compass"; };
-    Uni = { id = "ee7e508a-3519-45fa-bbcf-d616a7d6a558"; position = 2000; icon = "📚"; glyph = "book"; container = 7; };
-    HomeLab = { id = "0a6214cd-b40f-4c10-9be5-c46030ec2aca"; position = 3000; icon = "🖥️"; glyph = "network"; container = 6; };
-    Personal = { id = "bc2cccc5-0432-4574-9546-50b9f00f92f7"; position = 4000; icon = "📎"; glyph = "user"; container = 8; };
+    General = { id = "aaf6f51b-594d-4668-b351-774385971671"; position = 1000; icon = "🏠"; };
+    Uni = { id = "ee7e508a-3519-45fa-bbcf-d616a7d6a558"; position = 2000; icon = "📚"; container = 7; };
+    HomeLab = { id = "0a6214cd-b40f-4c10-9be5-c46030ec2aca"; position = 3000; icon = "🖥️"; container = 6; };
+    Personal = { id = "bc2cccc5-0432-4574-9546-50b9f00f92f7"; position = 4000; icon = "📎"; container = 8; };
   };
 
   extensions =
@@ -161,7 +159,6 @@ in
   [
     inputs.zen-browser.homeModules.beta
     ./sine.nix
-    ./tor.nix
   ];
 
   # Zen: default browser
@@ -182,7 +179,7 @@ in
       inherit containers;
       # rewrites zen-sessions.jsonlz4, close Zen before switching
       spacesForce = true;
-      spaces = lib.mapAttrs (_: space: removeAttrs space [ "glyph" ]) spaces;
+      inherit spaces;
       settings = settings //
       {
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -201,150 +198,6 @@ in
     # own userChrome/userContent above
     enableCss = false;
   };
-
-  # Floorp: made to look like Zen, same containers and spaces
-  programs.floorp =
-  {
-    enable = true;
-    # wrapped with the flake's own nixpkgs (its glibc), and the session's
-    # LD_LIBRARY_PATH dropped, else Floorp fails to load
-    package =
-    let
-      system = pkgs.stdenv.hostPlatform.system;
-      fpkgs = inputs.floorp.inputs.nixpkgs.legacyPackages.${system};
-    in
-    (fpkgs.wrapFirefox inputs.floorp.packages.${system}.default.unwrapped
-    {
-      pname = "floorp-bin";
-      extraPolicies = policies;
-      extraPrefsFiles = [ (pkgs.writeText "newtab.js" (subst { home = floorpHome; } (builtins.readFile ./floorp/newtab.js))) ];
-    }).overrideAttrs (old:
-    {
-      makeWrapperArgs = [ "--unset" "LD_LIBRARY_PATH" ] ++ old.makeWrapperArgs;
-      # newtab.js needs chrome access
-      buildCommand = old.buildCommand + ''
-        echo 'pref("general.config.sandbox_enabled", false);' >> $out/lib/floorp-bin*/defaults/pref/autoconfig.js
-      '';
-    });
-    profiles.default =
-    {
-      id = 0;
-      isDefault = true;
-      inherit extensions containers;
-      containersForce = true;
-      search = search (hidden [ "google" "bing" "perplexity" "wikipedia" ]);
-      settings = settings //
-      {
-        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-
-        # Firefox's vertical tabs, always open
-        "sidebar.revamp" = true;
-        "sidebar.verticalTabs" = true;
-        "sidebar.visibility" = "always-show";
-        "sidebar.main.tools" = "bookmarks,history";
-        "sidebar.verticalTabs.dragToPinPromo.dismissed" = true;
-        "browser.toolbars.bookmarks.visibility" = "never";
-        "browser.shell.checkDefaultBrowser" = false;
-        "browser.startup.homepage" = floorpHome;
-        "floorp.newtab.overrides.newtaburl" = floorpHome;
-
-        # the tab strip is hidden, so workspaces go on the nav bar
-        "browser.uiCustomization.state" =
-          let
-            # addon id -> its toolbar button
-            widget = slug: lib.toLower (lib.replaceStrings [ "{" "}" "@" "." ] [ "_" "_" "_" "_" ] addons.${slug}) + "-browser-action";
-          in
-          builtins.toJSON
-          {
-            placements =
-            {
-              nav-bar =
-              [
-                "back-button" "forward-button" "stop-reload-button" "workspaces-toolbar-button"
-                "urlbar-container" "vertical-spacer" "zen-mode-button" "unified-extensions-button"
-              ] ++ map widget pinned;
-              unified-extensions-area = map widget (lib.subtractLists pinned (lib.attrNames addons));
-              TabsToolbar = [ ];
-              vertical-tabs = [ "tabbrowser-tabs" ];
-              toolbar-menubar = [ "menubar-items" ];
-              PersonalToolbar = [ "personal-bookmarks" ];
-              nora-statusbar = [ "screenshot-button" "fullscreen-button" "status-text" ];
-              widget-overflow-fixed-list = [ ];
-            };
-            # marked seen, else Floorp adds them back
-            seen =
-            [
-              "developer-button" "profile-manager-button" "undo-closed-tab" "ai-window-toggle"
-              "smartwindow-group-tabs-button" "reset-pbm-toolbar-button" "ipprotection-button"
-              "zen-mode-button" "workspaces-toolbar-button"
-            ] ++ map widget (lib.attrNames addons);
-            currentVersion = 28;
-            newElementCount = 0;
-          };
-
-        # merged over Floorp's defaults; Proton base, the look is userChrome
-        "floorp.design.configs" = builtins.toJSON
-        {
-          globalConfigs = { userInterface = "proton"; faviconColor = false; appliedUserJs = ""; };
-          tabbar = { tabbarStyle = "vertical"; tabbarPosition = "default"; };
-          uiCustomization.chromeExtras.hiddenSidebarHeader = true;
-        };
-
-        # no web panels in Zen
-        "floorp.panelSidebar.enabled" = false;
-
-        # reset each launch like Zen's spacesForce; tabs follow by id
-        "floorp.workspaces.enabled" = true;
-        "floorp.workspaces.v4.store" =
-          let
-            ordered = lib.sortOn (s: s.position) (lib.attrValues (lib.mapAttrs (name: s: s // { inherit name; }) spaces));
-            isDefault = s: s.id == spaces.General.id;
-          in
-          builtins.toJSON
-          {
-            defaultID = spaces.General.id;
-            # a Map in Floorp: [id, workspace] pairs
-            data = map (s:
-            [
-              s.id
-              {
-                inherit (s) name;
-                userContextId = s.container or 0;
-                isDefault = isDefault s;
-                isSelected = isDefault s;
-                icon = "floorp-icon:v1:${s.glyph}";
-              }
-            ]) ordered;
-            order = map (s: s.id) ordered;
-          };
-
-        # Floorp's Zen mode on Zen's compact-mode key, Ctrl+Alt+C
-        "floorp.keyboardshortcut.config" = builtins.toJSON
-        {
-          schemaVersion = 2;
-          enabled = true;
-          shortcuts =
-          {
-            floorp-toggle-command-palette =
-            {
-              key = "F2";
-              modifiers = { alt = false; ctrl = false; meta = false; shift = false; };
-              action = "floorp-toggle-command-palette";
-            };
-            floorp-toggle-zen-mode =
-            {
-              key = "KeyC";
-              modifiers = { alt = true; ctrl = true; meta = false; shift = false; };
-              action = "floorp-toggle-zen-mode";
-            };
-          };
-        };
-      };
-      userChrome = theme.override ./floorp/userChrome.css;
-      userContent = theme.override ./floorp/userContent.css;
-    };
-  };
-  stylix.targets.floorp.profileNames = [ "default" ];
 
   # LibreWolf: throwaway, wipes everything on close
   programs.librewolf =
