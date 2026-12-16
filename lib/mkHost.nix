@@ -71,11 +71,32 @@ nixpkgs.lib.nixosSystem
             buildInputs = (old.buildInputs or [ ]) ++ libs;
           });
           system = final.stdenv.hostPlatform.system;
+
+          # nixpkgs pins a GitHub .diff for qtutilities (syncthingtray dep) whose generated
+          # output changed; same upstream commit, new hash. Drop once nixpkgs fixes it.
+          fixQtutilities = qfinal: qprev:
+          {
+            qtutilities = qprev.qtutilities.overrideAttrs
+            {
+              patches =
+              [
+                (final.fetchpatch
+                {
+                  name = "fix-quick-controls-style-module-name.patch";
+                  url = "https://github.com/Martchus/qtutilities/commit/4ab34adf6d8ab95cce2c49bf4ee3478eb9981fae.diff";
+                  hash = "sha256-Sk1ecwlQ69jtEO1rU3oUD9qK2YQ/rPCKzpUg7iROrsk=";
+                })
+              ];
+            };
+          };
         in
         {
           netspd = withSystemLibs inputs.netspd.packages.${system}.default [ final.aws-lc ];
           # upstream player test compares EOF error strings and is flaky
           cliamp = inputs.cliamp.packages.${system}.default.overrideAttrs { doCheck = false; };
+
+          qt6Packages = prev.qt6Packages.overrideScope fixQtutilities;
+          kdePackages = prev.kdePackages.overrideScope fixQtutilities;
         })
       ];
     }
