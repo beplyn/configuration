@@ -1,8 +1,17 @@
 -- See https://wiki.hypr.land/Configuring/Start/
 
--- plugins built for this Hyprland: NixOS points HYPR_PLUGIN_DIR at them
-local plugin_dir = os.getenv("HYPR_PLUGIN_DIR")
-if plugin_dir then
+-- plugins built for this Hyprland: NixOS links them to /etc/hypr-plugins (HYPR_PLUGIN_DIR
+-- overrides it); haku.plugins sets them up only if they loaded
+local plugin_dir = os.getenv("HYPR_PLUGIN_DIR") or "/etc/hypr-plugins"
+local function exists(path)
+    local f = io.open(path, "r")
+    if f then
+        f:close()
+    end
+    return f ~= nil
+end
+HAKU_PLUGINS = exists(plugin_dir .. "/libhyprfocus.so") and exists(plugin_dir .. "/libborders-plus-plus.so")
+if HAKU_PLUGINS then
     hl.plugin.load(plugin_dir .. "/libhyprfocus.so")
     hl.plugin.load(plugin_dir .. "/libborders-plus-plus.so")
 end
