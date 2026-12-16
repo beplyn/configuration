@@ -1,7 +1,7 @@
-# ~/Music, ~/Videos -> watchtower's libraries; never deletes there
+# ~/Music, ~/Videos -> hoststop's libraries; never deletes there
 sock="${XDG_RUNTIME_DIR:-/tmp}/media-upload-%C"
 # one connection, so one TOTP prompt
-ssh="ssh -p $WATCHTOWER_PORT -o ControlMaster=auto -o ControlPath=$sock -o ControlPersist=60"
+ssh="ssh -p $HOSTSTOP_PORT -o ControlMaster=auto -o ControlPath=$sock -o ControlPersist=60"
 
 for pair in "$HOME/Music:music" "$HOME/Videos:video"
 do
@@ -11,5 +11,5 @@ do
   echo "$src -> $dst"
   # readable by navidrome and jellyfin
   rsync -rt --chmod=D755,F644 --info=progress2 -h -e "$ssh" \
-    "$src/" "$WATCHTOWER_HOST:$WATCHTOWER_BULK/$dst/"
+    "$src/" "$HOSTSTOP_HOST:$HOSTSTOP_BULK/$dst/"
 done
