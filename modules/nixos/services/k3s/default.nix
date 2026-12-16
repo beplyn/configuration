@@ -140,6 +140,30 @@ in
       after = [ "acme-cloudflare-token.service" ];
     };
 
+    # drops the AddOn and link of each manifest no longer here; the keep list is in
+    # ExecStart, so a switch that changes the apps runs it again
+    systemd.services.k3s-prune-manifests =
+    {
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "k3s.service" ];
+      after = [ "k3s.service" "systemd-tmpfiles-resetup.service" ];
+      path = [ config.services.k3s.package pkgs.coreutils pkgs.gnugrep ];
+      serviceConfig =
+      {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        TimeoutStartSec = "6min";
+        ExecStart = lib.escapeShellArgs
+        [
+          "${pkgs.bash}/bin/bash"
+          ./prune-manifests.sh
+          (pkgs.writeText "k3s-manifests-keep"
+            (lib.concatMapStrings (m: "${m.target}\n")
+              (lib.filter (m: m.enable) (lib.attrValues config.services.k3s.manifests))))
+        ];
+      };
+    };
+
     environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
     # k3s already provides kubectl
     environment.systemPackages = [ pkgs.kubeseal ];
