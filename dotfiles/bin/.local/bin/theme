@@ -262,10 +262,11 @@ def main(argv):
     STATE.mkdir(parents=True, exist_ok=True)
     (STATE / "current").write_text(name + "\n")
     # copies, not links: these programs miss changes through a symlink
-    for src, dst in COPIES:
+    for src, dst, needs in COPIES:
         s, d = REPO / "theme/copies" / src, Path.home() / dst
-        # only where the program is set up (its folder is there)
-        if s.exists() and d.parent.parent.is_dir():
+        # only where the program is: on PATH, or its folder there
+        there = shutil.which(needs) if "/" not in needs else (Path.home() / needs).is_dir()
+        if s.exists() and there:
             write_if_changed(d, s.read_bytes())
     if "--no-wallpapers" not in flags:
         wallpapers(theme)
@@ -275,12 +276,17 @@ def main(argv):
     return 0
 
 
-# theme/copies/<file> -> ~/<path>: real files, as these programs miss a change through a
-# symlink (Equibop, Millennium) or sit in a folder that isn't ours (SpaceTheme)
+# theme/copies/<file> -> ~/<path>, when <needs> (a command, or a folder under ~) is there:
+# real files, as these programs miss a change through a symlink (Equibop's CSS), write their
+# settings back (Equibop, rewritten each run as Home Manager did), or live in a folder that
+# isn't ours (SpaceTheme)
 COPIES = [
-    ("equibop-quickcss.css", ".config/equibop/settings/quickCss.css"),
-    ("millennium-quick.css", ".config/millennium/quick.css"),
-    ("spacetheme-root.css", ".local/share/Steam/millennium/themes/SpaceTheme for Steam/src/css/root.css"),
+    ("equibop-quickcss.css", ".config/equibop/settings/quickCss.css", "equibop"),
+    ("equibop-settings.json", ".config/equibop/settings/settings.json", "equibop"),
+    ("equibop-app-settings.json", ".config/equibop/settings.json", "equibop"),
+    ("millennium-quick.css", ".config/millennium/quick.css", ".config/millennium"),
+    ("spacetheme-root.css", ".local/share/Steam/millennium/themes/SpaceTheme for Steam/src/css/root.css",
+     ".local/share/Steam/millennium/themes/SpaceTheme for Steam"),
 ]
 
 if __name__ == "__main__":
