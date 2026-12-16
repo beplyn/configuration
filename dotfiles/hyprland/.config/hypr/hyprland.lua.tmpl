@@ -16,6 +16,14 @@ if HAKU_PLUGINS then
     hl.plugin.load(plugin_dir .. "/libborders-plus-plus.so")
 end
 
+-- the stowed scripts, for the binds: a login puts ~/.local/bin on PATH, but a session
+-- started before that (or by a watchdog restart) lacks it; once only, as reloads repeat this
+local home = os.getenv("HOME") or ""
+local path = os.getenv("PATH") or ""
+if home ~= "" and not (":" .. path .. ":"):find(":" .. home .. "/.local/bin:", 1, true) then
+    hl.env("PATH", home .. "/.local/bin:" .. path)
+end
+
 -- the haku modules next to this file
 local config_home = os.getenv("XDG_CONFIG_HOME") or "@home@/.config"
 package.path = config_home .. "/hypr/?.lua;" .. config_home .. "/hypr/?/init.lua;" .. package.path
