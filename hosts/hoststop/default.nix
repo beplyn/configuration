@@ -9,7 +9,7 @@
     ./storage.nix
   ];
 
-  networking.hostName = "watchtower";
+  networking.hostName = "hoststop";
   docker.enable = true;
   encryption.enable = false;
   services.openssh.enable = true;
@@ -95,7 +95,7 @@
   # Beszel and Scrutiny on the host, at metrics. and disks.
   monitoring.enable = true;
 
-  # wg0 server: desktops dial in on 51820, ssh to watchtower at 10.100.0.1
+  # wg0 server: desktops dial in on 51820, ssh to hoststop at 10.100.0.1
   wireguard =
   {
     enable = true;
@@ -105,13 +105,13 @@
     peers =
     [
       {
-        # keep
-        publicKey = wgKeys.keep or "";
+        # chonktop
+        publicKey = wgKeys.chonktop or "";
         allowedIPs = [ "10.100.0.2/32" ];
       }
       {
-        # courier
-        publicKey = wgKeys.courier or "";
+        # larptop
+        publicKey = wgKeys.larptop or "";
         allowedIPs = [ "10.100.0.3/32" ];
       }
     ];

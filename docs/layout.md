@@ -23,7 +23,7 @@ docs/                these guides
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,
 `domain`, `repo`, `lan`, `wgKeys`) and the host name, theme and `headless` flag.
 
-The checkout lives in `~/Projects/.config/forge` and `/etc/nixos` links to it.
+The checkout lives in `~/Projects/.config/nixtape` and `/etc/nixos` links to it.
 
 ## Adaptive options
 
@@ -31,15 +31,15 @@ Modules read values from options, not hardcoded names. The main ones:
 
 | Option                    | Set in                        | Used for                                          |
 |---------------------------|-------------------------------|---------------------------------------------------|
-| `proxy.domain`            | `hosts/watchtower/default.nix`    | Every public hostname (`<name>.<domain>`)         |
+| `proxy.domain`            | `hosts/hoststop/default.nix`    | Every public hostname (`<name>.<domain>`)         |
 | `proxy.hosts.<name>`      | Modules (for example pelican) | An nginx vhost, with its own TLS and auth        |
-| `k3s.apps`                | `hosts/watchtower/default.nix`    | Which apps from `apps.nix` run                    |
-| `k3s.storage.*`           | `hosts/watchtower/storage.nix`    | Mount points for the app data disks              |
-| `k3s.lanAddress`          | `hosts/watchtower/default.nix`    | AdGuard's LAN DNS mapping                        |
+| `k3s.apps`                | `hosts/hoststop/default.nix`    | Which apps from `apps.nix` run                    |
+| `k3s.storage.*`           | `hosts/hoststop/storage.nix`    | Mount points for the app data disks              |
+| `k3s.lanAddress`          | `hosts/hoststop/default.nix`    | AdGuard's LAN DNS mapping                        |
 | `rebuild.secrets.<path>`  | Any module                    | A root-only file that `rebuild` asks for          |
-| `rebuild.auto.*`          | `hosts/watchtower/default.nix`    | Auto-rebuild URL, branch and interval             |
+| `rebuild.auto.*`          | `hosts/hoststop/default.nix`    | Auto-rebuild URL, branch and interval             |
 | `wireguard.peers`         | `hosts/<host>/default.nix`    | WireGuard peers; empty keys are left out         |
-| `pelican.enable`          | `hosts/watchtower/default.nix`    | Wings, mc-router and the Minecraft sync          |
+| `pelican.enable`          | `hosts/hoststop/default.nix`    | Wings, mc-router and the Minecraft sync          |
 | `hosts/<name>/meta.nix`   | Per host                      | `headless` (no GUI) and `staticLan` (asks for lan.* vars) |
 
 ## Adding a host
@@ -52,5 +52,5 @@ Modules read values from options, not hardcoded names. The main ones:
 
 1. Add its manifest to `modules/nixos/services/k3s/manifests/<app>.yaml`.
 2. Add an entry to `apps` in `modules/nixos/services/k3s/apps.nix` (subdomain, port, secrets, dirs).
-3. Add the name to `k3s.apps` in `hosts/watchtower/default.nix`.
+3. Add the name to `k3s.apps` in `hosts/hoststop/default.nix`.
 4. If it uses Pocket ID, see [pocket-id.md](pocket-id.md).

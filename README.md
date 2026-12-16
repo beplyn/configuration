@@ -1,10 +1,10 @@
-# forge
+# nixtape
 
 ![The desktop: Hyprland with quickshell widgets over a wallpaper](docs/screenshots/desktop.png)
 
 [15-second clip of the desktop](docs/screenshots/desktop.mp4), with a terminal in the repo.
 
-NixOS config for watchtower (home server), keep and courier (desktops). Every host and theme is one
+NixOS config for hoststop (home server), chonktop (desktop) and larptop (laptop). Every host and theme is one
 flake output, `<host>-<theme>`.
 
 Hyprland, quickshell and waybar on the desktop, wezterm and fish in the terminal. Stylix turns a
@@ -12,11 +12,11 @@ base16 scheme into the colours of every app.
 
 ## Hosts
 
-| Host    | Role                                |
-|---------|-------------------------------------|
-| watchtower  | home server: k3s apps, auto-rebuild |
-| keep   | desktop                             |
-| courier | desktop                             |
+| Host     | Role                                |
+|----------|-------------------------------------|
+| hoststop | home server: k3s apps, auto-rebuild |
+| chonktop | desktop                             |
+| larptop  | laptop                              |
 
 ## Colour schemes
 

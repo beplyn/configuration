@@ -16,8 +16,8 @@ data:
       type: sqlite
       path: /data/data.db
     ui:
-      title: watchtower status
-      header: watchtower
+      title: hoststop status
+      header: hoststop
     endpoints:
       - name: Vaultwarden
         group: apps

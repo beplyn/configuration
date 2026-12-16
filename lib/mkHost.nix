@@ -3,11 +3,11 @@
   inputs,
   username,
   email,
-  # watchtower serves it; the other hosts are its clients
+  # hoststop serves it; the other hosts are its clients
   domain,
   # this repo's https URL
   repo,
-  # watchtower's static LAN address, gateway and subnet; empty elsewhere
+  # hoststop's static LAN address, gateway and subnet; empty elsewhere
   lan,
   # wg0 public keys by host name, from the vars file; empty until filled in
   wgKeys,
