@@ -173,17 +173,20 @@ do
     while IFS= read -r -d '' file
     do
         rel="${file#"$dotfiles/$pkg"/}"
-        clear_target "$HOME/$rel"
-        # a parent that is a stray link (a Home Manager directory link) blocks it as well
-        parent="$(dirname "$HOME/$rel")"
-        while [ "$parent" != "$HOME" ]
+        # parents first, outermost in: a directory Home Manager linked whole (into the
+        # read-only store) has to go before anything inside it can be looked at
+        parent="$HOME"
+        IFS=/ read -r -a parts <<< "$(dirname "$rel")"
+        for part in "${parts[@]}"
         do
+            [ "$part" = . ] && continue
+            parent="$parent/$part"
             if [ -L "$parent" ]
             then
                 clear_target "$parent"
             fi
-            parent="$(dirname "$parent")"
         done
+        clear_target "$HOME/$rel"
     done < <(find "$dotfiles/$pkg" -name __pycache__ -prune -o \( -type f -o -type l \) ! -name '*.tmpl' -print0)
 done
 
