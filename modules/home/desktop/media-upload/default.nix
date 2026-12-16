@@ -6,7 +6,7 @@
 }:
 
 let
-  watchtower = inputs.self.nixosConfigurations."watchtower-${themeName}".config;
+  hoststop = inputs.self.nixosConfigurations."hoststop-${themeName}".config;
 
   mediaUpload = pkgs.writeShellApplication
   {
@@ -18,9 +18,9 @@ let
     ];
     runtimeEnv =
     {
-      WATCHTOWER_HOST = watchtower.proxy.domain;
-      WATCHTOWER_PORT = toString (builtins.head watchtower.services.openssh.ports);
-      WATCHTOWER_BULK = watchtower.k3s.storage.bulk;
+      HOSTSTOP_HOST = hoststop.proxy.domain;
+      HOSTSTOP_PORT = toString (builtins.head hoststop.services.openssh.ports);
+      HOSTSTOP_BULK = hoststop.k3s.storage.bulk;
     };
     text = builtins.readFile ./media-upload.sh;
   };

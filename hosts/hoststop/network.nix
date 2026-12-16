@@ -10,7 +10,7 @@ in
   [
     {
       assertion = address != "" && gateway != "" && lib.hasInfix "/" subnet;
-      message = "watchtower needs lan.address, lan.gateway and lan.subnet (CIDR): fill them in with sudoedit /var/secrets/dotfiles/vars.toml";
+      message = "hoststop needs lan.address, lan.gateway and lan.subnet (CIDR): fill them in with sudoedit /var/secrets/dotfiles/vars.toml";
     }
   ];
 

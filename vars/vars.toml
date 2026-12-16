@@ -4,9 +4,9 @@ placeholder = true
 username = "user"
 email = "user@example.com"
 domain = "example.com"
-repo = "https://codeberg.org/user/forge.git"
+repo = "https://codeberg.org/user/nixtape.git"
 
-# watchtower's static address; only watchtower asks for them, the other hosts use DHCP
+# hoststop's static address; only hoststop asks for them, the other hosts use DHCP
 [lan]
 address = "192.168.1.10"
 gateway = "192.168.1.1"
@@ -19,6 +19,6 @@ typemonkey = "username"
 
 # wg0 public keys: not secret, but kept out of the repo; scripts/wireguard fills them in
 [wireguard]
-watchtower = "base64-public-key"
-keep = "base64-public-key"
-courier = "base64-public-key"
+hoststop = "base64-public-key"
+chonktop = "base64-public-key"
+larptop = "base64-public-key"

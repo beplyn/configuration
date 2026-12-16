@@ -201,7 +201,7 @@ in
       };
       temperature =
       {
-        # k10temp (AMD) or coretemp (Intel); thermal_zone0 is stuck at 20° on courier
+        # k10temp (AMD) or coretemp (Intel); thermal_zone0 is stuck at 20° on larptop
         hwmon-path-abs =
         [
           "/sys/devices/pci0000:00/0000:00:18.3/hwmon"

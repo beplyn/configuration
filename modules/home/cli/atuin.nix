@@ -1,6 +1,6 @@
 { lib, domain, ... }:
 
-# shell history, e2e synced via watchtower (sh.<domain>):
+# shell history, e2e synced via hoststop (sh.<domain>):
 #   first:  atuin register -u <you> -e <email>; atuin key (save it)
 #   others: atuin login -u <you>
 #   then:   atuin import auto && atuin sync
