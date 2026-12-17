@@ -96,7 +96,8 @@ in
         # the agent model plus the small completion model
         OLLAMA_MAX_LOADED_MODELS = "2";
         OLLAMA_NUM_PARALLEL = "1";
-        OLLAMA_KEEP_ALIVE = "30m";
+        # a loaded model holds most of the VRAM the display needs: let it go soon
+        OLLAMA_KEEP_ALIVE = "5m";
         # bytes of VRAM left free on the card the display also uses
         OLLAMA_GPU_OVERHEAD = toString (cfg.vramHeadroom * 1073741824);
       }
