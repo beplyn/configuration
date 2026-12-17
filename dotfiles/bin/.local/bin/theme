@@ -150,6 +150,17 @@ def templates():
     yield from sorted((REPO / "theme/copies").glob("*.tmpl"))
 
 
+def mozlz4(data):
+    """Mozilla's jsonlz4: magic, size, then one lz4 block of nothing but literals, which
+    is valid lz4 and needs no compressor (stdlib has none)."""
+    n = len(data)
+    block = bytearray([min(n, 15) << 4])
+    if n >= 15:
+        rest = n - 15
+        block += b"\xff" * (rest // 255) + bytes([rest % 255])
+    return b"mozLz40\0" + n.to_bytes(4, "little") + bytes(block) + data
+
+
 def write_if_changed(path, data, mode=None):
     old = path.read_bytes() if path.exists() and not path.is_symlink() else None
     if old != data:
@@ -272,7 +283,8 @@ def main(argv):
     for src, dst, needs in SEEDS:
         s, d = REPO / "theme/seeds" / src, Path.home() / dst
         if (Path.home() / needs).is_dir() and (d.is_symlink() or not d.exists()):
-            write_if_changed(d, s.read_bytes())
+            data = s.read_bytes()
+            write_if_changed(d, mozlz4(data) if dst.endswith("lz4") and src.endswith(".json") else data)
     if "--no-wallpapers" not in flags:
         wallpapers(theme)
     if "--no-reload" not in flags:
@@ -302,6 +314,8 @@ COPIES = [
 SEEDS = [
     ("zen-containers.json", ".config/zen/default/containers.json", ".config/zen/default"),
     ("zen-search.json.mozlz4", ".config/zen/default/search.json.mozlz4", ".config/zen/default"),
+    # links from other apps go to the open window, not a "little window" of their own
+    ("zen-space-routing.json", ".config/zen/default/zen-space-routing.jsonlz4", ".config/zen/default"),
 ]
 
 if __name__ == "__main__":
