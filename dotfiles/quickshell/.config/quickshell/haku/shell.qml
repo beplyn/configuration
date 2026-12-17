@@ -1,5 +1,6 @@
 //@ pragma UseQApplication
 import Quickshell
+import Quickshell.Io
 import qs.battery
 import qs.clipboard
 import qs.dashboard
@@ -20,6 +21,12 @@ import qs.wallpapers
 // The interactive layer over waybar. Surfaces here are hidden until
 // waybar, a Hyprland bind or an event opens it, except the desktop widgets.
 ShellRoot {
+    // `theme` renders through the stow links, which the file watcher doesn't follow
+    IpcHandler {
+        target: "shell"
+        function reload(): void { Quickshell.reload(false) }
+    }
+
     Desktop {}
     Dashboard {}
     Center {}
