@@ -280,7 +280,12 @@ return {
   {
     ["arg"] = {
       ["msg"] = "consume_or_expel prev",
-      ["tiling"] = nil
+      ["tiling"] = {
+        ["arg"] = {
+          ["prev"] = true
+        },
+        ["dsp"] = "window.swap"
+      }
     },
     ["dsp"] = "haku.scrolling",
     ["key"] = "SUPER + bracketleft",
@@ -291,7 +296,12 @@ return {
   {
     ["arg"] = {
       ["msg"] = "consume_or_expel next",
-      ["tiling"] = nil
+      ["tiling"] = {
+        ["arg"] = {
+          ["next"] = true
+        },
+        ["dsp"] = "window.swap"
+      }
     },
     ["dsp"] = "haku.scrolling",
     ["key"] = "SUPER + bracketright",
