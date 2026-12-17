@@ -10,7 +10,8 @@ dotfiles/bin/.local/bin/theme       renders the templates for a colour scheme
 theme/themes.toml                   the colour schemes (NixOS reads it too)
 theme/schemes/                      their base16 files
 theme/hosts.toml                    per-machine values, and which packages a machine stows
-theme/copies/                       rendered files that are copied, not linked
+theme/copies/                       rendered files that are copied, not linked, on every run
+theme/seeds/                        files copied once, then the program's own (Zen's containers)
 packages/                           Neovim, the browsers, dotfiles-assets, haku-calendar (Nix)
 modules/nixos/user/                 the program list: users.users.<name>.packages
 ```
