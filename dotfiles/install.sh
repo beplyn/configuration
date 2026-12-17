@@ -156,6 +156,12 @@ clear_target()
         case "$dest" in
             /nix/store/*) run rm "$target"; return 0 ;;
         esac
+        # a dangling link (the repo moved, say) holds nothing worth a backup
+        if [ ! -e "$target" ]
+        then
+            run rm "$target"
+            return 0
+        fi
     elif [ ! -e "$target" ]
     then
         return 0
