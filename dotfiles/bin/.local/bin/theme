@@ -268,6 +268,11 @@ def main(argv):
         there = shutil.which(needs) if "/" not in needs else (Path.home() / needs).is_dir()
         if s.exists() and there:
             write_if_changed(d, s.read_bytes())
+    # seeds: copied once, then the program's own; a link left from stowing it is replaced
+    for src, dst, needs in SEEDS:
+        s, d = REPO / "theme/seeds" / src, Path.home() / dst
+        if (Path.home() / needs).is_dir() and (d.is_symlink() or not d.exists()):
+            write_if_changed(d, s.read_bytes())
     if "--no-wallpapers" not in flags:
         wallpapers(theme)
     if "--no-reload" not in flags:
@@ -287,6 +292,16 @@ COPIES = [
     ("millennium-quick.css", ".config/millennium/quick.css", ".config/millennium"),
     ("spacetheme-root.css", ".local/share/Steam/millennium/themes/SpaceTheme for Steam/src/css/root.css",
      ".local/share/Steam/millennium/themes/SpaceTheme for Steam"),
+    # Dark Reader saves its settings over the file, and they carry the theme's colours
+    ("zen-darkreader-storage.js", ".config/zen/default/browser-extension-data/addon@darkreader.org/storage.js",
+     ".config/zen/default"),
+]
+
+# theme/seeds/<file> -> ~/<path>, when the folder <needs> is there: a starting point the
+# program then saves over (Zen's containers and search engines), so never overwritten
+SEEDS = [
+    ("zen-containers.json", ".config/zen/default/containers.json", ".config/zen/default"),
+    ("zen-search.json.mozlz4", ".config/zen/default/search.json.mozlz4", ".config/zen/default"),
 ]
 
 if __name__ == "__main__":
