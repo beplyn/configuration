@@ -12,7 +12,7 @@ PanelWindow {
     id: root
 
     readonly property bool open: Panels.current === "wallpapers"
-    readonly property string thumbs: Theme.wallpapers + "/thumbs"
+    readonly property string thumbs: Theme.wallpaperThumbs
 
     // the one showing, so the carousel opens on it
     property string current: ""

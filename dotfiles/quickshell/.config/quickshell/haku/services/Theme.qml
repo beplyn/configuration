@@ -66,6 +66,7 @@ Singleton {
 
     // the recoloured wallpapers (quickshell/wallpaper.nix)
     readonly property string wallpapers: Stylix.wallpapers
+    readonly property string wallpaperThumbs: Stylix.wallpaperThumbs
 
     readonly property var bin: Stylix.bin
     // usernames from vars.toml (docs/vars.md)
