@@ -16,14 +16,6 @@ return {
     }
   },
   {
-    ["arg"] = "hyprlauncher",
-    ["dsp"] = "exec_cmd",
-    ["key"] = "SUPER + ALT + space",
-    ["opts"] = {
-      ["repeating"] = true
-    }
-  },
-  {
     ["arg"] = "qs -c haku ipc call panels toggle clipboard",
     ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + v",
