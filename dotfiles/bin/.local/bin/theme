@@ -239,6 +239,7 @@ def reload():
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         run("hyprctl", "reload")
     run("pkill", "-SIGUSR2", "-x", "waybar")
+    run("qs", "-c", "haku", "ipc", "call", "shell", "reload")
     run("pkill", "-SIGUSR1", "-x", "kitty")
     run("tmux", "source-file", str(Path.home() / ".config/tmux/tmux.conf"))
 
