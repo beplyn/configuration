@@ -113,9 +113,20 @@ let
     nativeMessagingHosts = [ ];
   });
 
+  # LibreWolf's own icon is swapped for icons/librewolf.png (a howling wolf), as
+  # librewolf-wolf in hicolor so icon themes don't cover it, at the usual sizes
+  librewolfIcon = pkgs.runCommand "librewolf-wolf-icon" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    for size in 16 22 24 32 48 64 128 256 512; do
+      dir=$out/share/icons/hicolor/''${size}x''${size}/apps
+      mkdir -p $dir
+      magick ${./icons/librewolf.png} -resize ''${size}x''${size} $dir/librewolf-wolf.png
+    done
+  '';
+
   # librewolf.cfg is LibreWolf's autoconfig; Sine's bootloader is appended to it
   librewolf = withPolicies policies (pkgs.librewolf.override (old:
   {
+    icon = "librewolf-wolf";
     extraPrefsFiles = old.extraPrefsFiles or [ ] ++ [ "${sine.bootloader}/program/config.js" ];
     extraAutoConfig = (old.extraAutoConfig or "") + ''
       pref("general.config.sandbox_enabled", false);
@@ -123,5 +134,5 @@ let
   }));
 in
 {
-  inherit zen librewolf sine;
+  inherit zen librewolf librewolfIcon sine;
 }

@@ -166,6 +166,7 @@ let
     # apps
     browsers.zen
     browsers.librewolf
+    browsers.librewolfIcon
     kitty
     wezterm
     equibop
