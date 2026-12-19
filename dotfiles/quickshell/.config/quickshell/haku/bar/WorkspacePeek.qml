@@ -24,7 +24,7 @@ PopupWindow {
     readonly property real boxWidth: 380
     readonly property real k: boxWidth / mw
 
-    readonly property var windows: (workspace?.toplevels?.values ?? [])
+    readonly property var windows: Wm.windowsOn(workspace)
         .filter(t => t.lastIpcObject?.at !== undefined)
         .map(t => {
             const ipc = t.lastIpcObject
