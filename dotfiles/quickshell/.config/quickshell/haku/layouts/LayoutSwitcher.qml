@@ -26,7 +26,7 @@ Scope {
 
     // windows on the focused workspace, for the previews (1 to 4)
     readonly property int windows: Math.max(1, Math.min(4,
-        (Hyprland.focusedWorkspace?.toplevels?.values ?? []).filter(t => !(t.lastIpcObject?.floating ?? false)).length))
+        Wm.windowsOn(Hyprland.focusedWorkspace).filter(t => !(t.lastIpcObject?.floating ?? false)).length))
 
     function config(lua) {
         Quickshell.execDetached([Theme.bin.hyprctl, "eval", "hl.config({ " + lua + " })"])

@@ -32,21 +32,11 @@ Variants {
         // drawers on this screen close. Only real fullscreen counts: Hyprland's
         // hasFullscreen is true for a maximized window too (Mod+F), which keeps the
         // bar's space, so the bar stays for that.
-        readonly property var fullscreenWindow: (monitor?.activeWorkspace?.toplevels?.values ?? [])
+        readonly property var fullscreenWindow: Wm.windowsOn(monitor?.activeWorkspace)
             .find(t => ((t.lastIpcObject?.fullscreen ?? 0) & 2) !== 0) ?? null
         readonly property bool fullscreen: (monitor?.activeWorkspace?.hasFullscreen ?? false) && fullscreenWindow !== null
         readonly property bool shown: !fullscreen
         onFullscreenChanged: if (fullscreen && Panels.screen === screen) Panels.close()
-
-        // the fullscreen state lives in Hyprland's client list, which Quickshell only
-        // reads on request: again whenever fullscreen or the workspace changes
-        Connections {
-            target: Hyprland
-            function onRawEvent(event) {
-                if (["fullscreen", "workspacev2", "openwindow", "closewindow", "movewindowv2", "changefloatingmode"].includes(event.name))
-                    Hyprland.refreshToplevels()
-            }
-        }
 
         anchors {
             top: true
@@ -218,7 +208,7 @@ Variants {
                         // its apps, once each, at most three
                         readonly property var apps: {
                             const seen = []
-                            for (const t of modelData.toplevels.values) {
+                            for (const t of Wm.windowsOn(modelData)) {
                                 const id = t.wayland?.appId ?? t.lastIpcObject?.class ?? ""
                                 if (id && !seen.includes(id)) seen.push(id)
                             }
