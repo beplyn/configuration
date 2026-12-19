@@ -120,4 +120,38 @@ Singleton {
             onStreamFinished: root.pinned = root.parse("pinned", text)
         }
     }
+
+    // --- image thumbnails: decoded once each, one at a time, kept by key ---------
+    property var thumbs: ({})
+    property var thumbQueue: []
+    function thumb(entry) {
+        if (!entry || entry.kind !== "image") return ""
+        if (thumbs[entry.key] === undefined && !thumbQueue.some(e => e.key === entry.key)) {
+            thumbQueue = thumbQueue.concat([entry])
+            nextThumb()
+        }
+        return thumbs[entry.key] ?? ""
+    }
+    function nextThumb() {
+        if (thumbProc.running || thumbQueue.length === 0) return
+        const e = thumbQueue[0]
+        thumbProc.key = e.key
+        thumbProc.command = [Theme.bin.clipboard, "thumb", e.store, e.id, e.ext ?? "png"]
+        thumbProc.running = true
+    }
+    Process {
+        id: thumbProc
+        property string key: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const t = Object.assign({}, root.thumbs)
+                t[thumbProc.key] = text.trim() !== "" ? "file://" + text.trim() : ""
+                root.thumbs = t
+            }
+        }
+        onExited: {
+            root.thumbQueue = root.thumbQueue.slice(1)
+            Qt.callLater(root.nextThumb)
+        }
+    }
 }

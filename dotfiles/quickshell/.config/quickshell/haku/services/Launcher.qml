@@ -13,6 +13,10 @@ Singleton {
     // id -> launches, for the order with no search
     property var counts: ({})
     property bool loaded: false
+    // what the search starts with on the next open (":" for emoji, from the emoji bind)
+    property string preset: ""
+    // the ":" list leads with kaomoji and symbols, not emoji (Mod+period), for that open
+    property bool charmsFirst: false
 
     // [{ key, kind: "app", entry, name, ... }], most launched first
     readonly property var apps: {
@@ -96,5 +100,14 @@ Singleton {
         }
         // first run: nothing yet
         onLoadFailed: root.loaded = true
+    }
+
+    IpcHandler {
+        target: "launcher"
+        // open on a mode: qs -c haku ipc call launcher open ">"   (":" "=" ">" "/" "!")
+        function open(text: string): void {
+            root.preset = text
+            Panels.open("launcher")
+        }
     }
 }

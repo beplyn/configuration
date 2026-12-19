@@ -19,7 +19,7 @@ Singleton {
 
     function mixer() { Quickshell.execDetached([Theme.bin.mixer]) }
     function wallpaper() { Panels.open("wallpapers") }
-    function randomWallpaper() { Quickshell.execDetached([Theme.bin.wallpaper, "random"]) }
+    function randomWallpaper() { WallSwitch.random() }
     function lock() { run(Theme.bin.lock) }
     function logout() { Wm.quit() }
     function suspend() { Quickshell.execDetached([Theme.bin.systemctl, "suspend"]) }

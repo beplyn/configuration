@@ -26,11 +26,15 @@ Singleton {
     readonly property string today: g(0xF00F6)
     readonly property string plus: g(0xF0415)
     readonly property string repeat: g(0xF0456)
+    readonly property string repeatOne: g(0xF0458)
+    readonly property string book: g(0xF00BA)
+    readonly property string chart: g(0xF0128)
+    readonly property string message: g(0xF0369)
     readonly property var backlight: [0xE38D, 0xE3D3, 0xE3D1, 0xE3CF, 0xE3CE, 0xE3CD, 0xE3CA, 0xE3C8, 0xE39B].map(c => g(c))
     readonly property string performance: g(0xF0E7)
     readonly property string balanced: g(0xF24E)
     readonly property string powerSaver: g(0xF06C)
-    // empty to full, as waybar's battery pill
+    // empty to full, for the battery pill
     readonly property var battery: [0xF008E, 0xF007A, 0xF007B, 0xF007C, 0xF007D, 0xF007E, 0xF007F, 0xF0080, 0xF0081, 0xF0082, 0xF0079].map(c => g(c))
     readonly property string batteryCharging: g(0xF0084)
     readonly property string batteryHealth: g(0xF120F)
@@ -126,6 +130,48 @@ Singleton {
     readonly property string keyboard: g(0xF097B)
 
     // Picks the entry of `icons` matching a 0..100 level.
+    // weather, by WMO code (open-meteo) and day / night
+    readonly property string sunny: g(0xF0599)
+    readonly property string night: g(0xF0594)
+    readonly property string partlyCloudy: g(0xF0595)
+    readonly property string nightCloudy: g(0xF0F31)
+    readonly property string cloudy: g(0xF0590)
+    readonly property string fog: g(0xF0591)
+    readonly property string rainy: g(0xF0597)
+    readonly property string pouring: g(0xF0596)
+    readonly property string snowy: g(0xF0598)
+    readonly property string storm: g(0xF067E)
+    readonly property string wind: g(0xF059D)
+    readonly property string humidity: g(0xF058E)
+    readonly property string umbrella: g(0xF054A)
+    readonly property string sunrise: g(0xF059C)
+    readonly property string sunset: g(0xF059B)
+
+    // timers, notes, pickers
+    readonly property string timer: g(0xF051B)
+    readonly property string hourglass: g(0xF06AD)
+    readonly property string stopwatch: g(0xF2F2)
+    readonly property string pomodoro: g(0xF051F)
+    readonly property string note: g(0xF082E)
+    readonly property string eyedropper: g(0xF020A)
+    readonly property string ocr: g(0xF113A)
+    readonly property string emoji: g(0xF01F2)
+    readonly property string stop: g(0xF04DB)
+
+    function weather(code, day) {
+        if (code === 0 || code === 1) return day ? sunny : night
+        if (code === 2) return day ? partlyCloudy : nightCloudy
+        if (code === 3) return cloudy
+        if (code === 45 || code === 48) return fog
+        if (code >= 51 && code <= 57) return rainy
+        if (code >= 61 && code <= 67) return code >= 65 ? pouring : rainy
+        if (code >= 71 && code <= 77) return snowy
+        if (code >= 80 && code <= 82) return code === 82 ? pouring : rainy
+        if (code === 85 || code === 86) return snowy
+        if (code >= 95) return storm
+        return cloudy
+    }
+
     function level(icons, pct) {
         const i = Math.round(Math.max(0, Math.min(100, pct)) / 100 * (icons.length - 1))
         return icons[i]

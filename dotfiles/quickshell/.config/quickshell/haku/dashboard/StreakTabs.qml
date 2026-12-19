@@ -4,13 +4,15 @@ import qs.services
 import qs.widgets
 
 // The streaks, one at a time: commits, LeetCode and Monkeytype. Each tab shows its streak
-// and a day grid of the last 26 weeks. Switching tabs swaps only this card's content;
+// and a day grid of the last weeks (26 unless told otherwise). Switching tabs swaps only this card's content;
 // opening the dashboard or a tab replays the intro (numbers count up, grids fill in).
 ColumnLayout {
     id: root
 
     // the dashboard's open state
     property bool open: false
+    // how much history the grids show; the dashboard's wide Focus tab shows a year
+    property int weeks: 26
     spacing: Theme.gapSm
     Layout.fillWidth: true
 
@@ -146,6 +148,7 @@ ColumnLayout {
         DayGrid {
             id: dayGrid
             Layout.fillWidth: true
+            weeks: root.weeks
             visible: page.configured
             counts: page.counts
             utc: page.utc

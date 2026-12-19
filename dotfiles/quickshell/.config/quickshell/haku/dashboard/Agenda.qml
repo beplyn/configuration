@@ -159,4 +159,109 @@ ColumnLayout {
             }
         }
     }
+
+    // --- the next three weeks after the day, by day -----------------------------
+    readonly property var upcoming: {
+        Events.events
+        const out = []
+        for (let i = 1; i <= 21; i++) {
+            const d = Events.addDays(root.day, i)
+            for (const e of Events.on(d)) {
+                if (e.status === "cancelled") continue
+                out.push({ e: e, day: i === 1 ? "Tomorrow" : Qt.formatDate(d, "dddd d MMMM") })
+            }
+        }
+        return out
+    }
+
+    Text {
+        visible: !root.isEditing
+        Layout.topMargin: Theme.gapMd
+        text: "Coming up"
+        color: Theme.foreground
+        font.family: Theme.font
+        font.pointSize: Theme.popupFontSize + 1
+        font.bold: true
+    }
+    Text {
+        visible: !root.isEditing && root.upcoming.length === 0
+        text: "Nothing in the next three weeks"
+        color: Theme.muted
+        font.family: Theme.font
+        font.pointSize: Theme.popupFontSize
+    }
+    ListView {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        visible: !root.isEditing && root.upcoming.length > 0
+        clip: true
+        spacing: 2
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.upcoming
+        section.property: "day"
+        section.delegate: Text {
+            required property string section
+            topPadding: Theme.gapSm
+            bottomPadding: 2
+            text: section
+            color: Theme.subtext
+            font.family: Theme.font
+            font.pointSize: Theme.popupFontSize - 2
+            font.bold: true
+        }
+        delegate: Rectangle {
+            id: up
+            required property var modelData
+            width: ListView.view.width
+            implicitHeight: upLine.implicitHeight + 8
+            radius: Theme.innerRadius
+            color: upHover.hovered ? Theme.alpha(Theme.foreground, 0.08) : "transparent"
+            RowLayout {
+                id: upLine
+                anchors.fill: parent
+                anchors.leftMargin: Theme.padXs
+                anchors.rightMargin: Theme.padXs
+                spacing: Theme.gapSm
+                Rectangle {
+                    Layout.preferredWidth: 3
+                    Layout.fillHeight: true
+                    Layout.topMargin: Theme.gapXs
+                    Layout.bottomMargin: Theme.gapXs
+                    radius: Theme.radiusSm
+                    color: Events.color(up.modelData.e)
+                }
+                Text {
+                    Layout.preferredWidth: 54
+                    text: up.modelData.e.all_day ? "all day" : Qt.formatTime(new Date(up.modelData.e.start_ts * 1000), "HH:mm")
+                    color: Theme.subtext
+                    font.family: Theme.font
+                    font.features: Theme.numeric
+                    font.pointSize: Theme.popupFontSize - 1
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: up.modelData.e.title
+                    color: Theme.foreground
+                    font.family: Theme.font
+                    font.pointSize: Theme.popupFontSize
+                    elide: Text.ElideRight
+                }
+            }
+            HoverHandler {
+                id: upHover
+                cursorShape: Qt.PointingHandCursor
+            }
+            // a click opens it on its own day
+            TapHandler {
+                onTapped: root.jumpTo(new Date(up.modelData.e.start_ts * 1000))
+            }
+        }
+    }
+    // nothing coming: the rest stays at the top
+    Item {
+        visible: root.upcoming.length === 0 || root.isEditing
+        Layout.fillHeight: true
+    }
+    // the day isn't picked here: the calendar beside has it
+    signal jumpTo(date day)
 }

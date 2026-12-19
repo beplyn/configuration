@@ -2,11 +2,15 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.services
 import qs.widgets
 
 // Mod+Space: apps, math, shell and web search. Opens typing; Esc for vim keys
-// (j/k, Enter, p, 1-9), / or i to type, ? lists all keys
+// (j/k, Enter, p, 1-9), / or i to type, ? lists all keys.
+// A first character picks a mode: ":" emoji, "=" calculator, ">" commands,
+// "/" files, "!" clipboard, "?" ask the local model. "=" also converts units and
+// currencies ("10 km in mi", "100 eur in huf"); ">define word" looks a word up.
 Panel {
     id: root
 
@@ -33,8 +37,158 @@ Panel {
         app: { icon: Icons.apps, label: "App", tint: iconTint },
         calc: { icon: Icons.calculator, label: "Calc", tint: iconTint },
         run: { icon: Icons.terminal, label: "Run", tint: iconTint },
-        web: { icon: Icons.web, label: "Web", tint: iconTint }
+        web: { icon: Icons.web, label: "Web", tint: iconTint },
+        emoji: { icon: Icons.emoji, label: "Emoji", tint: iconTint },
+        cmd: { icon: Icons.terminal, label: "Command", tint: iconTint },
+        file: { icon: Icons.file, label: "File", tint: iconTint },
+        clip: { icon: Icons.clipboard, label: "Clipboard", tint: iconTint },
+        ai: { icon: "󰚩", label: "Ask", tint: iconTint },
+        define: { icon: Icons.book, label: "Dictionary", tint: iconTint }
     })
+
+    // --- prefix modes ---------------------------------------------------------
+    readonly property var prefixes: ({
+        ":": "emoji", "=": "calc", ">": "cmd", "/": "file", "!": "clip", "?": "ai"
+    })
+    readonly property string mode: tab === "apps" ? (prefixes[search.text.charAt(0)] ?? "") : ""
+    // the search without its prefix
+    readonly property string rest: mode !== "" ? search.text.slice(1).trim() : query
+    readonly property var restTerms: rest.toLowerCase().split(/\s+/).filter(t => t !== "")
+
+    // emoji: [{ glyph, name, group }], from launcher/emoji.tsv (Unicode's emoji-test.txt)
+    property var emojis: []
+    FileView {
+        path: Quickshell.shellDir + "/launcher/emoji.tsv"
+        printErrors: false
+        onLoaded: root.emojis = text().split("\n").filter(l => l !== "").map(l => {
+            const f = l.split("\t")
+            return { glyph: f[0], name: f[1], group: f[2] ?? "", hay: (f[1] + " " + (f[2] ?? "")).toLowerCase() }
+        })
+    }
+    // kaomoji and symbols, in the same list: launcher/charms.tsv (glyph, name, "kaomoji" or
+    // "symbol <set>"), so "shrug", "degree" or "kaomoji" find them
+    property var charms: []
+    FileView {
+        path: Quickshell.shellDir + "/launcher/charms.tsv"
+        printErrors: false
+        onLoaded: root.charms = text().split("\n").filter(l => l !== "").map(l => {
+            const f = l.split("\t")
+            return { glyph: f[0], name: f[1], group: f[2] ?? "", wide: [...f[0]].length > 2,
+                     hay: (f[1] + " " + (f[2] ?? "")).toLowerCase() }
+        })
+    }
+
+    // "=" takes anything Math has: sqrt(2), PI*2, 2^10, sin(PI/2); pi and e too
+    readonly property var mathResult: {
+        if (mode !== "calc" || rest === "" || /[;{}\[\]`'"\\]|=>/.test(rest)) return null
+        try {
+            // Math's names as arguments (QML's JS is strict: no `with`)
+            const names = Object.getOwnPropertyNames(Math).concat(["pi", "e"])
+            const vals = names.map(n => n === "pi" ? Math.PI : n === "e" ? Math.E : Math[n])
+            const r = Function(...names, "return (" + rest.replace(/\^/g, "**") + ")")(...vals)
+            return typeof r === "number" && isFinite(r) ? String(Number(r.toPrecision(12))) : null
+        } catch (e) {
+            return null
+        }
+    }
+
+    // ">": the shell's actions; a number after "timer" sets it ("timer 10")
+    readonly property var commands: [
+        { name: "Lock screen", detail: "The quickshell lock", icon: Icons.lock, act: () => Session.lock() },
+        { name: "Pick a colour", detail: "Off the screen, copied as hex", icon: Icons.eyedropper, act: () => Tools.pickColour() },
+        { name: "Text from screen", detail: "OCR a region, copied", icon: Icons.ocr, act: () => Tools.ocrRegion() },
+        { name: "Emoji", detail: "This launcher's : mode", icon: Icons.emoji, keep: true, act: () => { search.text = ":" } },
+        { name: "Define a word", detail: "define <word>: an English dictionary", icon: Icons.book, keep: true, act: () => { search.text = ">define " } },
+        { name: "Timer", detail: "timer 10: a 10 minute countdown", icon: Icons.timer, act: () => Timers.start(root.timerMinutes > 0 ? root.timerMinutes : 5) },
+        { name: "Pomodoro", detail: Timers.focusMin + " focus, " + Timers.breakMin + " break", icon: Icons.pomodoro, act: () => Timers.startPomodoro() },
+        { name: "Stopwatch", detail: Timers.swRunning ? "Running: pause it" : "Start it", icon: Icons.stopwatch, act: () => Timers.swToggle() },
+        { name: "Cancel the timer", detail: Timers.active ? Timers.phaseName(Timers.phase) + ", " + Timers.clock(Timers.remaining) + " left" : "None running", icon: Icons.stop, act: () => Timers.cancel() },
+        { name: "New note", detail: "note <text>: saved to the dashboard's notes", icon: Icons.note, act: () => { Notes.add(root.noteText); Panels.dashboardMode = 2; Panels.open("dashboard") } },
+        { name: "New todo", detail: "todo <text>: onto the Focus tab's list", icon: Icons.check, act: () => { Todos.add(root.todoText); Panels.dashboardMode = 2; Panels.open("dashboard") } },
+        { name: "Notes and timers", detail: "The dashboard's Focus tab", icon: Icons.note, act: () => { Panels.dashboardMode = 2; Panels.open("dashboard") } },
+        { name: "Weather", detail: Weather.ready ? Weather.describe(Weather.now.code) + ", " + Weather.temp : "Fetching", icon: Weather.icon, act: () => Panels.openDetail("weather") },
+        { name: "Do not disturb", detail: Notifs.dnd ? "On: turn it off" : "Off: turn it on", icon: Icons.dnd, act: () => { Notifs.dnd = !Notifs.dnd } },
+        { name: "Game mode", detail: GameMode.active ? "On: turn it off" : "No animations, blur or shadows; do not disturb", icon: Icons.performance, act: () => GameMode.toggle() },
+        { name: "Night light", detail: NightLight.enabled ? "On: turn it off" : "Off: turn it on", icon: Icons.nightLight, act: () => NightLight.toggle() },
+        { name: "Record the screen", detail: Recorder.recording ? "Recording: stop it" : "Start a recording", icon: Icons.record, act: () => Recorder.toggle() },
+        { name: "Wallpapers", detail: "The wallpaper picker", icon: Icons.wallpaper, act: () => Panels.open("wallpapers") },
+        { name: "Overview", detail: "Every workspace", icon: Icons.monitor, act: () => Panels.open("overview") },
+        { name: "Keybinds", detail: "The hotkeys sheet", icon: Icons.keyboard, act: () => Panels.open("hotkeys") },
+        { name: "Power menu", detail: "Log out, suspend, reboot, power off", icon: Icons.power, act: () => Panels.open("power") },
+        { name: "Reload the shell", detail: "Re-read haku's QML", icon: Icons.repeat, act: () => Quickshell.reload(false) }
+    ]
+    readonly property int timerMinutes: {
+        const m = rest.match(/^(?:timer\s*)?(\d+)\s*(?:m|min)?$/i)
+        return m ? Number(m[1]) : 0
+    }
+    readonly property string noteText: rest.replace(/^(?:new\s+)?note\s*/i, "")
+    readonly property string todoText: rest.replace(/^(?:new\s+)?todo\s*/i, "")
+
+    // "/": fd under ~, while typing (hidden and git-ignored files left out)
+    property var files: []
+    Timer {
+        id: fileSearch
+        interval: 140
+        onTriggered: {
+            if (root.mode !== "file" || root.rest.length < 2) { root.files = []; return }
+            fd.running = false
+            fd.command = [Theme.bin.fd, "--ignore-case", "--max-results", "60", "--", root.rest, Quickshell.env("HOME")]
+            fd.running = true
+        }
+    }
+    onRestChanged: {
+        if (mode === "file") fileSearch.restart()
+        Lookup.ask(mode === "cmd" ? rest : "")
+    }
+    // the clipboard's history is read when asked for
+    onModeChanged: if (mode === "clip") Clipboard.refresh()
+    Process {
+        id: fd
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const home = Quickshell.env("HOME")
+                root.files = text.split("\n").filter(l => l !== "").map(path => {
+                    const clean = path.replace(/\/$/, "")
+                    const cut = clean.lastIndexOf("/")
+                    return { key: "file:" + path, kind: "file", name: clean.slice(cut + 1), path: clean,
+                             detail: clean.slice(0, cut).replace(home, "~") || "/" }
+                }).sort((a, b) => a.path.length - b.path.length)
+            }
+        }
+    }
+
+    readonly property var modeEntries: {
+        const t = restTerms
+        const has = hay => t.every(w => hay.includes(w))
+        if (mode === "emoji")
+            return (Launcher.charmsFirst ? charms.concat(emojis) : emojis.concat(charms)).filter(e => has(e.hay)).slice(0, 120)
+                .map(e => ({ key: "emoji:" + e.glyph, kind: "emoji", name: e.glyph, label: e.name, detail: e.group, wide: e.wide ?? false }))
+        if (mode === "calc") {
+            if (mathResult !== null) return [{ key: "calc", kind: "calc", name: mathResult, input: rest }]
+            // "10 km in mi", "100 eur in huf"
+            const c = Convert.parse(rest)
+            if (c === null) return []
+            return [{ key: "calc", kind: "calc", name: c.pending ? "fetching rates…" : c.result, input: c.input,
+                      conversion: true, currency: c.currency || c.pending }]
+        }
+        if (mode === "cmd" && Lookup.active)
+            return [{ key: "define", kind: "define", name: Lookup.summary || (Lookup.busy ? "Looking up “" + Lookup.query + "”…" : "No definition found"), detail: Lookup.note || Lookup.query }]
+        if (mode === "cmd") {
+            const timerish = timerMinutes > 0, noteish = /^(new\s+)?note\b/i.test(rest), todoish = /^(new\s+)?todo\b/i.test(rest)
+            return commands.filter(c => timerish ? c.name === "Timer" : noteish ? c.name === "New note" : todoish ? c.name === "New todo"
+                    : has((c.name + " " + c.detail).toLowerCase()))
+                .map(c => Object.assign({ key: "cmd:" + c.name, kind: "cmd" }, c))
+        }
+        if (mode === "file") return files
+        if (mode === "ai")
+            return rest !== "" ? [{ key: "ai", kind: "ai", name: rest, detail: "local · " + (Ai.model || "Ollama") }] : []
+        if (mode === "clip")
+            return Clipboard.history.filter(c => has(c.preview.toLowerCase())).slice(0, 60)
+                .map(c => ({ key: "clip:" + c.key, kind: "clip", entry: c,
+                    name: c.kind === "image" ? "Image · " + c.width + "×" + c.height + " " + c.ext : c.preview.replace(/\s+/g, " "),
+                    detail: c.kind === "image" ? c.size : c.kind }))
+        return []
+    }
 
     // The (i) tab, and the footer's picks from it.
     readonly property var keymap: [
@@ -92,6 +246,7 @@ Panel {
     // every word somewhere in the app; on the apps tab a sum, then the
     // matches, then the line to run and the web search
     readonly property var entries: {
+        if (mode !== "") return modeEntries
         if (terms.length === 0) return source
         const apps = source.filter(a => terms.every(t => a.hay.includes(t)))
             .map(a => ({ app: a, rank: rank(a) }))
@@ -126,9 +281,24 @@ Panel {
     function activate(entry, action) {
         if (!entry || minimal) return
         if (entry.kind === "app") Launcher.launch(entry, action)
-        else if (entry.kind === "calc") Launcher.copy(entry.name)
+        else if (entry.kind === "calc") Launcher.copy(entry.conversion ? entry.name.replace(/\s+\S+$/, "") : entry.name)
+        else if (entry.kind === "define") Launcher.copy(Lookup.result)
         else if (entry.kind === "run") Launcher.run(entry.name)
         else if (entry.kind === "web") Launcher.web(entry.name)
+        else if (entry.kind === "emoji") Launcher.copy(entry.name)
+        else if (entry.kind === "file") Launcher.spawn([Theme.bin.xdgOpen, entry.path])
+        else if (entry.kind === "clip") Clipboard.copy(entry.entry)
+        else if (entry.kind === "ai") {
+            Ai.send(entry.name)
+            Panels.open("ai")
+            return
+        }
+        else if (entry.kind === "cmd") {
+            if (entry.keep) { entry.act(); return }
+            Panels.close()
+            entry.act()
+            return
+        }
         Panels.close()
     }
 
@@ -201,7 +371,9 @@ Panel {
         showKeys = false
         current = 0
         pending = ""
-        search.text = ""
+        if (Launcher.preset === "") Launcher.charmsFirst = false
+        search.text = Launcher.preset
+        Launcher.preset = ""
         Qt.callLater(() => search.forceActiveFocus())
     }
 
@@ -291,12 +463,24 @@ Panel {
         readonly property var kind: entry ? root.kinds[entry.kind] : root.kinds.app
 
         radius: Math.max(0, Theme.innerRadius - 2)
-        color: icon.status === Image.Ready ? "transparent" : Theme.alpha(kind.tint, 0.14)
+        color: icon.status === Image.Ready || shot.status === Image.Ready ? "transparent" : Theme.alpha(kind.tint, 0.14)
+        // a copied image: its own thumbnail, in its own colours
+        readonly property string thumbSource: entry?.kind === "clip" ? Clipboard.thumb(entry.entry) : ""
+
+        Image {
+            id: shot
+            anchors.fill: parent
+            source: glyph.thumbSource
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: width * 2
+            asynchronous: true
+            visible: status === Image.Ready
+        }
 
         Text {
             anchors.centerIn: parent
-            visible: icon.status !== Image.Ready
-            text: glyph.kind.icon
+            visible: icon.status !== Image.Ready && shot.status !== Image.Ready
+            text: glyph.entry?.kind === "emoji" ? (glyph.entry.wide ? "ツ" : glyph.entry.name) : glyph.entry?.kind === "cmd" ? glyph.entry.icon : glyph.kind.icon
             horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 Layout.preferredWidth: Theme.iconBox
@@ -551,7 +735,7 @@ Panel {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: search.text === ""
-                    text: root.searching ? "An app, a sum or a command; Esc for normal mode" : "Press / to search, ? for keys"
+                    text: root.searching ? "An app or a sum · : emoji  = calc  > commands  / files  ! clipboard  ? ask" : "Press / to search, ? for keys"
                     color: Theme.muted
                     font: search.font
                 }
@@ -660,6 +844,7 @@ Panel {
                                 text: row.modelData.kind === "calc" ? "= " + row.modelData.name
                                     : row.modelData.kind === "run" ? "$ " + row.modelData.name
                                     : row.modelData.kind === "web" ? "Search “" + row.modelData.name + "”"
+                                    : row.modelData.kind === "emoji" ? (row.modelData.wide ? row.modelData.name + "   " + row.modelData.label : row.modelData.label)
                                     : row.modelData.name
                                 textFormat: Text.PlainText
                                 color: Theme.foreground
@@ -685,6 +870,7 @@ Panel {
                                     readonly property string detail: row.modelData.kind === "calc" ? row.modelData.input
                                         : row.modelData.kind === "run" ? "in sh"
                                         : row.modelData.kind === "web" ? "Google"
+                                        : row.modelData.detail !== undefined ? row.modelData.detail
                                         : row.modelData.generic || row.modelData.comment
                                     visible: detail !== ""
                                     text: "· " + detail
@@ -951,6 +1137,15 @@ Panel {
                         visible: !!preview.entry && !preview.isApp
                         spacing: Theme.gapMd
 
+                        // a copied image, whole
+                        Image {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 260
+                            visible: preview.entry?.kind === "clip" && preview.entry.entry.kind === "image"
+                            source: visible ? Clipboard.thumb(preview.entry.entry) : ""
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                        }
                         Caption {
                             Layout.fillWidth: true
                             visible: preview.entry?.kind === "calc"
@@ -960,20 +1155,32 @@ Panel {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: preview.entry?.kind === "calc" ? "= " + preview.entry.name : preview.entry?.name ?? ""
+                            text: preview.entry?.kind === "calc" ? "= " + preview.entry.name
+                                : preview.entry?.kind === "define" ? (Lookup.result || preview.entry.name)
+                                : preview.entry?.kind === "file" ? preview.entry.path.replace(Quickshell.env("HOME"), "~")
+                                : preview.entry?.name ?? ""
                             textFormat: Text.PlainText
-                            wrapMode: Text.WrapAnywhere
+                            wrapMode: preview.entry?.kind === "define" ? Text.WordWrap : Text.WrapAnywhere
                             color: preview.entry?.kind === "calc" ? Theme.green : preview.entry?.kind === "web" ? Theme.blue : Theme.foreground
                             font.family: Theme.font
-                            font.pointSize: preview.entry?.kind === "calc" ? Theme.popupFontSize + 10 : Theme.popupFontSize + 2
-                            font.bold: true
+                            font.pointSize: preview.entry?.kind === "calc" ? Theme.popupFontSize + 10
+                                : preview.entry?.kind === "emoji" ? (preview.entry.wide ? 26 : 48)
+                                : preview.entry?.kind === "define" ? Theme.popupFontSize : Theme.popupFontSize + 2
+                            font.bold: preview.entry?.kind !== "define"
                         }
                         Caption {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             color: Theme.muted
-                            text: preview.entry?.kind === "calc" ? "Enter copies the result"
+                            text: preview.entry?.kind === "calc" ? (preview.entry.currency ? "ECB rates of the day (frankfurter.dev) · Enter copies the number"
+                                    : preview.entry.conversion ? "Enter copies the number" : "Enter copies the result")
+                                : preview.entry?.kind === "define" ? Lookup.query + (Lookup.note ? "  ·  " + Lookup.note : "") + " · Enter copies it"
                                 : preview.entry?.kind === "run" ? "Enter runs it in sh, on its own"
+                                : preview.entry?.kind === "emoji" ? preview.entry.label + " · Enter copies it"
+                                : preview.entry?.kind === "cmd" ? preview.entry.detail
+                                : preview.entry?.kind === "file" ? "Enter opens it"
+                                : preview.entry?.kind === "clip" ? "Enter copies it back"
+                                : preview.entry?.kind === "ai" ? "Enter asks the local model (" + (Ai.model || "Ollama") + ")"
                                 : "Enter opens a Google search in the browser"
                         }
 

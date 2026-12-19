@@ -110,27 +110,11 @@ ColumnLayout {
         }
     }
 
-    // --- the machine, in one line -----------------------------------------------
+    // --- load and the count (the usage is in the rings beside it) -----------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.gapMd
 
-        Text {
-            text: "CPU " + Stats.cpu + "%"
-            color: Theme.blue
-            font.family: Theme.font
-            font.features: Theme.numeric
-            font.pointSize: Theme.popupFontSize
-            font.bold: true
-        }
-        Text {
-            text: "MEM " + Stats.memory + "%"
-            color: Theme.cyan
-            font.family: Theme.font
-            font.features: Theme.numeric
-            font.pointSize: Theme.popupFontSize
-            font.bold: true
-        }
         Text {
             text: "load " + Stats.load
             color: Theme.subtext
@@ -193,7 +177,8 @@ ColumnLayout {
     ListView {
         id: list
         Layout.fillWidth: true
-        Layout.preferredHeight: 470
+        Layout.fillHeight: true
+        Layout.minimumHeight: 200
         clip: true
         model: root.sorted
 

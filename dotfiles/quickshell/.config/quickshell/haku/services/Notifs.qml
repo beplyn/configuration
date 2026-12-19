@@ -58,11 +58,6 @@ Singleton {
 
     onCenterOpenChanged: if (centerOpen) popupIds = []
 
-    // Waybar's custom/notifications re-runs `status` on this signal.
-    onCountChanged: Theme.signalBar(Theme.signals.notifications)
-    onDndChanged: Theme.signalBar(Theme.signals.notifications)
-    Component.onCompleted: Theme.signalBar(Theme.signals.notifications)
-
     // Default action if the sender offered one, else just close it.
     function activate(n) {
         const def = n.actions.find(a => a.identifier === "default")
@@ -86,6 +81,7 @@ Singleton {
         onNotification: n => {
             const id = n.id
             n.tracked = true
+            if (!root.centerOpen) Sounds.notification(n)
             root.now = Date.now()
             root.arrived = Object.assign({}, root.arrived, { [id]: root.now })
             if (!root.dnd && !root.centerOpen && !root.popupIds.includes(id))
@@ -102,15 +98,5 @@ Singleton {
         function toggleDnd(): void { root.dnd = !root.dnd }
         function clear(): void { root.clearAll() }
 
-        // JSON for waybar's custom/notifications (return-type json).
-        function status(): string {
-            const unread = root.count > 0
-            return JSON.stringify({
-                text: String(root.count),
-                alt: (root.dnd ? "dnd-" : "") + (unread ? "notification" : "none"),
-                class: [unread ? "notification" : "", root.dnd ? "dnd" : ""].filter(c => c),
-                tooltip: root.count + " notification" + (root.count === 1 ? "" : "s") + (root.dnd ? " · do not disturb" : "")
-            })
-        }
     }
 }

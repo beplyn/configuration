@@ -4,7 +4,7 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Notification history, dropped from waybar's bell (right click there
+// Notification history, dropped from the bar's bell (right click there
 // toggles do not disturb). Quick settings live in the control center.
 Panel {
     id: root

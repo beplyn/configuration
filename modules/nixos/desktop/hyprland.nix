@@ -24,6 +24,8 @@
   environment.systemPackages =
   [
     pkgs.hyprpicker
+    # the shell's OCR picker (Super+Shift+t): text out of a screen region
+    (pkgs.tesseract.override { enableLanguages = [ "eng" "hun" ]; })
     pkgs.hyprsysteminfo
     pkgs.hyprpwcenter
     pkgs.hyprshutdown

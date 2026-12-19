@@ -1,17 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.dashboard
 import qs.services
 import qs.widgets
 
-// Dropped from waybar's battery pill: the charge and wear as gauges, then
-// how the charge went over the last hours.
-Panel {
+// The battery in full, a page inside the dashboard (from the battery pill on the
+// bar, on laptops): the charge and wear as gauges, how the charge went over the
+// last hours.
+ColumnLayout {
     id: root
 
-    name: "battery"
-    align: Qt.AlignRight
-    cardWidth: 420
+    spacing: Theme.gapMd
 
     readonly property color levelColor: Battery.charging || Battery.full ? Theme.cyan
         : Battery.percent <= 15 ? Theme.red
@@ -72,80 +70,91 @@ Panel {
         }
     }
 
-    // --- gauges ------------------------------------------------------------
-    Surface {
+    RowLayout {
         Layout.fillWidth: true
-        padding: Theme.padMd
+        Layout.fillHeight: true
+        spacing: Theme.gapMd
 
-        // two rings centred, rather than spread like the dashboard's three
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Theme.gapXxl
+        // --- gauges, stacked ------------------------------------------------------
+        Surface {
+            Layout.preferredWidth: 220
+            Layout.fillHeight: true
+            padding: Theme.padMd
 
-            StatRing {
-                icon: Battery.charging ? Icons.batteryCharging : Icons.level(Icons.battery, Battery.percent)
-                label: "Charge"
-                value: Battery.percent / 100
-                text: Battery.percent + "%"
-                color: root.levelColor
-            }
-            StatRing {
-                visible: Battery.healthSupported
-                icon: Icons.batteryHealth
-                label: "Health"
-                value: Battery.health / 100
-                text: Battery.health + "%"
-                color: Battery.health < 50 ? Theme.red : Battery.health < 80 ? Theme.yellow : Theme.green
-            }
-        }
-    }
-
-    // --- history -----------------------------------------------------------
-    Surface {
-        Layout.fillWidth: true
-        padding: Theme.gapMd
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.gapSm
-
+            Item { Layout.fillHeight: true }
             ColumnLayout {
-                id: axis
-                Layout.fillHeight: true
-                spacing: 0
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Theme.gapXl
 
-                Label { text: "100%" }
-                Item { Layout.fillHeight: true }
-                Label { text: "0%" }
+                StatRing {
+                    icon: Battery.charging ? Icons.batteryCharging : Icons.level(Icons.battery, Battery.percent)
+                    label: "Charge"
+                    value: Battery.percent / 100
+                    text: Battery.percent + "%"
+                    color: root.levelColor
+                }
+                StatRing {
+                    visible: Battery.healthSupported
+                    icon: Icons.batteryHealth
+                    label: "Health"
+                    value: Battery.health / 100
+                    text: Battery.health + "%"
+                    color: Battery.health < 50 ? Theme.red : Battery.health < 80 ? Theme.yellow : Theme.green
+                }
             }
-
-            Graph {
-                Layout.fillWidth: true
-                values: Battery.history
-                length: Battery.bucketCount
-                color: root.levelColor
-            }
+            Item { Layout.fillHeight: true }
         }
-        // time under the graph only, clear of the percent axis
-        RowLayout {
+
+        // --- history -----------------------------------------------------------
+        Surface {
             Layout.fillWidth: true
-            Layout.leftMargin: axis.width + 8
-            Label { text: Battery.hours + " h ago" }
-            Item { Layout.fillWidth: true }
-            Label { text: "now" }
-        }
+            Layout.fillHeight: true
+            padding: Theme.gapMd
 
-        Label {
-            visible: root.known.length < 2
-            Layout.alignment: Qt.AlignHCenter
-            text: "Recording; the graph fills in over the next minutes"
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: Theme.gapSm
+
+                ColumnLayout {
+                    id: axis
+                    Layout.fillHeight: true
+                    spacing: 0
+
+                    Label { text: "100%" }
+                    Item { Layout.fillHeight: true }
+                    Label { text: "0%" }
+                }
+
+                Graph {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    values: Battery.history
+                    length: Battery.bucketCount
+                    color: root.levelColor
+                }
+            }
+            // time under the graph only, clear of the percent axis
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: axis.width + 8
+                Label { text: Battery.hours + " h ago" }
+                Item { Layout.fillWidth: true }
+                Label { text: "now" }
+            }
+
+            Label {
+                visible: root.known.length < 2
+                Layout.alignment: Qt.AlignHCenter
+                text: "Recording; the graph fills in over the next minutes"
+            }
         }
     }
 
     // --- details -----------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
-        columns: 2
+        columns: 4
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
 

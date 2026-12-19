@@ -23,9 +23,12 @@ Singleton {
     readonly property int maxWarmest: 5000
     readonly property int step: 100
 
+    // on / off and the warmth, kept in nightlight.json so a restart keeps them
     property bool enabled: true
     // the coolest the ramp reaches after sunset (lower = warmer)
     property int warmest: 3000
+    // nothing is applied (or saved) until the saved state is read
+    property bool loaded: false
 
     // what hyprsunset is set to right now
     property int temperature: neutral
@@ -74,6 +77,7 @@ Singleton {
     }
 
     function apply() {
+        if (!loaded) return
         const now = new Date()
         const t = enabled ? temperatureAt(now) : neutral
         temperature = t
@@ -95,8 +99,33 @@ Singleton {
         warmest = Math.max(minWarmest, Math.min(maxWarmest, warmest - direction * step))
     }
 
-    onEnabledChanged: apply()
-    onWarmestChanged: apply()
+    onEnabledChanged: { save(); apply() }
+    onWarmestChanged: { save(); apply() }
+
+    function save() {
+        if (loaded) store.setText(JSON.stringify({ enabled, warmest }))
+    }
+
+    FileView {
+        id: store
+        path: Quickshell.statePath("nightlight.json")
+        atomicWrites: true
+        printErrors: false
+        onLoaded: {
+            try {
+                const d = JSON.parse(text())
+                if (typeof d.enabled === "boolean") root.enabled = d.enabled
+                if (typeof d.warmest === "number") root.warmest = Math.max(root.minWarmest, Math.min(root.maxWarmest, d.warmest))
+            } catch (e) {}
+            root.loaded = true
+            root.apply()
+        }
+        // first run: the defaults
+        onLoadFailed: {
+            root.loaded = true
+            root.apply()
+        }
+    }
 
     // the ramp moves a little every minute; hyprsunset gets a command only on change
     Timer {

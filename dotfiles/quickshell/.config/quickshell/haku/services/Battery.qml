@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.UPower
 
@@ -11,6 +12,19 @@ Singleton {
     // null without a laptop battery; the rest then stays at its defaults
     readonly property var device: UPower.devices.values.find(d => d.isLaptopBattery) ?? null
     readonly property bool present: device !== null
+
+    // gadgets with a charge of their own: Bluetooth ones that report it, and phones
+    // through KDE Connect. [{ kind: "bt" | "phone", name, icon, charge 0..100,
+    // charging, detail, id }], the lowest first
+    readonly property var gadgets: Bluetooth.devices.values
+        .filter(d => d.connected && d.batteryAvailable)
+        .map(d => ({ kind: "bt", name: d.name, icon: Icons.btDevice(d.icon), charge: Math.round(d.battery * 100), charging: false, detail: "Bluetooth", id: d.address }))
+        .concat(Phone.devices.filter(p => p.charge >= 0).map(p => ({
+            kind: "phone", name: p.name, icon: Icons.btDevice(p.type), charge: p.charge, charging: p.charging,
+            detail: [p.network, p.strength >= 0 ? "signal " + p.strength + "/4" : ""].filter(s => s).join(" · ") || "KDE Connect",
+            id: p.id
+        })))
+        .sort((a, b) => a.charge - b.charge)
     readonly property int percent: Math.round((device?.percentage ?? 0) * 100)
     readonly property int state: device?.state ?? UPowerDeviceState.Unknown
     readonly property bool charging: state === UPowerDeviceState.Charging || state === UPowerDeviceState.PendingCharge

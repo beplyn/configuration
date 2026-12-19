@@ -4,37 +4,34 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 
-// A dynamic island. Opened, it grows out of its spot on the bar, the same
-// size as the bar's island there, into a card; closed, it shrinks back into
-// it. Outside clicks or Esc close it.
+// A drawer. Opened, it drops out of the bar's bottom edge, under the module that
+// opened it (or where `align` says, from a bind), in the bar's own colour and with
+// concave corners where it meets the bar, so the two read as one surface; closed,
+// it draws back up into the bar. Outside clicks or Esc close it.
 PanelWindow {
     id: root
 
     // Key in Panels.current.
     required property string name
-    // Where the island sits on the bar: Qt.AlignLeft, AlignHCenter or AlignRight.
+    // Where the drawer hangs when a bind (not a bar module) opens it:
+    // Qt.AlignLeft, AlignHCenter or AlignRight.
     property int align: Qt.AlignRight
     property int cardWidth: 400
-    // the bar island's text, when it has one: the island is that text's width
-    property string islandText: ""
-    // the island's width when it has no text
-    property int compactWidth: 56
     // take every key while open (menus opened from a bind, with no click first)
     property bool exclusiveKeys: false
+    // keys the card gets while open and nothing inside took them
+    signal keyPressed(var event)
     property alias spacing: body.spacing
     default property alias content: body.data
 
     readonly property bool open: Panels.current === name
-    // 0 when closed (inside the bar's island), 1 when open (the full card)
+    // 0 when closed (drawn up into the bar), 1 when open (the full card)
     property real progress: 0
 
-    // a bar island is 6px of padding, 14px of module padding, on each side
-    readonly property int islandWidth: islandText !== ""
-        ? islandMeasure.implicitWidth + 40
-        : compactWidth
-    readonly property int islandHeight: Theme.barHeight
-    readonly property int cardHeight: Math.min(body.implicitHeight + Theme.pad * 2,
-        root.height - Theme.gap * 3 - islandHeight)
+    // a set height (the dashboard): the body fills it instead of sizing the card
+    property int fixedHeight: 0
+    readonly property int cardHeight: Math.min(fixedHeight > 0 ? fixedHeight : body.implicitHeight + Theme.pad * 2,
+        root.height - Theme.gap * 2 - Theme.barHeight)
 
     // one animation for both directions: opening springs out, closing settles in
     // target and easing are set here, not bound: a binding would still hold the
@@ -70,7 +67,7 @@ PanelWindow {
         left: true
         right: true
     }
-    // measure from the screen's top edge, not below waybar's reserved space
+    // measure from the screen's top edge, not below the bar's reserved space
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
     color: "transparent"
@@ -78,16 +75,25 @@ PanelWindow {
     WlrLayershell.namespace: "haku-" + name
     // over the bar, so the card can grow across it
     WlrLayershell.layer: WlrLayer.Overlay
-    // not exclusive, or waybar goes dead while a panel is open
+    // not exclusive, or the bar goes dead while a panel is open
     // on demand: a click gives the card the keys. exclusive (keybind-opened menus):
     // the keys go to it as soon as it opens
-    WlrLayershell.keyboardFocus: open
+    // a peek (hovered open) never takes the keys
+    readonly property bool peek: open && Panels.peeking
+    WlrLayershell.keyboardFocus: open && !peek
         ? (root.exclusiveKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
         : WlrKeyboardFocus.None
 
-    // open: the whole screen takes clicks, to close; closed: none do
+    // open: the screen below the bar takes clicks, to close (the bar keeps its own,
+    // so another module opens straight over); closed: none do
+    // a peek takes only its own card's clicks
     mask: Region {
-        item: root.open ? catcher : noClicks
+        item: root.peek ? card : root.open ? catcher : noClicks
+        Region {
+            intersection: Intersection.Subtract
+            width: root.open && !root.peek ? root.width : 0
+            height: Theme.barHeight
+        }
     }
     Item {
         id: noClicks
@@ -96,7 +102,6 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Region {
         item: root.progress > 0 ? card : null
-        radius: Theme.radius
     }
 
     MouseArea {
@@ -105,43 +110,67 @@ PanelWindow {
         onClicked: Panels.close()
     }
 
-    Text {
-        id: islandMeasure
-        visible: false
-        text: root.islandText
-        font.family: Theme.font
-        font.pointSize: Theme.popupFontSize
-        font.bold: true
+    // where the drawer's centre goes: under the module, or the align spot; kept
+    // clear of the screen edges by the flares' room
+    readonly property real centreX: {
+        const w = root.cardWidth
+        const edge = Theme.radius + Theme.gap
+        let c = Panels.anchorX >= 0 ? Panels.anchorX
+            : root.align === Qt.AlignLeft ? edge + w / 2
+            : root.align === Qt.AlignRight ? root.width - edge - w / 2
+            : root.width / 2
+        return Math.max(edge + w / 2, Math.min(root.width - edge - w / 2, c))
+    }
+
+    // the concave joins to the bar, as big as the drawer is tall so far
+    Flare {
+        anchors.right: card.left
+        anchors.top: card.top
+        size: Math.min(Theme.radius, card.height)
+        color: Theme.barColor
+        mirror: true
+        opacity: card.opacity
+        visible: card.height > 0.5
+    }
+    Flare {
+        anchors.left: card.right
+        anchors.top: card.top
+        size: Math.min(Theme.radius, card.height)
+        color: Theme.barColor
+        opacity: card.opacity
+        visible: card.height > 0.5
     }
 
     Rectangle {
         id: card
 
-        width: root.islandWidth + (root.cardWidth - root.islandWidth) * root.progress
-        height: root.islandHeight + (root.cardHeight - root.islandHeight) * root.progress
-        // the same spot as the bar's island, growing down from it
-        x: root.align === Qt.AlignLeft ? Theme.gap * 2
-            : root.align === Qt.AlignRight ? parent.width - width - Theme.gap * 2
-            : Math.round((parent.width - width) / 2)
-        y: Theme.gap
+        // grows down out of the bar: a little narrower and none tall when closed
+        width: root.cardWidth * (0.82 + 0.18 * root.progress)
+        height: root.cardHeight * root.progress
+        x: Math.round(root.centreX - width / 2)
+        y: Theme.barHeight
 
-        // the bar islands' own corners and fill, so it reads as one of them
-        radius: Theme.radius
-        color: Theme.islandColor
-        border.color: Theme.islandBorder
-        border.width: Theme.borderWidth
+        topLeftRadius: 0
+        topRightRadius: 0
+        bottomLeftRadius: Math.min(Theme.radius, height / 2)
+        bottomRightRadius: Math.min(Theme.radius, height / 2)
+        color: Theme.barColor
         clip: true
 
-        // solid from the start of opening (over the island); on closing it
-        // stays solid until it is back in the bar, then fades
-        opacity: root.open ? 1 : Math.min(1, root.progress / 0.3)
+        // solid while it moves, fading only the last bit of the way in
+        opacity: root.open ? 1 : Math.min(1, root.progress / 0.25)
 
         focus: root.open
+        // a panel may take keys first (set event.accepted); Esc closes otherwise
+        Keys.onPressed: event => root.keyPressed(event)
         Keys.onEscapePressed: Panels.close()
 
-        // Keeps clicks on the card from reaching the catcher.
+        // Keeps clicks on the card from reaching the catcher; tells a peek the
+        // pointer is still on it.
         MouseArea {
             anchors.fill: parent
+            hoverEnabled: root.peek
+            onContainsMouseChanged: if (root.peek) Panels.setPeekOnDrawer(containsMouse)
         }
 
         ColumnLayout {
@@ -151,6 +180,7 @@ PanelWindow {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: Theme.pad
+            height: root.fixedHeight > 0 ? root.cardHeight - Theme.pad * 2 : implicitHeight
             spacing: Theme.gapMd
             // the contents arrive once the card is mostly open, and leave first
             opacity: Math.max(0, Math.min(1, (root.progress - 0.6) / 0.4))
