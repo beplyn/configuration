@@ -32,8 +32,10 @@ layout switcher, hotkeys, power menu, close confirmation, polkit prompt and `ask
 | `Super + /`        | Hotkeys cheat sheet                       |
 
 `Super + T` sets the layout per workspace through a runtime workspace rule (`layout = ...`).
-Master orientation and column width in the picker stay global. A Hyprland reload, or anything that
-sets `general.layout`, puts every workspace back on the global layout.
+Master orientation (`layout_opts`) and column width in the picker are per workspace too. No
+workspace rule takes a column width, so `haku/binds.lua` resizes a new column that opens focused on
+that workspace; columns already there, and windows opened silently, keep their width. A Hyprland
+reload, or anything that sets `general.layout`, puts every workspace back on the global settings.
 
 ## Idle and lock
 

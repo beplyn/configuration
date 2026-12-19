@@ -7,6 +7,10 @@ local haku = {}
 
 local dispatcher
 
+local function address(w)
+    return w and w.address
+end
+
 -- each workspace keeps its own layout (Mod+T); look.lua's until switched
 local function layout()
     local ws = hl.get_active_workspace()
@@ -89,6 +93,24 @@ function haku.cycle_layout(layouts)
     end
 end
 
+-- scrolling's column_width per workspace id, set by Mod+T's picker through
+-- haku_column_width(id, width); no workspace rule takes it, so a window that
+-- opens focused on such a workspace gets its column resized instead
+local column_widths = {}
+function haku_column_width(id, width)
+    column_widths[id] = width
+end
+hl.on("window.open", function(w)
+    local ws = w and w.workspace
+    local width = ws and ws.id and column_widths[ws.id]
+    if not width or w.floating or ws.tiled_layout ~= "scrolling" then
+        return
+    end
+    if address(hl.get_active_window()) == w.address then
+        hl.dispatch(hl.dsp.layout("colresize " .. width))
+    end
+end)
+
 -- the windows of w's column, top to bottom; just w outside scrolling
 local function column(w)
     local l = w.layout
@@ -96,10 +118,6 @@ local function column(w)
         return l.column.windows
     end
     return { w }
-end
-
-local function address(w)
-    return w and w.address
 end
 
 -- niri's focus-window-or-workspace: up and down the column, then on past

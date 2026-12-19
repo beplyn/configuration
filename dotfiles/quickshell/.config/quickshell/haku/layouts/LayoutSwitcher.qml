@@ -10,7 +10,7 @@ import qs.services
 // Super+T: the layouts side by side, each drawn with this workspace's windows, and
 // the next one applied to the focused workspace only (a workspace rule; a Hyprland
 // reload resets them). A click picks one; under them are the chosen layout's own
-// settings, which stay global. It fades out on its own unless hovered.
+// settings, also for this workspace only. It fades out on its own unless hovered.
 Scope {
     id: root
 
@@ -22,33 +22,39 @@ Scope {
     property string current: ""
     // the focused workspace's id, which apply() targets
     property int workspace: -1
-    // master:orientation and scrolling:column_width, as Hyprland has them now
+    // master:orientation and scrolling:column_width on the focused workspace
     property string orientation: "left"
     property real columnWidth: 0.5
+    // what was picked per workspace id; the rest use Hyprland's global values
+    property var orientations: ({})
+    property var columnWidths: ({})
     property bool open: false
 
     // windows on the focused workspace, for the previews (1 to 4)
     readonly property int windows: Math.max(1, Math.min(4,
         Wm.windowsOn(Hyprland.focusedWorkspace).filter(t => !(t.lastIpcObject?.floating ?? false)).length))
 
-    function config(lua) {
-        Quickshell.execDetached([Theme.bin.hyprctl, "eval", "hl.config({ " + lua + " })"])
+    function hypr(lua) {
+        if (root.workspace >= 0) Quickshell.execDetached([Theme.bin.hyprctl, "eval", lua])
     }
     function apply(name) {
         root.current = name
-        if (root.workspace >= 0)
-            Quickshell.execDetached([Theme.bin.hyprctl, "eval",
-                "hl.workspace_rule({ workspace = \"" + root.workspace + "\", layout = \"" + name + "\" })"])
+        root.hypr("hl.workspace_rule({ workspace = \"" + root.workspace + "\", layout = \"" + name + "\" })")
         hide.restart()
     }
+    // layout sent again with it, so the workspace is laid out anew
     function setOrientation(o) {
         root.orientation = o
-        root.config("master = { orientation = \"" + o + "\" }")
+        root.orientations[root.workspace] = o
+        root.hypr("hl.workspace_rule({ workspace = \"" + root.workspace + "\", layout = \"" + root.current
+            + "\", layout_opts = { orientation = \"" + o + "\" } })")
         hide.restart()
     }
+    // new columns only, like the global option (haku/binds.lua)
     function setColumnWidth(w) {
         root.columnWidth = w
-        root.config("scrolling = { column_width = " + w + " }")
+        root.columnWidths[root.workspace] = w
+        root.hypr("haku_column_width(" + root.workspace + ", " + w + ")")
         hide.restart()
     }
 
@@ -83,6 +89,8 @@ Scope {
                         else if (o.option === "scrolling:column_width") root.columnWidth = o.float
                     } catch (e) {}
                 }
+                root.orientation = root.orientations[root.workspace] ?? root.orientation
+                root.columnWidth = root.columnWidths[root.workspace] ?? root.columnWidth
                 root.open = true
                 if (read.next) {
                     read.next = false
@@ -108,6 +116,13 @@ Scope {
         target: Hyprland
         function onFocusedWorkspaceChanged() {
             if (root.open && !read.running) read.running = true
+        }
+        // a reload drops the workspace rules and haku_column_width's table
+        function onRawEvent(event) {
+            if (event.name === "configreloaded") {
+                root.orientations = {}
+                root.columnWidths = {}
+            }
         }
     }
 
