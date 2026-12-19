@@ -5,8 +5,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
-// Mod+Tab: this monitor's nine workspaces with live windows to scale.
-// Click to go, drag a window to move it; hjkl/arrows/wheel pick, 1-9 jump,
+// Mod+Tab: this monitor's nine workspaces with live windows to scale, each tile
+// over the wallpaper with its apps' icons in a pill, each window badged with its
+// app. Click to go, drag a window to move it; hjkl/arrows/wheel pick, 1-9 jump,
 // Enter goes, Esc or Mod+Tab closes
 PanelWindow {
     id: root
@@ -26,15 +27,18 @@ PanelWindow {
 
     // windows from `j/clients` in logical pixels, refreshed on every window event
     readonly property var windows: Hyprland.toplevels.values
-        // special workspaces (the scratchpad) have negative ids
-        .filter(t => (t.workspace?.id ?? 0) > 0 && t.lastIpcObject?.at !== undefined)
+        // special workspaces (the scratchpad) have negative ids. The id from the
+        // client list, not t.workspace: Quickshell files windows by workspace name,
+        // which hyprsplit repeats on every monitor (Wm.windowsOn)
+        .filter(t => (t.lastIpcObject?.workspace?.id ?? 0) > 0 && t.lastIpcObject?.at !== undefined)
         .map(t => {
             const ipc = t.lastIpcObject
             return {
                 address: address(t.address),
                 title: t.title,
                 appId: ipc.class ?? "",
-                workspace: t.workspace.id,
+                app: DesktopEntries.heuristicLookup(ipc.class ?? "")?.name ?? (ipc.class ?? ""),
+                workspace: ipc.workspace.id,
                 x: ipc.at[0],
                 y: ipc.at[1],
                 width: ipc.size?.[0] ?? 0,
@@ -54,10 +58,15 @@ PanelWindow {
         }
     }
 
+    // the wallpaper behind every tile, read again on each open
+    property int wallStamp: 0
+    readonly property string wallpaper: "file://" + Theme.wallpapers + "/current.jpg?" + wallStamp
+
     onOpenChanged: {
         if (!open) return
         Hyprland.refreshToplevels()
         selected = active - base - 1
+        wallStamp++
     }
 
     // Hyprland's address: selector wants the 0x Quickshell drops
@@ -190,7 +199,9 @@ PanelWindow {
                         .sort((a, b) => (a.floating - b.floating) || (a.focused - b.focused))
                     readonly property bool picked: index === root.selected
                     // the window under the pointer, named at the bottom
-                    property string hovered: ""
+                    property var hovered: null
+                    // its apps, once each, for the header pill
+                    readonly property var apps: windows.map(w => w.appId).filter((a, i, all) => a !== "" && all.indexOf(a) === i)
 
                     // tiles ripple in from the active workspace
                     property bool shown: false
@@ -211,7 +222,7 @@ PanelWindow {
                             else {
                                 stagger.stop()
                                 tile.shown = false
-                                tile.hovered = ""
+                                tile.hovered = null
                             }
                         }
                     }
@@ -248,6 +259,20 @@ PanelWindow {
                     }
                     Behavior on border.color {
                         ColorAnimation { duration: Theme.fast }
+                    }
+
+                    // the screen it stands for: the wallpaper, dimmed
+                    Image {
+                        anchors.fill: parent
+                        source: root.open ? root.wallpaper : ""
+                        sourceSize.width: grid.tileWidth
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                        opacity: tile.picked || tile.current ? 0.55 : 0.3
+                        Behavior on opacity {
+                            NumberAnimation { duration: Theme.fast }
+                        }
                     }
 
                     MouseArea {
@@ -327,6 +352,29 @@ PanelWindow {
                                     constraintSize: Qt.size(width, height)
                                 }
 
+                                // its app, badged in the corner
+                                Rectangle {
+                                    visible: shot.hasContent && parent.width > 60 && parent.height > 40
+                                    anchors.left: parent.left
+                                    anchors.bottom: parent.bottom
+                                    anchors.margins: 5
+                                    width: badge.width + 8
+                                    height: width
+                                    radius: Theme.innerRadius
+                                    color: Theme.alpha(Theme.background, 0.78)
+                                    border.width: Theme.borderWidth
+                                    border.color: Theme.alpha(Theme.foreground, 0.12)
+                                    Image {
+                                        id: badge
+                                        anchors.centerIn: parent
+                                        width: Math.round(Math.min(22, Math.max(14, frame.height * 0.16)))
+                                        height: width
+                                        sourceSize: Qt.size(width * 2, height * 2)
+                                        source: root.appIcon(win.modelData.appId)
+                                        asynchronous: true
+                                    }
+                                }
+
                                 // until (or unless) the capture has a frame
                                 Image {
                                     anchors.centerIn: parent
@@ -347,9 +395,9 @@ PanelWindow {
                                 cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                                 onEntered: {
                                     root.selected = tile.index
-                                    tile.hovered = win.modelData.title
+                                    tile.hovered = win.modelData
                                 }
-                                onExited: if (tile.hovered === win.modelData.title) tile.hovered = ""
+                                onExited: if (tile.hovered?.address === win.modelData.address) tile.hovered = null
                                 hoverEnabled: true
                                 onClicked: root.focusWindow(win.modelData.address)
                                 onReleased: {
@@ -362,17 +410,51 @@ PanelWindow {
                         }
                     }
 
-                    Text {
+                    // the number and the apps on it
+                    Rectangle {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.margins: Theme.gapSm
-                        text: String(tile.index + 1)
-                        color: tile.current ? Theme.accent : Theme.subtext
-                        font.family: Theme.font
-                        font.pointSize: Theme.popupFontSize
-                        font.bold: true
-                        style: Text.Outline
-                        styleColor: Theme.alpha(Theme.background, 0.6)
+                        z: 4
+                        width: head.implicitWidth + 16
+                        height: 26
+                        radius: height / 2
+                        color: Theme.alpha(Theme.background, tile.current ? 0.85 : 0.7)
+                        border.width: Theme.borderWidth
+                        border.color: tile.current ? Theme.alpha(Theme.accent, 0.6) : Theme.alpha(Theme.foreground, 0.1)
+                        Row {
+                            id: head
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: String(tile.index + 1)
+                                color: tile.current ? Theme.accent : Theme.subtext
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize - 1
+                                font.bold: true
+                            }
+                            Repeater {
+                                model: tile.apps.slice(0, 5)
+                                Image {
+                                    required property string modelData
+                                    anchors.verticalCenter: parent?.verticalCenter
+                                    width: 16
+                                    height: 16
+                                    sourceSize: Qt.size(32, 32)
+                                    source: root.appIcon(modelData)
+                                    asynchronous: true
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: tile.apps.length > 5
+                                text: "+" + (tile.apps.length - 5)
+                                color: Theme.subtext
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize - 2
+                            }
+                        }
                     }
 
                     // nothing here: the number, faint, in the middle
@@ -391,11 +473,11 @@ PanelWindow {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Theme.gapSm
-                        width: Math.min(parent.width - 16, title.implicitWidth + 20)
-                        height: title.implicitHeight + 8
+                        width: Math.min(parent.width - 16, titleRow.implicitWidth + 20)
+                        height: titleRow.implicitHeight + 8
                         radius: height / 2
-                        color: Theme.alpha(Theme.background, 0.8)
-                        opacity: tile.hovered !== "" ? 1 : 0
+                        color: Theme.alpha(Theme.background, 0.85)
+                        opacity: tile.hovered ? 1 : 0
                         visible: opacity > 0
                         z: 5
 
@@ -403,16 +485,86 @@ PanelWindow {
                             NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
                         }
 
-                        Text {
-                            id: title
+                        Row {
+                            id: titleRow
                             anchors.centerIn: parent
-                            width: Math.min(implicitWidth, parent.parent.width - 36)
-                            text: tile.hovered
-                            elide: Text.ElideRight
+                            spacing: 6
+                            Image {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 16
+                                height: 16
+                                sourceSize: Qt.size(32, 32)
+                                source: tile.hovered ? root.appIcon(tile.hovered.appId) : ""
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tile.hovered?.app ?? ""
+                                color: Theme.accent
+                                font.family: Theme.font
+                                font.pointSize: Theme.fontSize
+                                font.bold: true
+                            }
+                            Text {
+                                id: title
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, tile.width - 80 - titleRow.children[1].implicitWidth)
+                                text: tile.hovered?.title ?? ""
+                                elide: Text.ElideRight
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.pointSize: Theme.fontSize
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // the keys, under the grid
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: grid.bottom
+            anchors.topMargin: Theme.gap * 2
+            spacing: Theme.gapLg
+            opacity: root.open ? 0.85 : 0
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.slow }
+            }
+            Repeater {
+                model: [
+                    { keys: "h j k l", label: "pick" },
+                    { keys: "1-9", label: "jump" },
+                    { keys: "Enter", label: "go" },
+                    { keys: "drag", label: "move a window" },
+                    { keys: "Esc", label: "close" }
+                ]
+                Row {
+                    required property var modelData
+                    spacing: 6
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: cap.implicitWidth + 12
+                        height: cap.implicitHeight + 6
+                        radius: Theme.innerRadius
+                        color: Theme.alpha(Theme.surface, 0.9)
+                        border.width: Theme.borderWidth
+                        border.color: Theme.cardBorder
+                        Text {
+                            id: cap
+                            anchors.centerIn: parent
+                            text: modelData.keys
                             color: Theme.foreground
                             font.family: Theme.font
-                            font.pointSize: Theme.fontSize
+                            font.pointSize: Theme.popupFontSize - 2
+                            font.bold: true
                         }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.label
+                        color: Theme.subtext
+                        font.family: Theme.font
+                        font.pointSize: Theme.popupFontSize - 2
                     }
                 }
             }
