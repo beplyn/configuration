@@ -34,6 +34,7 @@ Singleton {
     readonly property string performance: g(0xF0E7)
     readonly property string gamepad: g(0xF0297)
     readonly property string replay: g(0xF0459)
+    readonly property string update: g(0xF06B0)
     readonly property string balanced: g(0xF24E)
     readonly property string powerSaver: g(0xF06C)
     // empty to full, for the battery pill
