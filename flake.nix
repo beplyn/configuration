@@ -54,6 +54,13 @@
     {
       url = "github:xddxdd/nix-cachyos-kernel";
     };
+
+    # the Nix User Repository: pkgs.nur.repos.<owner>.<package> (docs/layout.md)
+    nur =
+    {
+      url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
