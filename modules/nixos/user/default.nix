@@ -6,7 +6,6 @@
   inputs,
   lib,
   pkgs,
-  subst,
   username,
   headless,
   themeName,
@@ -27,24 +26,11 @@ let
     inherit (browsers) sine;
   };
 
-  nvim = import ../../../packages/nvim/package.nix
+  # its config is the stowed dotfiles/nvim
+  nvim = import ../../../packages/nvim.nix
   {
-    inherit inputs pkgs subst;
-    host =
-    {
-      name = config.networking.hostName;
-      theme = themeName;
-      palette = config.themes.palette;
-      base16 = lib.filterAttrs (n: _: builtins.match "base0[0-9A-F]" n != null)
-        config.lib.stylix.colors.withHashtag;
-      font =
-      {
-        inherit (config.stylix.fonts.monospace) name;
-        size = config.stylix.fonts.sizes.terminal;
-      };
-      inherit llm unfree;
-      ollamaPort = config.services.ollama.port;
-    };
+    inherit lib pkgs llm;
+    ollamaPort = config.services.ollama.port;
   };
 
   # cowsay and cowthink roll a random cow every time

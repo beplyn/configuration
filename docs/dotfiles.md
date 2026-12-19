@@ -12,7 +12,7 @@ theme/schemes/                      their base16 files
 theme/hosts.toml                    per-machine values, and which packages a machine stows
 theme/copies/                       rendered files that are copied, not linked, on every run
 theme/seeds/                        files copied once, then the program's own (Zen's containers)
-packages/                           Neovim, the browsers, dotfiles-assets, haku-calendar (Nix)
+packages/                           Neovim's wrapper, the browsers, dotfiles-assets, haku-calendar (Nix)
 modules/nixos/user/                 the program list: users.users.<name>.packages
 ```
 
@@ -59,8 +59,9 @@ re-renders the current one. Tokens:
 A token `theme` doesn't know stays as it is. Scripts read the colours from
 `~/.config/theme/colors.sh` (`theme_accent=...`).
 
-Neovim, the papirus folder colour and the system (console, greeter, boot) still take the theme
-from the NixOS build, so they follow on the next `rebuild <theme>`.
+The papirus folder colour and the system (console, greeter, boot) still take the theme from the
+NixOS build, so they follow on the next `rebuild <theme>`. Neovim is a template like the rest
+(`nvim/.config/nvim/lua/host.lua.tmpl`); restart it to pick up a new theme ([neovim.md](neovim.md)).
 
 ## Per machine
 

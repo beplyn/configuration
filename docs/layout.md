@@ -8,7 +8,7 @@ hosts/<host>/        one directory per machine: default.nix, hardware, network, 
 modules/
   nixos/             system modules: base, desktop, security, services (k3s, pelican, ...), user
   theme/             palette, stylix, wallpaper
-packages/            Neovim (nixvim), the browsers, dotfiles-assets, haku-calendar
+packages/            Neovim (wrapper; config in dotfiles/nvim), the browsers, dotfiles-assets, haku-calendar
 dotfiles/            the programs' config, one stow package each (see dotfiles.md)
 theme/               colour schemes, per-machine values, copied templates (see dotfiles.md)
 wallpapers/          the wallpapers, recoloured per theme by `theme`

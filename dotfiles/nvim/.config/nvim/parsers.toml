@@ -1,0 +1,11 @@
+# Treesitter parsers. rocks-treesitter adds one when its filetype is first opened.
+
+[plugins]
+# neotest-gtest needs it when it loads
+tree-sitter-cpp = "0.0.51"
+tree-sitter-rust = "0.0.59"
+tree-sitter-fish = "0.0.37"
+tree-sitter-go = "0.0.44"
+tree-sitter-nix = "0.0.73"
+tree-sitter-bash = "0.0.50"
+tree-sitter-c_sharp = "0.0.52"

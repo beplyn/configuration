@@ -1,0 +1,64 @@
+# Neovim with what its config (dotfiles/nvim, docs/neovim.md) needs on PATH: language servers,
+# luarocks and a compiler. `llm` turns on lsp-ai.
+{
+  lib,
+  pkgs,
+  llm,
+  ollamaPort,
+}:
+
+let
+  tools = with pkgs;
+  [
+    # rocks.nvim (Lua 5.1 is LuaJIT's ABI); a compiler for parsers and fzf-native
+    lua51Packages.luarocks
+    lua5_1
+    gcc
+    gnumake
+    tree-sitter
+    git
+    curl
+    unzip
+
+    # telescope
+    fd
+    ripgrep
+
+    # language servers (lua/plugins/lspconfig.lua)
+    clang-tools
+    haskell-language-server
+    ghc
+    rust-analyzer
+    cargo
+    rustc
+    rustfmt
+    zls
+    fish-lsp
+    bash-language-server
+    csharp-ls
+    gopls
+    marksman
+    nixd
+  ]
+  ++ lib.optional llm.enable lsp-ai;
+
+  # cord.nvim's server; rocks.toml keeps the plugin at its version
+  cord = pkgs.vimPlugins.cord-nvim.passthru.cord-server;
+in
+pkgs.symlinkJoin
+{
+  name = "nvim-${pkgs.neovim.version}";
+  paths = [ pkgs.neovim ];
+  nativeBuildInputs = [ pkgs.makeWrapper ];
+  # suffix: a project's own toolchain (a dev shell) comes first
+  postBuild = ''
+    wrapProgram $out/bin/nvim \
+      --suffix PATH : ${lib.makeBinPath tools} \
+      --set NVIM_CORD_SERVER ${cord} \
+      ${lib.optionalString llm.enable ''
+        --set NVIM_LSP_AI_MODEL ${lib.escapeShellArg llm.completionModel} \
+        --set NVIM_OLLAMA_PORT ${toString ollamaPort}
+      ''}
+  '';
+  meta.mainProgram = "nvim";
+}

@@ -1,0 +1,38 @@
+local host = require("host")
+
+local opt = vim.opt
+
+opt.number = true
+opt.relativenumber = true
+opt.cursorline = true
+opt.signcolumn = "yes"
+opt.splitbelow = true
+opt.splitright = true
+opt.scrolloff = 8
+opt.sidescrolloff = 8
+opt.updatetime = 250
+opt.timeoutlen = 400
+opt.undofile = true
+opt.ignorecase = true
+opt.smartcase = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+opt.expandtab = true
+
+opt.termguicolors = true
+opt.guifont = ("%s:h%d"):format(host.font.name, host.font.size)
+
+-- command line and completion popups
+opt.wildmenu = true
+opt.wildmode = "longest:full,full"
+opt.wildoptions = { "pum" }
+opt.completeopt = { "menu", "menuone", "noselect" }
+opt.pumheight = 8
+opt.pumblend = 0
+
+-- nvim 0.11+ hides virtual text by default; show messages inline
+vim.diagnostic.config({ virtual_text = true, severity_sort = true })
+
+-- no plugins in these languages
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0

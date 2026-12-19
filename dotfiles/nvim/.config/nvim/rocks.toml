@@ -1,0 +1,109 @@
+# The plugins: luarocks.org rocks by version, the rest from git (rocks-git, newest tag).
+# Each one's config is lua/plugins/<name>.lua (name minus .nvim / nvim-).
+
+# treesitter parsers, added as their filetypes are opened
+import = ["parsers.toml"]
+
+[rocks]
+
+[plugins]
+"rocks.nvim" = "2.50.0"
+"rocks-git.nvim" = "2.6.0"
+"rocks-config.nvim" = "3.2.0"
+"rocks-treesitter.nvim" = "1.3.2"
+
+# look
+"mini.base16" = "0.18.0"
+"nvim-web-devicons" = "0.100"
+"snacks.nvim" = "2.31.0"
+"bufferline.nvim" = "4.9.1"
+
+# completion and LSP (the servers come from Nix)
+nvim-lspconfig = "2.12.0"
+"conform.nvim" = "9.1.0"
+"trouble.nvim" = "3.7.1"
+
+# navigation
+"telescope.nvim" = "scm"
+"neo-tree.nvim" = "3.42.0"
+"which-key.nvim" = "3.17.0"
+
+# editing
+nvim-autopairs = "0.10.0"
+"comment.nvim" = "0.8.0"
+"indent-blankline.nvim" = "3.10.1"
+nvim-treesitter-context = "1.0.0"
+
+# git
+"gitsigns.nvim" = "2.1.0"
+
+# IDE
+"aerial.nvim" = "4.0.0"
+auto-session = "2.5.1"
+"flash.nvim" = "2.1.0"
+"project.nvim" = "6.7.0"
+"todo-comments.nvim" = "1.5.0"
+
+# tests and debugging
+neotest = "5.20.0"
+neotest-haskell = "4.1.1"
+neotest-zig = "1.4.0"
+nvim-dap = "0.10.0"
+nvim-dap-ui = "4.0.0"
+"overseer.nvim" = "2.1.0"
+
+# discord rich presence; kept at the version of Nix's server (vimPlugins.cord-nvim)
+"cord.nvim" = "2.2.7"
+
+# not on luarocks.org
+[plugins.nvim-cmp]
+git = "hrsh7th/nvim-cmp"
+
+[plugins.cmp-nvim-lsp]
+git = "hrsh7th/cmp-nvim-lsp"
+
+[plugins.cmp-path]
+git = "hrsh7th/cmp-path"
+
+[plugins.cmp-buffer]
+git = "hrsh7th/cmp-buffer"
+
+[plugins."lualine.nvim"]
+git = "nvim-lualine/lualine.nvim"
+
+[plugins."smear-cursor.nvim"]
+git = "sphamba/smear-cursor.nvim"
+
+[plugins."telescope-fzf-native.nvim"]
+git = "nvim-telescope/telescope-fzf-native.nvim"
+build = "make"
+
+[plugins.harpoon]
+git = "ThePrimeagen/harpoon"
+branch = "harpoon2"
+
+[plugins.vim-illuminate]
+git = "RRethy/vim-illuminate"
+
+[plugins."inc-rename.nvim"]
+git = "smjonas/inc-rename.nvim"
+
+[plugins.neotest-gtest]
+git = "alfaix/neotest-gtest"
+
+[plugins.neotest-rust]
+git = "rouge8/neotest-rust"
+
+# treesitter's indentexpr; the parsers themselves are rocks (rocks-treesitter)
+[plugins.nvim-treesitter]
+git = "nvim-treesitter/nvim-treesitter"
+branch = "main"
+
+[treesitter]
+auto_highlight = "all"
+auto_install = true
+config_path = "parsers.toml"
+
+[config]
+plugins_dir = "plugins/"
+auto_setup = false

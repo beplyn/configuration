@@ -52,6 +52,7 @@
 /mpv/.config/mpv/mpv.conf
 /mpv/.config/mpv/script-opts/modernz.conf
 /mpv/.config/mpv/script-opts/uosc.conf
+/nvim/.config/nvim/lua/host.lua
 /opencode/.config/opencode/themes/stylix.json
 /prismlauncher/.local/share/PrismLauncher/themes/stylix/theme.json
 /prismlauncher/.local/share/PrismLauncher/themes/theme/theme.json

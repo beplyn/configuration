@@ -11,12 +11,6 @@
       flake = false;
     };
 
-    nixvim =
-    {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     spacetheme =
     {
       url = "github:SpaceTheme/Steam";
