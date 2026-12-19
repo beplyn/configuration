@@ -7,8 +7,14 @@ local haku = {}
 
 local dispatcher
 
+-- each workspace keeps its own layout (Mod+T); look.lua's until switched
+local function layout()
+    local ws = hl.get_active_workspace()
+    return ws and ws.tiled_layout or hl.get_config("general.layout")
+end
+
 local function scrolling()
-    return hl.get_config("general.layout") == "scrolling"
+    return layout() == "scrolling"
 end
 
 -- Mod+Tab, for niri's overview: hyprtasking's grid of this monitor's
@@ -64,18 +70,22 @@ function haku.cycle_width()
     end
 end
 
--- the next of these layouts, for every workspace; a reload starts over at
--- look.lua's
+-- the next of these layouts, for the focused workspace only; a reload
+-- starts every workspace over at look.lua's
 function haku.cycle_layout(layouts)
     return function()
-        local current = hl.get_config("general.layout")
+        local ws = hl.get_active_workspace()
+        if not ws then
+            return
+        end
+        local current = layout()
         local next = layouts[1]
         for i, name in ipairs(layouts) do
             if name == current then
                 next = layouts[i % #layouts + 1]
             end
         end
-        hl.config({ general = { layout = next } })
+        hl.workspace_rule({ workspace = tostring(ws.id), layout = next })
     end
 end
 

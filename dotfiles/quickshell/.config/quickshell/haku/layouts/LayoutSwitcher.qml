@@ -8,8 +8,9 @@ import Quickshell.Wayland
 import qs.services
 
 // Super+T: the layouts side by side, each drawn with this workspace's windows, and
-// the next one applied (for every workspace, like before). A click picks one; under
-// them are the chosen layout's own settings. It fades out on its own unless hovered.
+// the next one applied to the focused workspace only (a workspace rule; a Hyprland
+// reload resets them). A click picks one; under them are the chosen layout's own
+// settings, which stay global. It fades out on its own unless hovered.
 Scope {
     id: root
 
@@ -19,6 +20,8 @@ Scope {
         { name: "master", title: "Master", hint: "one big, the rest stacked" }
     ]
     property string current: ""
+    // the focused workspace's id, which apply() targets
+    property int workspace: -1
     // master:orientation and scrolling:column_width, as Hyprland has them now
     property string orientation: "left"
     property real columnWidth: 0.5
@@ -33,7 +36,9 @@ Scope {
     }
     function apply(name) {
         root.current = name
-        root.config("general = { layout = \"" + name + "\" }")
+        if (root.workspace >= 0)
+            Quickshell.execDetached([Theme.bin.hyprctl, "eval",
+                "hl.workspace_rule({ workspace = \"" + root.workspace + "\", layout = \"" + name + "\" })"])
         hide.restart()
     }
     function setOrientation(o) {
@@ -61,14 +66,19 @@ Scope {
     Process {
         id: read
         property bool next: false
-        command: ["sh", "-c", ["general:layout", "master:orientation", "scrolling:column_width"]
-            .map(o => Theme.bin.hyprctl + " getoption " + o + " -j").join("; ")]
+        // one JSON object per line: the focused workspace, then the options
+        command: ["sh", "-c", [Theme.bin.hyprctl + " activeworkspace -j | tr -d '\\n'; echo"]
+            .concat(["master:orientation", "scrolling:column_width"]
+                .map(o => Theme.bin.hyprctl + " getoption " + o + " -j")).join("; ")]
         stdout: StdioCollector {
             onStreamFinished: {
                 for (const line of text.split("\n")) {
                     try {
                         const o = JSON.parse(line)
-                        if (o.option === "general:layout") root.current = o.str
+                        if (o.tiledLayout !== undefined) {
+                            root.current = o.tiledLayout
+                            root.workspace = o.id
+                        }
                         else if (o.option === "master:orientation") root.orientation = o.str
                         else if (o.option === "scrolling:column_width") root.columnWidth = o.float
                     } catch (e) {}
@@ -90,6 +100,14 @@ Scope {
         onTriggered: {
             if (hover.hovered) restart()
             else root.open = false
+        }
+    }
+
+    // another workspace focused while showing: show its layout
+    Connections {
+        target: Hyprland
+        function onFocusedWorkspaceChanged() {
+            if (root.open && !read.running) read.running = true
         }
     }
 

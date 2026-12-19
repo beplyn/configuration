@@ -24,11 +24,16 @@ layout switcher, hotkeys, power menu, close confirmation, polkit prompt and `ask
 | `Super + Shift + S`| Area screenshot (`Print` / `Shift + Print`) |
 | `Super + .` / `E`  | Charms / emoji picker                     |
 | `Super + Y`        | Colour picker                             |
+| `Super + T`        | Next layout for this workspace, with a picker |
 | `Super + Shift + T`| OCR                                       |
 | `Super + Alt + N`  | Night light (4000 K)                      |
 | `Super + Alt + L`  | Lock session                              |
 | `Super + X`        | Power menu                                |
 | `Super + /`        | Hotkeys cheat sheet                       |
+
+`Super + T` sets the layout per workspace through a runtime workspace rule (`layout = ...`).
+Master orientation and column width in the picker stay global. A Hyprland reload, or anything that
+sets `general.layout`, puts every workspace back on the global layout.
 
 ## Idle and lock
 

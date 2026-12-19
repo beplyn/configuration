@@ -728,7 +728,7 @@ return {
     }
   },
   {
-    ["arg"] = "qs -c haku ipc call layouts next 2>/dev/null || hyprctl eval 'hl.config({ general = { layout = hl.get_config(\"general.layout\") == \"scrolling\" and \"dwindle\" or \"scrolling\" } })'",
+    ["arg"] = "qs -c haku ipc call layouts next 2>/dev/null || hyprctl eval 'local w = hl.get_active_workspace(); hl.workspace_rule({ workspace = tostring(w.id), layout = w.tiled_layout == \"scrolling\" and \"dwindle\" or \"scrolling\" })'",
     ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + t",
     ["opts"] = {
