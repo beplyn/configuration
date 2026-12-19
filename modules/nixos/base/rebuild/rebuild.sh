@@ -130,6 +130,28 @@ if ! $have_key; then
   upload "Upload the output of \`gpg --armor --export '=$uid'\` to @forgejoHost@."
 fi
 
+# exactly one signing key per machine: this host's newest. Others of ours (an
+# old host name, a second key for this one) are offered for removal; only the
+# secret half goes, the public key stays so old signatures still verify.
+mine="$(gpg --with-colons --list-secret-keys "=$uid" 2>/dev/null \
+  | awk -F: '$1 == "sec" { c = $6 } $1 == "fpr" && c { print c, $10; c = "" }' | sort -n | tail -n1 | cut -d' ' -f2)"
+stale=()
+while IFS=: read -r fpr name; do
+  [ -n "$fpr" ] && [ "$fpr" != "$mine" ] && stale+=("$fpr:$name")
+done < <(gpg --with-colons --list-secret-keys "@email@" 2>/dev/null | awk -F: '
+  $1 == "sec" { want = 1; fpr = "" }
+  $1 == "fpr" && want && fpr == "" { fpr = $10 }
+  $1 == "uid" && want && fpr != "" { if ($10 ~ /^@username@ \(.*\) </) print fpr ":" $10; want = 0 }')
+if [ "${#stale[@]}" -gt 0 ]; then
+  warn "This machine signs with $uid, but has other secret signing keys too:"
+  for s in "${stale[@]}"; do printf '    %s  %s\n' "${s%%:*}" "${s#*:}" >&2; done
+  read -rp "$ask Remove their secret keys (public keys stay)? [y/N] " drop
+  if [[ "$drop" == [yY]* ]]; then
+    for s in "${stale[@]}"; do gpg --batch --yes --delete-secret-keys "${s%%:*}"; done
+    info "Removed ${#stale[@]} old secret key(s)."
+  fi
+fi
+
 if [ ! -e "$sshKey" ]; then
   info "No SSH key at $sshKey, generating one."
   mkdir -p "$(dirname "$sshKey")"
