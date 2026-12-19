@@ -56,6 +56,14 @@ return {
     }
   },
   {
+    ["arg"] = "qs -c haku ipc call replay save",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + ALT + r",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
     ["arg"] = "qs -c haku ipc call panels toggle wallpapers",
     ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + w",
