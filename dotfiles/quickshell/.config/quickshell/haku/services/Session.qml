@@ -7,10 +7,24 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    // The player the dashboard follows: playing first.
+    // The player the dashboard and island follow: one that plays, else the one
+    // that played last, so pausing keeps it here to resume; else one with a track.
+    property MprisPlayer last: null
     readonly property MprisPlayer player: {
         const players = Mpris.players.values
-        return players.find(p => p.isPlaying) ?? players[0] ?? null
+        return players.find(p => p.isPlaying)
+            ?? (players.includes(last) ? last : null)
+            ?? players.find(p => (p.trackTitle ?? "") !== "")
+            ?? players[0] ?? null
+    }
+    onPlayerChanged: if (player?.isPlaying) last = player
+    Instantiator {
+        model: Mpris.players
+        delegate: Connections {
+            required property MprisPlayer modelData
+            target: modelData
+            function onIsPlayingChanged() { if (modelData.isPlaying) root.last = modelData }
+        }
     }
 
     function run(cmd) {
