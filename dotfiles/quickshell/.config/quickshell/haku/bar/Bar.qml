@@ -242,7 +242,7 @@ Variants {
                                 model: ws.apps
                                 IconImage {
                                     required property string modelData
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.verticalCenter: parent?.verticalCenter
                                     implicitSize: 14
                                     source: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon ?? modelData, "application-x-executable")
                                     opacity: ws.active ? 1 : 0.7

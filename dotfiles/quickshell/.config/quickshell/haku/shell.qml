@@ -28,7 +28,7 @@ import qs.wallpapers
 ShellRoot {
     // singletons load when first used: these only answer IPC (binds), so touch
     // them here or their targets don't exist until something else reaches them
-    readonly property var ipcOnly: [Tools, WallSwitch]
+    readonly property var ipcOnly: [Tools, WallSwitch, Restore]
 
     // `theme` renders through the stow links, which the file watcher doesn't follow
     IpcHandler {
