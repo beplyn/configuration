@@ -279,13 +279,20 @@ Item {
                 font.bold: true
             }
 
-            // the playing track: a small spectrum and its title
+            // the track: a small spectrum while it plays, a pause mark while it
+            // waits, and its title
             Row {
-                visible: Media.playing
+                visible: (Media.player?.trackTitle ?? "") !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.gapXs + 2
 
+                Seg {
+                    visible: !Media.playing
+                    text: Icons.pause
+                    color: Theme.muted
+                }
                 Row {
+                    visible: Media.playing
                     anchors.verticalCenter: parent.verticalCenter
                     height: 14
                     spacing: 1
@@ -865,6 +872,39 @@ Item {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: ctl.modelData.act()
+                                    }
+                                }
+                            }
+                        }
+                        // the spectrum, mirrored around its middle; it settles flat
+                        // when paused
+                        Item {
+                            id: wave
+                            Layout.fillWidth: true
+                            Layout.topMargin: 2
+                            implicitHeight: 26
+                            readonly property int bars: 28
+                            Row {
+                                anchors.fill: parent
+                                spacing: 2
+                                Repeater {
+                                    model: wave.bars
+                                    Item {
+                                        required property int index
+                                        width: (wave.width - (wave.bars - 1) * 2) / wave.bars
+                                        height: wave.height
+                                        Rectangle {
+                                            readonly property real level: Media.playing ? (Media.spectrum[parent.index] ?? 0) / 7 : 0
+                                            anchors.centerIn: parent
+                                            width: parent.width
+                                            height: Math.max(2, parent.height * level)
+                                            radius: width / 2
+                                            color: Qt.tint(Theme.accent, Qt.rgba(1, 1, 1, 0.35 * (1 - level)))
+                                            opacity: 0.45 + 0.55 * level
+                                            Behavior on height {
+                                                NumberAnimation { duration: 70 }
+                                            }
+                                        }
                                     }
                                 }
                             }
