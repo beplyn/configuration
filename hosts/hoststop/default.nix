@@ -3,7 +3,7 @@
 {
   imports =
   [
-    ./hardware-extra.nix
+    ./hardware.nix
     ./network.nix
     ./storage.nix
   ];

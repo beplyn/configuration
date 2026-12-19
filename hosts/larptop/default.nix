@@ -1,7 +1,7 @@
 { domain, wgKeys, ... }:
 
 {
-  imports = [ ./hardware-extra.nix ];
+  imports = [ ./hardware.nix ];
 
   networking.hostName = "larptop";
   # hoststop's wg0 peer; it is reached at its DDNS name

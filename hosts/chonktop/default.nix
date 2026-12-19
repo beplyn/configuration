@@ -1,7 +1,7 @@
 { domain, wgKeys, inputs, ... }:
 
 {
-  imports = [ ./hardware-extra.nix ];
+  imports = [ ./hardware.nix ];
 
   networking.hostName = "chonktop";
   # CachyOS kernel, from the nix-cachyos-kernel input
