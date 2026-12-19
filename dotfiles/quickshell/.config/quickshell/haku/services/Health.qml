@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 
 // Failed systemd units (system and user) and the last rebuild, every minute; the
-// age of the flake's inputs from flake.lock (nothing is updated from here); and
+// age of the flake's inputs from flake.lock, and updating them (as the flu abbr:
+// nix flake update, flake.lock committed, then an offer to rebuild); and
 // after a rebuild, what changed since the generation before (nix store
 // diff-closures), as one notification and a line in the System tab.
 Singleton {
@@ -129,6 +130,56 @@ Singleton {
     property real now: Date.now() / 1000
     readonly property int nixpkgsDays: inputs.find(i => i.name === "nixpkgs")?.days ?? 0
     readonly property bool outdated: nixpkgsDays >= 14
+
+    // --- updating the inputs ---------------------------------------------------
+    readonly property bool updating: upd.running
+    function updateFlakes() {
+        if (!upd.running) upd.running = true
+    }
+    function rebuild() {
+        Quickshell.execDetached([Theme.bin.terminal, "start", "--", "sh", "-c",
+            "rebuild; echo; printf 'Enter closes this. '; read -r _"])
+    }
+    Process {
+        id: upd
+        // top-level inputs only (nested ones read "a/b"); just flake.lock is committed
+        command: ["sh", "-c", `
+            cd "$(readlink -f /etc/nixos)" || exit 3
+            out=$(nix flake update 2>&1) || { printf '%s\n' "$out" | tail -n 2; exit 4; }
+            names=$(printf '%s\n' "$out" | sed -n "s/.*Updated input '\\([^'/]*\\)'.*/\\1/p" | sort -u)
+            n=$(printf '%s' "$names" | grep -c .)
+            if [ "$n" -gt 0 ]; then
+                git add flake.lock && git commit -q -m "flake update" flake.lock || { echo "updated, but the commit failed"; exit 5; }
+            fi
+            echo "$n"
+            printf '%s\n' "$names" | paste -sd ' '`]
+        stdout: StdioCollector {
+            id: updOut
+        }
+        onExited: code => {
+            const lines = updOut.text.trim().split("\n")
+            if (code !== 0) {
+                Quickshell.execDetached([Theme.bin.notifySend, "--app-name=Flake", "--icon=dialog-warning",
+                    "Flake update failed", lines.join(" ") || "exit " + code])
+                return
+            }
+            const n = Number(lines[0]) || 0
+            if (n === 0) {
+                Quickshell.execDetached([Theme.bin.notifySend, "--app-name=Flake", "--icon=system-software-update",
+                    "Flake inputs are up to date", "Nothing to update."])
+                return
+            }
+            rebuildOffer.command = ["sh", "-c", `
+                a=$(${Theme.bin.notifySend} --app-name=Flake --icon=system-software-update --action=rebuild=Rebuild --wait "$1" "$2") || exit 0
+                [ "$a" = rebuild ] && exit 7 || exit 0`,
+                "sh", n + " flake input" + (n === 1 ? "" : "s") + " updated", (lines[1] ?? "") + "\nCommitted as \"flake update\"."]
+            rebuildOffer.running = true
+        }
+    }
+    Process {
+        id: rebuildOffer
+        onExited: code => { if (code === 7) root.rebuild() }
+    }
 
     FileView {
         path: "/etc/nixos/flake.lock"

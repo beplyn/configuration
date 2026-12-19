@@ -75,6 +75,13 @@ Surface {
             font.family: Theme.font
             font.pointSize: Theme.micro
         }
+        // nix flake update, flake.lock committed; then a notification offers a rebuild
+        IconButton {
+            icon: Icons.update
+            label: Health.updating ? "updating…" : "update"
+            enabled: !Health.updating
+            onClicked: Health.updateFlakes()
+        }
         IconButton {
             visible: Health.failed.length > 0
             icon: Icons.file
