@@ -19,7 +19,7 @@ docs/                these guides
 
 ## How hosts are built
 
-`flake.nix` lists the directories in `hosts/` and the `themes` list. Every combination becomes a
+`flake.nix` lists the directories in `hosts/` and the themes from `lib/themes.nix` (`theme/themes.toml`). Every combination becomes a
 `nixosConfigurations.<host>-<theme>`, so adding a host or a theme is a directory or a list entry.
 
 `lib/mkHost.nix` gives every module the same arguments from the vars file (`username`, `email`,

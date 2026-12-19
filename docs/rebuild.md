@@ -28,7 +28,9 @@ Hoststop follows the tag on its own (see below). A `--local` theme there lasts u
 
 Run as your user. It:
 
-1. Creates your GPG and SSH keys if missing.
+1. Creates your GPG and SSH keys if missing. If this machine has other secret GPG signing keys of
+   yours (an old host name or a duplicate), offers to remove their secret halves while keeping the
+   public keys so old signatures still verify.
 2. Asks for any host secret in `rebuild.secrets` that is missing.
 3. Stages new files (`git add --intent-to-add`); it never commits.
 4. Runs `sudo nixos-rebuild switch --flake /etc/nixos#<host>-<theme>`.

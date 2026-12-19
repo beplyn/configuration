@@ -14,7 +14,7 @@ curl -fsSL <url-to-install.sh> | bash
 ## What it does
 
 1. **Repo.** Uses the checkout it runs from, or clones `REPO_URL` (or asks for it) into `~/Projects/.config/<repo>`.
-2. **Host and theme.** Lists `hosts/*` and the `themes` list in `flake.nix`.
+2. **Host and theme.** Lists `hosts/*` and the themes in `theme/themes.toml` (via `lib/themes.nix`).
 3. **Values.** Reads the username from `vars/vars.toml` ([vars.md](vars.md)).
 4. **Unfree software.** Asks once, then edits the host's `default.nix` to match.
 5. **Hardware config.** Runs `nixos-generate-config` into `hosts/<host>/hardware.nix`. Hand-written

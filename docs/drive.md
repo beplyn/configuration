@@ -38,7 +38,7 @@ sudo seal-oidc ocis > modules/nixos/services/k3s/manifests/oidc/ocis.sealed.yaml
 ```
 
 Paste the client ID. For a public client, press Enter at the secret prompt. Then commit the sealed
-file and deploy with `git push origin master:hoststop` (see [hoststop.md](hoststop.md)).
+file and deploy with `git push origin master` (see [hoststop.md](hoststop.md)).
 
 Until the sealed file exists, the pod still starts, but the web client ID falls back to `web` and
 Pocket ID logins fail.

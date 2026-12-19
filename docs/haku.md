@@ -1,0 +1,82 @@
+# haku
+
+The desktop shell (Quickshell), replacing waybar. Config: `dotfiles/quickshell/.config/quickshell/haku/`.
+Hyprland binds live in `dotfiles/hyprland/.config/hypr/haku/data/binds.lua`, idle timeouts in
+`dotfiles/hyprland/.config/hypr/hypridle.conf`.
+
+`shell.qml` mounts the bar, lock screen, screensaver, dashboard, launcher, overview, clipboard,
+notifications, recorder, screenshot overlay, wallpapers, AI panel, tray, devices, share picker,
+layout switcher, hotkeys, power menu, close confirmation, polkit prompt and `askpass` card.
+
+## Keybinds
+
+| Bind               | Action                                    |
+|--------------------|-------------------------------------------|
+| `Super + Space`    | Launcher (apps and installed Steam games) |
+| `Super + Tab`      | Overview                                  |
+| `Super + D`        | Dashboard (`Super + Shift + D` opens tab 2) |
+| `Super + V`        | Clipboard history                         |
+| `Super + N`        | Notification center (`+ Shift` toggles DND) |
+| `Super + W`        | Wallpaper picker                          |
+| `Super + A`        | AI panel                                  |
+| `Super + Shift + R`| Screen recorder                           |
+| `Super + Alt + R`  | Save last 60 s instant replay             |
+| `Super + Shift + S`| Area screenshot (`Print` / `Shift + Print`) |
+| `Super + .` / `E`  | Charms / emoji picker                     |
+| `Super + Y`        | Colour picker                             |
+| `Super + Shift + T`| OCR                                       |
+| `Super + Alt + N`  | Night light (4000 K)                      |
+| `Super + Alt + L`  | Lock session                              |
+| `Super + X`        | Power menu                                |
+| `Super + /`        | Hotkeys cheat sheet                       |
+
+## Idle and lock
+
+| Timeout | Action                                                 |
+|---------|--------------------------------------------------------|
+| 180 s   | Screensaver (drifting wallpapers under a clock)        |
+| 300 s   | Lock (`haku` lock screen, falling back to `hyprlock`)  |
+| 600 s   | Monitors off (DPMS)                                    |
+
+## System tab, updates and askpass
+
+- **Flake updates:** the System tab reads `flake.lock`, flags `nixpkgs` once it is 14+ days old, and
+  updates inputs (`nix flake update`), committing `flake.lock` as `flake update` and offering a
+  rebuild notification.
+- **Rebuild diff:** after a new generation is switched to, `nix store diff-closures` summarizes what
+  changed in a notification and on the System tab.
+- **Password card:** `~/.local/bin/haku-askpass` routes `sudo -A` through haku's password card over a
+  private `0600` FIFO in `$XDG_RUNTIME_DIR` (2-minute timeout). The dashboard rebuild uses it.
+
+## Session restore
+
+`Restore.qml` records open apps and their workspace IDs every minute (skipping games, shell
+surfaces and helpers). On the first shell start of a Hyprland session, a notification offers to
+relaunch them onto their previous workspaces.
+
+## Persisted toggles
+
+| Toggle         | State file      | Notes                                                               |
+|----------------|-----------------|---------------------------------------------------------------------|
+| Bluetooth      | `bluetooth.json`| Re-applied briefly after `bluetoothd` restarts (e.g. on rebuild)    |
+| Game mode      | `gamemode.json` | Saves Hyprland animations/blur/shadow + DND; survives reloads       |
+| Instant replay | `replay.json`   | On/off in the control center                                        |
+
+## Gaming and Roblox
+
+- **Instant replay:** while a game window is open, `gpu-screen-recorder` keeps the last 60 seconds
+  of the game's monitor and audio in RAM (`-replay-storage ram`). `Super + Alt + R` saves it to
+  `~/Videos/Replays` with a shutter sound via `~/.local/bin/replay-saved`.
+- **Steam summaries:** closing a game triggers a notification with playtime, peak GPU temperature
+  and peak VRAM (and saved replay count).
+- **Roblox (`modules/nixos/desktop/gaming.nix`):**
+  - **Sober** (player) is installed system-wide from Flathub by `flatpak-sober.service`.
+  - **Vinegar** (Roblox Studio under Wine) and `roblox-studio-mcp` are in `environment.systemPackages`.
+    Start Studio through Vinegar once so `StudioMCP.exe` exists, enable **Assistant → … → Manage MCP
+    Servers → Enable Studio as MCP server**, then register it with:
+
+    ```sh
+    claude mcp add -s user Roblox_Studio -- roblox-studio-mcp
+    ```
+
+    Roblox Studio windows are excluded from game detection (no replay or session summary).
