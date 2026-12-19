@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
@@ -43,7 +44,8 @@ Panel {
         file: { icon: Icons.file, label: "File", tint: iconTint },
         clip: { icon: Icons.clipboard, label: "Clipboard", tint: iconTint },
         ai: { icon: "󰚩", label: "Ask", tint: iconTint },
-        define: { icon: Icons.book, label: "Dictionary", tint: iconTint }
+        define: { icon: Icons.book, label: "Dictionary", tint: iconTint },
+        game: { icon: Icons.gamepad, label: "Game", tint: iconTint }
     })
 
     // --- prefix modes ---------------------------------------------------------
@@ -196,8 +198,8 @@ Panel {
             { keys: ["j", "k"], title: "Down / up (or arrows)" },
             { keys: ["gg", "G"], title: "First / last" },
             { keys: ["Ctrl+d", "Ctrl+u"], title: "Half a page down / up" },
-            { keys: ["h", "l"], title: "Apps / pinned" },
-            { keys: ["Tab"], title: "The other tab" }
+            { keys: ["h", "l"], title: "Apps / pinned / games" },
+            { keys: ["Tab"], title: "The next tab" }
         ] },
         { name: "Entry", binds: [
             { keys: ["y", "Enter"], title: "Launch and close" },
@@ -217,7 +219,15 @@ Panel {
         ] }
     ]
 
-    readonly property var source: tab === "pinned" ? Launcher.pinned : Launcher.apps
+    // the Steam library, as launcher entries: cover art, playtime
+    readonly property var games: Games.library.map(g => ({
+        key: "game:" + g.id, kind: "game", name: g.name, detail: Games.played(g), hay: g.name.toLowerCase(), game: g
+    }))
+    readonly property var tabOrder: ["apps", "pinned", "games"]
+    function stepTab(d) {
+        setTab(tabOrder[(tabOrder.indexOf(tab) + d + tabOrder.length) % tabOrder.length])
+    }
+    readonly property var source: tab === "pinned" ? Launcher.pinned : tab === "games" ? games : Launcher.apps
     readonly property string query: search.text.trim()
     readonly property var terms: query.toLowerCase().split(/\s+/).filter(t => t !== "")
 
@@ -248,11 +258,14 @@ Panel {
     readonly property var entries: {
         if (mode !== "") return modeEntries
         if (terms.length === 0) return source
-        const apps = source.filter(a => terms.every(t => a.hay.includes(t)))
+        // on the apps tab the games join in, in place of Steam's own shortcuts to them
+        const pool = tab !== "apps" ? source
+            : source.filter(a => !(games.length > 0 && /steam:\/\/rungameid\//.test(a.entry?.execString ?? ""))).concat(games)
+        const apps = pool.filter(a => terms.every(t => a.hay.includes(t)))
             .map(a => ({ app: a, rank: rank(a) }))
             .sort((a, b) => a.rank - b.rank)
             .map(m => m.app)
-        if (tab === "pinned") return apps
+        if (tab !== "apps") return apps
         const out = []
         if (sum !== null) out.push({ key: "calc", kind: "calc", name: sum, input: query })
         return out.concat(apps, [
@@ -281,6 +294,7 @@ Panel {
     function activate(entry, action) {
         if (!entry || minimal) return
         if (entry.kind === "app") Launcher.launch(entry, action)
+        else if (entry.kind === "game") Games.launch(entry.game)
         else if (entry.kind === "calc") Launcher.copy(entry.conversion ? entry.name.replace(/\s+\S+$/, "") : entry.name)
         else if (entry.kind === "define") Launcher.copy(Lookup.result)
         else if (entry.kind === "run") Launcher.run(entry.name)
@@ -323,8 +337,8 @@ Panel {
         pending = ""
 
         if (showKeys) {
-            if (t === "h") setTab("apps")
-            else if (t === "l") setTab("pinned")
+            if (t === "h") stepTab(-1)
+            else if (t === "l") stepTab(1)
             else if (t === "q" && !ctrl) Panels.close()
             else if (t === "?" || e.key === Qt.Key_Escape || e.key === Qt.Key_Tab) showKeys = false
             e.accepted = true
@@ -342,9 +356,10 @@ Panel {
         }
         else if (t === "G" || e.key === Qt.Key_End) select(entries.length - 1)
         else if (e.key === Qt.Key_Home) select(0)
-        else if (t === "h") setTab("apps")
-        else if (t === "l") setTab("pinned")
-        else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) setTab(tab === "apps" ? "pinned" : "apps")
+        else if (t === "h") stepTab(-1)
+        else if (t === "l") stepTab(1)
+        else if (e.key === Qt.Key_Tab) stepTab(1)
+        else if (e.key === Qt.Key_Backtab) stepTab(-1)
         else if (t === "y" || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) activate(selected)
         else if (/^[1-9]$/.test(t)) {
             if (+t <= actions.length) activate(selected, actions[+t - 1])
@@ -465,7 +480,8 @@ Panel {
         radius: Math.max(0, Theme.innerRadius - 2)
         color: icon.status === Image.Ready || shot.status === Image.Ready ? "transparent" : Theme.alpha(kind.tint, 0.14)
         // a copied image: its own thumbnail, in its own colours
-        readonly property string thumbSource: entry?.kind === "clip" ? Clipboard.thumb(entry.entry) : ""
+        readonly property string thumbSource: entry?.kind === "clip" ? Clipboard.thumb(entry.entry)
+            : entry?.kind === "game" && entry.game.cover ? "file://" + entry.game.cover : ""
 
         Image {
             id: shot
@@ -559,9 +575,10 @@ Panel {
             readonly property var items: [
                 { key: "apps", icon: Icons.apps, label: "Apps", count: Launcher.apps.length, width: 132 },
                 { key: "pinned", icon: Icons.pin, label: "Pinned", count: Launcher.pinned.length, width: 132 },
+                { key: "games", icon: Icons.gamepad, label: "Games", count: Games.library.length, width: 132 },
                 { key: "keys", icon: Icons.info, label: "", count: -1, width: 40 }
             ]
-            readonly property int active: root.showKeys ? 2 : root.tab === "pinned" ? 1 : 0
+            readonly property int active: root.showKeys ? 3 : Math.max(0, root.tabOrder.indexOf(root.tab))
 
             implicitWidth: items.reduce((w, t) => w + t.width, 0) + 8
             implicitHeight: 38
@@ -763,7 +780,7 @@ Panel {
 
             Caption {
                 visible: root.terms.length > 0
-                text: root.entries.filter(e => e.kind === "app").length + " / " + root.source.length
+                text: root.entries.filter(e => e.kind === "app" || e.kind === "game").length + " / " + root.source.length
             }
         }
     }
@@ -1137,6 +1154,59 @@ Panel {
                         visible: !!preview.entry && !preview.isApp
                         spacing: Theme.gapMd
 
+                        // a game: its hero banner with the cover over it
+                        Item {
+                            id: gameArt
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 250
+                            visible: preview.entry?.kind === "game"
+                            readonly property var game: visible ? preview.entry.game : null
+                            ClippingRectangle {
+                                anchors.fill: parent
+                                anchors.bottomMargin: 50
+                                radius: Theme.innerRadius
+                                color: Theme.surface
+                                Image {
+                                    anchors.fill: parent
+                                    source: gameArt.game?.hero ? "file://" + gameArt.game.hero : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: 720
+                                    asynchronous: true
+                                }
+                                Rectangle {
+                                    anchors.fill: parent
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.4; color: "transparent" }
+                                        GradientStop { position: 1.0; color: Theme.alpha(Theme.background, 0.75) }
+                                    }
+                                }
+                            }
+                            ClippingRectangle {
+                                x: Theme.padMd
+                                anchors.bottom: parent.bottom
+                                width: 133
+                                height: 200
+                                radius: Theme.innerRadius
+                                color: Theme.surface
+                                border.width: Theme.borderWidth
+                                border.color: Theme.alpha(Theme.foreground, 0.15)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: Icons.gamepad
+                                    color: Theme.muted
+                                    font.family: Theme.font
+                                    font.pointSize: Theme.iconLg
+                                }
+                                Image {
+                                    anchors.fill: parent
+                                    source: gameArt.game?.cover ? "file://" + gameArt.game.cover : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: 266
+                                    asynchronous: true
+                                }
+                            }
+                        }
+
                         // a copied image, whole
                         Image {
                             Layout.fillWidth: true
@@ -1179,6 +1249,7 @@ Panel {
                                 : preview.entry?.kind === "emoji" ? preview.entry.label + " · Enter copies it"
                                 : preview.entry?.kind === "cmd" ? preview.entry.detail
                                 : preview.entry?.kind === "file" ? "Enter opens it"
+                                : preview.entry?.kind === "game" ? Games.played(preview.entry.game) + " · Enter starts it in Steam"
                                 : preview.entry?.kind === "clip" ? "Enter copies it back"
                                 : preview.entry?.kind === "ai" ? "Enter asks the local model (" + (Ai.model || "Ollama") + ")"
                                 : "Enter opens a Google search in the browser"

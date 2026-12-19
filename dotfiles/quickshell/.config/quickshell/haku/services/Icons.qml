@@ -32,6 +32,8 @@ Singleton {
     readonly property string message: g(0xF0369)
     readonly property var backlight: [0xE38D, 0xE3D3, 0xE3D1, 0xE3CF, 0xE3CE, 0xE3CD, 0xE3CA, 0xE3C8, 0xE39B].map(c => g(c))
     readonly property string performance: g(0xF0E7)
+    readonly property string gamepad: g(0xF0297)
+    readonly property string replay: g(0xF0459)
     readonly property string balanced: g(0xF24E)
     readonly property string powerSaver: g(0xF06C)
     // empty to full, for the battery pill
