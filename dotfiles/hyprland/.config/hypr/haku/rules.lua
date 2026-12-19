@@ -7,7 +7,7 @@ hl.window_rule({
     float = true,
 })
 
--- Steam toasts top right, unfocused, just under the 26px waybar
+-- Steam toasts top right, unfocused, just under the bar
 local t = require("haku.data.theme")
 hl.window_rule({
     name = "steam-toasts",

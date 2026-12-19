@@ -64,7 +64,6 @@
 /tmux/.config/tmux/theme.conf
 /tmux/.config/tmux/tmux.conf
 /vimium/.config/vimium/catppuccin.json
-/waybar/.config/waybar/style.css
 /wezterm/.config/wezterm/colors/stylix.toml
 /wezterm/.config/wezterm/wezterm.lua
 /x11/.Xresources

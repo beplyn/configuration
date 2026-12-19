@@ -147,7 +147,7 @@ let
     gcc gnumake cmake ninja gdb clang-tools ghc cabal-install cargo rustc zig go dotnet-sdk_10
 
     # the session: Hyprland's daemons, the bar and the shell
-    waybar quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprshade
+    quickshell hyprlock hypridle hyprpaper hyprsunset hyprpolkitagent hyprshade
     pyprland cliphist wl-clipboard wl-clip-persist bibataHyprcursor lutgen
     (import ../../../packages/haku-calendar.nix { inherit pkgs; })
 

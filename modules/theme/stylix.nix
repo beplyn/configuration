@@ -61,7 +61,7 @@ in
       package = pkgs.nerd-fonts.jetbrains-mono;
     };
     opacity.terminal = 0.80;
-    # waybar, quickshell
+    # quickshell
     opacity.desktop = 0.82;
     cursor = lib.mkIf (!headless)
     {
