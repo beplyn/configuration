@@ -13,8 +13,10 @@ Singleton {
     // --- what counts as a game window ----------------------------------------
     function isGame(ipc) {
         const cls = ipc?.class ?? ""
+        // Roblox Studio is an editor, not a game (no replay, no summary)
+        if (/^robloxstudio/i.test(cls)) return false
         return ipc?.contentType === "game" || /^steam_app_\d+$/.test(cls) || cls.endsWith(".exe")
-            || ["cs2", "gamescope", "steam_proton", "Minecraft", "minecraft", "osu!", "factorio", "hl2_linux"].includes(cls)
+            || ["cs2", "gamescope", "steam_proton", "Minecraft", "minecraft", "osu!", "factorio", "hl2_linux", "org.vinegarhq.Sober"].includes(cls)
     }
 
     readonly property var gameWindow: Hyprland.toplevels.values.find(t => root.isGame(t.lastIpcObject)) ?? null
