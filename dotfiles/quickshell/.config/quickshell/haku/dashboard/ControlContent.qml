@@ -168,6 +168,17 @@ ColumnLayout {
             active: Sounds.enabled
             onClicked: Sounds.toggle()
         }
+        Tile {
+            Layout.fillWidth: true
+            Layout.columnSpan: 2
+            icon: Icons.replay
+            title: "Instant replay"
+            subtitle: !Replay.enabled ? "Off"
+                : Replay.running ? "Keeping the last minute of " + Replay.monitor + " · Super+Alt+R saves it"
+                : "On · starts with a game"
+            active: Replay.enabled
+            onClicked: Replay.toggle()
+        }
     }
 
     // --- vpn: its switch, and details while wg0 is up -------------------------

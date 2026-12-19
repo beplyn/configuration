@@ -31,6 +31,10 @@
     pkgs.hyprshutdown
   ];
 
+  # the shell's instant replay (Super+Alt+r saves the last minute); the
+  # module's setcap wrapper captures a monitor with no portal prompt
+  programs.gpu-screen-recorder.enable = true;
+
   # portal only: no DCC, or Chromium screen shares fail on radeonsi
   systemd.user.services.xdg-desktop-portal-hyprland.environment.AMD_DEBUG = "nodcc";
 
