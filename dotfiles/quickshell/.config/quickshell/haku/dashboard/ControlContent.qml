@@ -131,7 +131,7 @@ ColumnLayout {
                 : root.btDevices.length === 0 ? "On"
                 : root.btDevices[0].name + (root.btDevices.length > 1 ? " +" + (root.btDevices.length - 1) : "")
             active: powered
-            onClicked: root.adapter.enabled = !powered
+            onClicked: BluetoothPower.set(!powered)
         }
         Tile {
             Layout.fillWidth: true

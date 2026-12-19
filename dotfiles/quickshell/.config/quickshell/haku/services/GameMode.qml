@@ -2,11 +2,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // Game mode: Hyprland's animations, blur and shadows off, and do not disturb on.
 // What they were before is read first and kept on disk, so turning it off (or a
-// reload in between) puts back exactly that. A Hyprland reload resets the look
-// anyway; the toggle then just reads as off.
+// reload in between) puts back exactly that. While it's on it survives a shell
+// restart and a Hyprland config reload (a rebuild does one): the look is put off
+// again each time, and do not disturb back on.
 Singleton {
     id: root
 
@@ -62,6 +64,19 @@ Singleton {
         }
     }
 
+    // on, after a restart or a config reload: off again
+    function reassert() {
+        if (!active) return
+        apply({ animations: false, blur: false, shadow: false })
+        Notifs.dnd = true
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded") root.reassert()
+        }
+    }
+
     function save() {
         store.setText(JSON.stringify({ active, saved }))
     }
@@ -77,6 +92,7 @@ Singleton {
                 root.active = d.active ?? false
                 root.saved = d.saved ?? null
             } catch (e) {}
+            root.reassert()
         }
     }
 
