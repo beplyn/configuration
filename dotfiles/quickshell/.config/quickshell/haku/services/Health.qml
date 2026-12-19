@@ -137,8 +137,18 @@ Singleton {
         if (!upd.running) upd.running = true
     }
     function rebuild() {
-        Quickshell.execDetached([Theme.bin.terminal, "start", "--", "sh", "-c",
-            "rebuild; echo; printf 'Enter closes this. '; read -r _"])
+        // the password once, in haku's card (sudo -A), then sudo's per-terminal
+        // grace kept fresh while it runs so later sudo calls don't ask again
+        Quickshell.execDetached([Theme.bin.terminal, "start", "--", "sh", "-c", `
+            export SUDO_ASKPASS="$HOME/.local/bin/haku-askpass"
+            if sudo -A -v; then
+                ( while sleep 60; do sudo -n -v 2>/dev/null || exit; done ) & keep=$!
+                rebuild
+                kill "$keep" 2>/dev/null
+            else
+                echo "Not authenticated."
+            fi
+            echo; printf 'Enter closes this. '; read -r _`])
     }
     Process {
         id: upd

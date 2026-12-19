@@ -41,6 +41,7 @@ ShellRoot {
     Lock {}
     ShotOverlay {}
     PolkitDialog {}
+    Askpass {}
     CloseConfirm {}
     LayoutSwitcher {}
     TrayMenu {}
