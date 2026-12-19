@@ -3,25 +3,56 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 
-// a stat's popup from its waybar pill: value now, 2-minute graph, details
-Panel {
+// One stat in full, a page inside the dashboard (from its ring on the System
+// tab): the value now, the graph of the last minutes, and details.
+ColumnLayout {
     id: root
 
-    align: Qt.AlignRight
-    cardWidth: 420
+    spacing: Theme.gapMd
 
-    property string icon: ""
-    property string title: ""
-    // The current reading, e.g. "42%".
-    property string reading: ""
-    property color color: Theme.accent
-    property var values: []
-    property real min: 0
-    property real max: 100
-    // Suffix for the graph's axis labels and the avg / peak details.
-    property string unit: "%"
-    // Extra { label, value } pairs after avg and peak.
-    property var details: []
+    // cpu, memory, gpu or temperature
+    property string kind: "cpu"
+
+    readonly property var spec: ({
+        cpu: {
+            icon: Icons.cpu, title: "Processor", reading: Stats.cpu + "%", color: Theme.red,
+            values: Stats.cpuHistory, min: 0, max: 100, unit: "%",
+            details: [
+                { label: "Load (1, 5, 15 min)", value: Stats.load },
+                { label: "Threads", value: String(Stats.cores) }
+            ]
+        },
+        memory: {
+            icon: Icons.memory, title: "Memory", reading: Stats.memory + "%", color: Theme.cyan,
+            values: Stats.memHistory, min: 0, max: 100, unit: "%",
+            details: [
+                { label: "Used", value: Stats.memUsedGiB.toFixed(1) + " / " + Stats.memTotalGiB.toFixed(1) + " GiB" },
+                { label: "Swap", value: Stats.swapTotalGiB > 0 ? Stats.swapUsedGiB.toFixed(1) + " / " + Stats.swapTotalGiB.toFixed(1) + " GiB" : "None" }
+            ]
+        },
+        gpu: {
+            icon: Icons.gpu, title: "Graphics", reading: Stats.gpu + "%", color: Theme.green,
+            values: Stats.gpuHistory, min: 0, max: 100, unit: "%",
+            details: [
+                { label: "VRAM", value: Stats.vramUsedGiB.toFixed(1) + " / " + Stats.vramTotalGiB.toFixed(1) + " GiB" },
+                { label: "VRAM used", value: Stats.vramTotalGiB > 0 ? Math.round(100 * Stats.vramUsedGiB / Stats.vramTotalGiB) + "%" : "0%" }
+            ]
+        },
+        temperature: {
+            icon: Icons.temperature, title: "Temperature", reading: Stats.temperature + "°", color: Theme.orange,
+            values: Stats.tempHistory, min: 30, max: 100, unit: "°", details: []
+        }
+    })[kind] ?? {}
+
+    readonly property string icon: spec.icon ?? ""
+    readonly property string title: spec.title ?? ""
+    readonly property string reading: spec.reading ?? ""
+    readonly property color color: spec.color ?? Theme.accent
+    readonly property var values: spec.values ?? []
+    readonly property real min: spec.min ?? 0
+    readonly property real max: spec.max ?? 100
+    readonly property string unit: spec.unit ?? "%"
+    readonly property var details: spec.details ?? []
 
     readonly property real average: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0
     readonly property real peak: values.length ? Math.max(...values) : 0
@@ -83,10 +114,12 @@ Panel {
     // --- graph -------------------------------------------------------------
     Surface {
         Layout.fillWidth: true
+        Layout.fillHeight: true
         padding: Theme.gapMd
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: true
             spacing: Theme.gapSm
 
             ColumnLayout {
@@ -100,6 +133,7 @@ Panel {
 
             Graph {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 values: root.values
                 min: root.min
                 max: root.max
@@ -112,7 +146,7 @@ Panel {
     // --- details -----------------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
-        columns: 2
+        columns: 4
         rowSpacing: Theme.gapSm
         columnSpacing: Theme.gapSm
 

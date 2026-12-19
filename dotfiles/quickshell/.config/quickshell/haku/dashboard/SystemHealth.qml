@@ -4,7 +4,8 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Failed systemd units, with their logs in a terminal, and the last rebuild.
+// Failed systemd units, with their logs in a terminal, the last rebuild, and how old
+// the flake's inputs are (nixpkgs two weeks behind turns yellow, here and on the bar).
 Surface {
     id: root
 
@@ -80,6 +81,43 @@ Surface {
             label: "logs"
             tint: Theme.red
             onClicked: root.openLogs()
+        }
+    }
+
+    // what the last rebuild changed; a click lists it all in a terminal
+    Text {
+        Layout.fillWidth: true
+        visible: Health.change !== null
+        text: "gen " + (Health.change?.to ?? "") + ": " + Health.summary(Health.change)
+        elide: Text.ElideRight
+        color: changeArea.containsMouse ? Theme.accent : Theme.subtext
+        font.family: Theme.font
+        font.features: Theme.numeric
+        font.pointSize: Theme.micro
+        MouseArea {
+            id: changeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Health.showChanges()
+        }
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: Theme.gapSm
+
+        Repeater {
+            model: Health.inputs
+
+            Text {
+                required property var modelData
+                text: modelData.name + " " + (modelData.days < 1 ? "today" : modelData.days + "d")
+                color: modelData.days >= 14 ? Theme.yellow : Theme.muted
+                font.family: Theme.font
+                font.features: Theme.numeric
+                font.pointSize: Theme.micro
+            }
         }
     }
 }

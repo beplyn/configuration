@@ -1,0 +1,93 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Quiet sounds for what the shell does, from the freedesktop sound theme: a
+// notification (a warning tone when it's critical, a chime for a finished timer),
+// a volume step, a screenshot, the charger in or out. Silent with do not disturb
+// or in game mode; on or off is kept on disk (qs ipc call sounds toggle, or the
+// chip in the control pane).
+Singleton {
+    id: root
+
+    property bool enabled: true
+    property bool loaded: false
+    // pw-play's own volume, under the output's
+    property real level: 0.45
+
+    readonly property string dir: "/run/current-system/sw/share/sounds/freedesktop/stereo/"
+    readonly property bool quiet: !enabled || Notifs.dnd || GameMode.active
+
+    // the volume and battery read in at start, which is no event: a moment's grace
+    property bool settled: false
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: root.settled = true
+    }
+
+    function play(name) {
+        if (root.quiet || !root.settled) return
+        Quickshell.execDetached(["pw-play", "--volume", String(root.level), root.dir + name + ".oga"])
+    }
+
+    // which sound a notification gets; none for the shell's own screenshot notice
+    // (the shutter already played)
+    function notification(n) {
+        const app = n.appName ?? ""
+        if (app === "Screenshot") return
+        if (n.urgency === 2) play("dialog-warning")
+        else if (app === "Timer") play("complete")
+        else play("message-new-instant")
+    }
+
+    function toggle() {
+        root.enabled = !root.enabled
+        if (root.enabled) play("audio-volume-change")
+        save()
+    }
+
+    // a volume step: one tick, however fast the keys repeat
+    Connections {
+        target: Audio
+        function onPercentChanged() { tick.restart() }
+    }
+    Timer {
+        id: tick
+        interval: 60
+        onTriggered: root.play("audio-volume-change")
+    }
+
+    // the charger (laptops); nothing on a desktop, where this never changes
+    Connections {
+        target: Battery
+        function onChargingChanged() {
+            if (Battery.present) root.play(Battery.charging ? "power-plug" : "power-unplug")
+        }
+    }
+
+    function save() {
+        if (root.loaded) store.setText(JSON.stringify({ enabled: root.enabled }))
+    }
+    FileView {
+        id: store
+        path: Quickshell.statePath("sounds.json")
+        atomicWrites: true
+        printErrors: false
+        onLoaded: {
+            try {
+                const d = JSON.parse(text())
+                if (typeof d.enabled === "boolean") root.enabled = d.enabled
+            } catch (e) {}
+            root.loaded = true
+        }
+        onLoadFailed: root.loaded = true
+    }
+
+    IpcHandler {
+        target: "sounds"
+        function toggle(): void { root.toggle() }
+        function play(name: string): void { root.play(name) }
+    }
+}

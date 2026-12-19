@@ -1,207 +1,635 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// The one panel for the bar, in three modes chosen from the switch at the top:
-// Calendar (the month and the agenda), Daily (the streaks) and Monitor (every process).
-// The controls and media stay on the right in the first two; the failed units and the
-// last rebuild sit in the footer in all of them. Opens from the centre clock, the bar's
-// pills and the hotkey.
+// The dashboard: a header (you, the tabs, lock and power) over one of four tabs.
+//   Home      clock and weather · media, up next, captures · quick settings
+//   Calendar  the month beside the picked day's agenda
+//   Focus     timers, todos and notes · streaks and screen time
+//   System    the machine, network and disks, failed units · every process
+// Opens from the island (click or pull down), Super+d, and Super+Shift+d on Focus.
 Panel {
     id: root
 
     name: "dashboard"
     align: Qt.AlignHCenter
     exclusiveKeys: true
-    cardWidth: 980
-    // the bar's centre clock, same glyph and text as waybar's (default.nix)
-    islandText: "󰅐  " + Qt.formatDateTime(clock.date, "ddd dd  HH:mm")
+    cardWidth: 1120
+    // one size for every tab, so switching doesn't resize the drawer
+    fixedHeight: 740
     spacing: Theme.gapMd
 
-    // 0 calendar, 1 daily, 2 monitor. Kept until quickshell restarts.
+    // 0 home, 1 calendar, 2 focus, 3 system; kept until quickshell restarts.
+    // Elsewhere asks for one through Panels.dashboardMode.
     property int mode: 0
-    readonly property var modes: ["Calendar", "Daily", "Monitor"]
+    readonly property var modes: [
+        { name: "Home", icon: Icons.dashboard },
+        { name: "Calendar", icon: Icons.today },
+        { name: "Focus", icon: Icons.timer },
+        { name: "System", icon: Icons.performance }
+    ]
+    // an inner page over the tabs (the weather or one stat in full); "" for none
+    property string detail: ""
+    readonly property var stats: [
+        { kind: "cpu", name: "CPU", icon: Icons.cpu },
+        { kind: "memory", name: "Memory", icon: Icons.memory },
+        { kind: "gpu", name: "GPU", icon: Icons.gpu },
+        { kind: "temperature", name: "Temperature", icon: Icons.temperature }
+    ]
+    onModeChanged: detail = ""
+    Binding {
+        target: Panels
+        property: "shownDetail"
+        value: root.open ? root.detail : ""
+    }
 
-    // processes are sampled only while the monitor is on screen
+    Connections {
+        target: Panels
+        function onDashboardModeChanged() {
+            if (Panels.dashboardMode < 0) return
+            root.mode = Panels.dashboardMode
+            root.detail = ""
+            Panels.dashboardMode = -1
+        }
+        function onDashboardDetailChanged() {
+            if (Panels.dashboardDetail === "") return
+            root.detail = Panels.dashboardDetail
+            Panels.dashboardDetail = ""
+        }
+    }
+    onOpenChanged: if (!open) {
+        sessionOpen = false
+        detail = ""
+    }
+
+    // h / l (or Tab) switch tabs while nothing has the keys
+    onKeyPressed: event => {
+        // an inner page: Esc, Backspace or h goes back to the tab under it
+        if (root.detail !== "" && (event.key === Qt.Key_Escape || event.key === Qt.Key_Backspace || event.key === Qt.Key_H)) {
+            root.detail = ""
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_L) root.mode = (root.mode + 1) % root.modes.length
+        else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_H) root.mode = (root.mode + root.modes.length - 1) % root.modes.length
+        else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) root.mode = event.key - Qt.Key_1
+        else if (event.key === Qt.Key_Escape || event.key === Qt.Key_Q) Panels.close()
+        else return
+        event.accepted = true
+    }
+
+    // processes are sampled only while the System tab is on screen
     Binding {
         target: Procs
         property: "active"
-        value: root.open && root.mode === 2
+        value: root.open && root.mode === 3
+    }
+
+    property bool sessionOpen: false
+
+    // the tabs under their header, or one inner page over the whole card
+    Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        ColumnLayout {
+            id: main
+            anchors.fill: parent
+            spacing: root.spacing
+            opacity: root.detail !== "" ? 0 : 1
+            visible: opacity > 0
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.fast }
+            }
+
+            // --- header ---------------------------------------------------------------
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.gapMd
+
+                RowLayout {
+                    Layout.preferredWidth: 300
+                    spacing: Theme.gapSm
+
+                    ClippingRectangle {
+                        implicitWidth: 40
+                        implicitHeight: 40
+                        radius: height / 2
+                        color: Theme.mantle
+                        Text {
+                            anchors.centerIn: parent
+                            visible: pfp.status !== Image.Ready
+                            text: Icons.logo
+                            color: Theme.foreground
+                            font.family: Theme.font
+                            font.pointSize: Theme.iconMd
+                        }
+                        Image {
+                            id: pfp
+                            anchors.fill: parent
+                            source: "file://" + (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/pfp.png"
+                            sourceSize: Qt.size(80, 80)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                        }
+                    }
+                    ColumnLayout {
+                        spacing: 0
+                        Text {
+                            text: (Quickshell.env("USER") ?? "") + "@" + Stats.hostname
+                            color: Theme.foreground
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize + 1
+                            font.bold: true
+                        }
+                        Text {
+                            text: Icons.uptime + "  up " + Stats.uptime
+                            color: Theme.subtext
+                            font.family: Theme.font
+                            font.pointSize: Theme.popupFontSize - 1
+                        }
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                // the tabs: a pill each, the highlight slides to the one in use
+                Rectangle {
+                    id: tabs
+                    readonly property real slot: 124
+                    implicitWidth: slot * root.modes.length + 8
+                    implicitHeight: 40
+                    radius: height / 2
+                    color: Theme.alpha(Theme.surface, 0.5)
+
+                    Rectangle {
+                        x: 4 + root.mode * tabs.slot
+                        y: 4
+                        width: tabs.slot
+                        height: tabs.height - 8
+                        radius: height / 2
+                        color: Theme.alpha(Theme.accent, 0.22)
+                        border.width: Theme.borderWidth
+                        border.color: Theme.accent
+                        Behavior on x {
+                            NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 0.8 }
+                        }
+                    }
+                    Row {
+                        x: 4
+                        y: 4
+                        Repeater {
+                            model: root.modes
+                            Item {
+                                id: tab
+                                required property var modelData
+                                required property int index
+                                width: tabs.slot
+                                height: tabs.height - 8
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: tab.modelData.icon + "  " + tab.modelData.name
+                                    color: root.mode === tab.index ? Theme.foreground : Theme.subtext
+                                    font.family: Theme.font
+                                    font.pointSize: Theme.popupFontSize
+                                    font.bold: root.mode === tab.index
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.mode = tab.index
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                // lock, and power: power slides out the session's choices first, so a
+                // stray click can't shut down
+                RowLayout {
+                    Layout.preferredWidth: 300
+                    spacing: Theme.gapXs
+
+                    Item { Layout.fillWidth: true }
+
+                    Row {
+                        spacing: Theme.gapXs
+                        clip: true
+                        Layout.preferredWidth: root.sessionOpen ? implicitWidth : 0
+                        opacity: root.sessionOpen ? 1 : 0
+                        Behavior on Layout.preferredWidth {
+                            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on opacity {
+                            NumberAnimation { duration: Theme.fast }
+                        }
+                        Repeater {
+                            model: [
+                                { icon: Icons.exit, act: () => Session.logout() },
+                                { icon: Icons.sleep, act: () => Session.suspend() },
+                                { icon: Icons.reboot, act: () => Session.reboot() },
+                                { icon: Icons.power, act: () => Session.poweroff() }
+                            ]
+                            IconButton {
+                                required property var modelData
+                                icon: modelData.icon
+                                tint: Theme.red
+                                onClicked: {
+                                    Panels.close()
+                                    modelData.act()
+                                }
+                            }
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.lock
+                        onClicked: {
+                            Panels.close()
+                            Session.lock()
+                        }
+                    }
+                    IconButton {
+                        icon: root.sessionOpen ? Icons.close : Icons.power
+                        tint: Theme.red
+                        filled: root.sessionOpen
+                        onClicked: root.sessionOpen = !root.sessionOpen
+                    }
+                }
+            }
+
+            // --- the tabs: one page each, side by side, sliding to the one in use ----------
+            // The card keeps one size (fixedHeight); a page fills it, and scrolls if it
+            // grows past it (a long Bluetooth list, say).
+            Item {
+                id: pages
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                // --- Home ---------------------------------------------------------------
+                TabPage {
+                    current: root.mode
+                    index: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Theme.gapMd
+
+                        ColumnLayout {
+                            Layout.preferredWidth: 300
+                            Layout.maximumWidth: 300
+                            Layout.fillHeight: true
+                            spacing: Theme.gapMd
+                            ClockCard {
+                                Layout.fillWidth: true
+                            }
+                            WeatherCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            spacing: Theme.gapMd
+                            MediaPlayer {
+                                Layout.fillWidth: true
+                                implicitHeight: 150
+                                active: root.open && root.mode === 0
+                            }
+                            UpNext {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                            CapturesCard {
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        Pane {
+                            Layout.preferredWidth: 360
+                            Layout.maximumWidth: 360
+                            Layout.fillHeight: true
+                            ControlContent {
+                                Layout.fillWidth: true
+                                open: root.open
+                            }
+                            Item { Layout.fillHeight: true }
+                        }
+                    }
+                }
+
+                // --- Calendar -------------------------------------------------------------
+                TabPage {
+                    current: root.mode
+                    index: 1
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Theme.gapMd
+
+                        Pane {
+                            Layout.preferredWidth: 640
+                            Layout.maximumWidth: 640
+                            Layout.fillHeight: true
+                            Calendar {
+                                id: calendar
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                cellSize: 64
+                                today: clock.date
+                                // back to the current month whenever the dashboard opens
+                                resetOn: root.open
+                            }
+                        }
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Agenda {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                day: calendar.selected
+                                active: root.open && root.mode === 1
+                                onJumpTo: d => {
+                                    calendar.month = new Date(d.getFullYear(), d.getMonth(), 1)
+                                    calendar.selected = Events.midnight(d)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // --- Focus ----------------------------------------------------------------
+                TabPage {
+                    current: root.mode
+                    index: 2
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Theme.gapMd
+
+                        Pane {
+                            Layout.preferredWidth: 420
+                            Layout.maximumWidth: 420
+                            Layout.fillHeight: true
+                            title: "Timers"
+                            titleIcon: Icons.timer
+                            TimerCard {
+                                Layout.fillWidth: true
+                            }
+                            FocusLog {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.topMargin: Theme.gapSm
+                            }
+                        }
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.fillHeight: true
+                            TodoCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                        }
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.fillHeight: true
+                            NotesCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        // the streak grid whole: the row above gives way, not this
+                        Layout.minimumHeight: implicitHeight
+                        spacing: Theme.gapMd
+
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            title: "Streaks"
+                            titleIcon: Icons.repeat
+                            StreakTabs {
+                                Layout.fillWidth: true
+                                weeks: 34
+                                open: root.open && root.mode === 2
+                            }
+                        }
+                        ScreenTimeCard {
+                            Layout.preferredWidth: 380
+                            Layout.maximumWidth: 380
+                            Layout.fillHeight: true
+                        }
+                    }
+                }
+
+                // --- System ---------------------------------------------------------------
+                TabPage {
+                    current: root.mode
+                    index: 3
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: Theme.gapMd
+
+                        ColumnLayout {
+                            Layout.preferredWidth: 360
+                            Layout.maximumWidth: 360
+                            Layout.fillHeight: true
+                            spacing: Theme.gapMd
+                            StatsCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                            NetDiskCard {
+                                Layout.fillWidth: true
+                            }
+                            Pane {
+                                Layout.fillWidth: true
+                                title: "Health"
+                                titleIcon: Icons.check
+                                SystemHealth {
+                                    Layout.fillWidth: true
+                                }
+                            }
+                        }
+                        Pane {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            ProcessMonitor {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+
+        // --- an inner page: the weather or a stat in full, over the tab ----------
+        Item {
+            id: detailPage
+            anchors.fill: parent
+            readonly property bool shown: root.detail !== ""
+            // the last one, kept while it fades out
+            property string kind: ""
+            Connections {
+                target: root
+                function onDetailChanged() { if (root.detail !== "") detailPage.kind = root.detail }
+            }
+            opacity: shown ? 1 : 0
+            visible: opacity > 0
+            transform: Translate { y: detailPage.shown ? 0 : 24 }
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: Theme.gapMd
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.gapSm
+
+                    // back to the tab
+                    Rectangle {
+                        implicitWidth: backRow.implicitWidth + Theme.padMd * 2
+                        implicitHeight: 34
+                        radius: height / 2
+                        color: backArea.containsMouse ? Theme.hover : Theme.track
+                        Row {
+                            id: backRow
+                            anchors.centerIn: parent
+                            spacing: Theme.gapXs
+                            Text {
+                                text: Icons.chevronLeft
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize
+                            }
+                            Text {
+                                text: root.modes[root.mode].name
+                                color: Theme.foreground
+                                font.family: Theme.font
+                                font.pointSize: Theme.popupFontSize
+                            }
+                        }
+                        MouseArea {
+                            id: backArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.detail = ""
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    // between the stats, while one is open
+                    Rectangle {
+                        visible: root.stats.some(t => t.kind === detailPage.kind)
+                        implicitWidth: statRow.implicitWidth + 8
+                        implicitHeight: 38
+                        radius: height / 2
+                        color: Theme.track
+                        Row {
+                            id: statRow
+                            anchors.centerIn: parent
+                            spacing: 2
+                            Repeater {
+                                model: root.stats
+                                Rectangle {
+                                    id: chip
+                                    required property var modelData
+                                    readonly property bool on: detailPage.kind === modelData.kind
+                                    width: chipText.implicitWidth + Theme.padMd * 2
+                                    height: 30
+                                    radius: height / 2
+                                    color: on ? Theme.alpha(Theme.accent, 0.22) : chipArea.containsMouse ? Theme.hover : "transparent"
+                                    border.width: on ? Theme.borderWidth : 0
+                                    border.color: Theme.accent
+                                    Text {
+                                        id: chipText
+                                        anchors.centerIn: parent
+                                        text: chip.modelData.icon + "  " + chip.modelData.name
+                                        color: chip.on ? Theme.foreground : Theme.subtext
+                                        font.family: Theme.font
+                                        font.pointSize: Theme.popupFontSize - 1
+                                    }
+                                    MouseArea {
+                                        id: chipArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.detail = chip.modelData.kind
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Pane {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+
+                    Loader {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        sourceComponent: detailPage.kind === "weather" ? weatherDetail
+                            : detailPage.kind === "media" ? mediaDetail
+                            : detailPage.kind === "network" ? networkDetail
+                            : detailPage.kind === "battery" ? batteryDetail
+                            : detailPage.kind !== "" ? statDetail : null
+                    }
+                }
+            }
+
+            Component {
+                id: weatherDetail
+                WeatherDetail {}
+            }
+            Component {
+                id: networkDetail
+                NetworkDetail {}
+            }
+            Component {
+                id: mediaDetail
+                MediaDetail {}
+            }
+            Component {
+                id: batteryDetail
+                BatteryDetail {}
+            }
+            Component {
+                id: statDetail
+                StatDetail {
+                    kind: detailPage.kind
+                }
+            }
+        }
     }
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
-    }
-
-    // --- top bar: the time, the mode, the host -----------------------------------
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.gapMd
-
-        ColumnLayout {
-            Layout.preferredWidth: 220
-            spacing: 0
-
-            Text {
-                text: Qt.formatDateTime(clock.date, "HH:mm")
-                color: Theme.foreground
-                font.family: Theme.font
-                font.features: Theme.numeric
-                font.pointSize: Theme.popupFontSize + 18
-                font.bold: true
-            }
-            Text {
-                text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
-                color: Theme.accent
-                font.family: Theme.font
-                font.pointSize: Theme.popupFontSize
-            }
-        }
-
-        Item { Layout.fillWidth: true }
-
-        // one switch for the three modes; the highlight slides to the one in use
-        Rectangle {
-            id: modeSwitch
-            readonly property real slot: 112
-            implicitWidth: slot * root.modes.length + 8
-            implicitHeight: 38
-            radius: Theme.innerRadius
-            color: Theme.surface
-
-            Rectangle {
-                id: thumb
-                x: 4 + root.mode * modeSwitch.slot
-                y: 4
-                width: modeSwitch.slot
-                height: modeSwitch.height - 8
-                radius: Theme.innerRadius - 2
-                color: Theme.alpha(Theme.accent, 0.2)
-                border.width: Theme.borderWidth
-                border.color: Theme.accent
-
-                Behavior on x {
-                    NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-                }
-            }
-
-            Row {
-                x: 4
-                y: 4
-
-                Repeater {
-                    model: root.modes
-
-                    Item {
-                        required property string modelData
-                        required property int index
-                        width: modeSwitch.slot
-                        height: modeSwitch.height - 8
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: parent.modelData
-                            color: root.mode === parent.index ? Theme.foreground : Theme.subtext
-                            font.family: Theme.font
-                            font.pointSize: Theme.popupFontSize
-                            font.bold: root.mode === parent.index
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.mode = parent.index
-                        }
-                    }
-                }
-            }
-        }
-
-        Item { Layout.fillWidth: true }
-
-        Text {
-            Layout.preferredWidth: 220
-            horizontalAlignment: Text.AlignRight
-            text: Stats.hostname
-            color: Theme.subtext
-            font.family: Theme.font
-            font.pointSize: Theme.popupFontSize
-        }
-    }
-
-    // --- body: the mode on the left, the controls on the right -------------------
-    RowLayout {
-        visible: root.mode !== 2
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
-        spacing: Theme.gapMd
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignTop
-            spacing: Theme.gapMd
-
-            Surface {
-                Layout.fillWidth: true
-                padding: Theme.padMd
-                visible: root.mode === 0
-
-                Calendar {
-                    id: calendar
-                    Layout.fillWidth: true
-                    today: clock.date
-                    // back to the current month whenever the dashboard opens
-                    resetOn: root.open
-                }
-            }
-
-            Surface {
-                Layout.fillWidth: true
-                padding: Theme.gapMd
-                visible: root.mode === 0
-
-                Agenda {
-                    Layout.fillWidth: true
-                    day: calendar.selected
-                    active: root.open && root.mode === 0
-                }
-            }
-
-            StreakTabs {
-                Layout.fillWidth: true
-                visible: root.mode === 1
-                open: root.open && root.mode === 1
-            }
-        }
-
-        ColumnLayout {
-            Layout.preferredWidth: 380
-            Layout.alignment: Qt.AlignTop
-            spacing: Theme.gapMd
-
-            ControlContent {
-                Layout.fillWidth: true
-                open: root.open
-            }
-
-            MediaPlayer {
-                Layout.fillWidth: true
-                active: root.open
-            }
-        }
-    }
-
-    ProcessMonitor {
-        Layout.fillWidth: true
-        visible: root.mode === 2
-    }
-
-    // --- footer: the system's state, in every mode -------------------------------
-    SystemHealth {
-        Layout.fillWidth: true
     }
 }

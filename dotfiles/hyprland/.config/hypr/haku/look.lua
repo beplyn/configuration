@@ -88,6 +88,9 @@ hl.config({
         -- (follow_mouse already moves focus onto windows; a game that grabs the pointer keeps it)
         mouse_move_focuses_monitor = true,
         key_press_enables_dpms = true,
+        -- if the locker dies (quickshell's lock), the session stays locked and a new
+        -- locker can take over: from a TTY, hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'
+        allow_session_lock_restore = true,
     },
 
     ecosystem = {
@@ -126,7 +129,7 @@ hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "standar
 -- behind them; ignore_alpha keeps their clear margins sharp
 hl.layer_rule({
     name = "frosted-shell",
-    match = { namespace = "^(waybar|haku-.*)$" },
+    match = { namespace = "^haku-.*$" },
     blur = true,
     ignore_alpha = 0.3,
 })
@@ -142,6 +145,6 @@ hl.layer_rule({
 -- would drag the whole screen in under them
 hl.layer_rule({
     name = "fullscreen-shell",
-    match = { namespace = "^(haku-overview|haku-wallpapers)$" },
+    match = { namespace = "^(haku-overview|haku-wallpapers|haku-shot|haku-polkit|haku-close|haku-layouts|haku-wallswitch)$" },
     no_anim = true,
 })

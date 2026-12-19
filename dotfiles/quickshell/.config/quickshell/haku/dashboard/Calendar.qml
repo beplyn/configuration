@@ -25,7 +25,8 @@ ColumnLayout {
     onGridFirstChanged: Events.show(gridFirst, Events.addDays(gridFirst, 42))
     Component.onCompleted: Events.show(gridFirst, Events.addDays(gridFirst, 42))
 
-    readonly property int cellSize: 32
+    // a day's square; the dashboard sets it to fill its Calendar tab
+    property int cellSize: 32
     readonly property bool onThisMonth: month.getFullYear() === today.getFullYear()
         && month.getMonth() === today.getMonth()
 
@@ -34,19 +35,6 @@ ColumnLayout {
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate())
         d.setDate(d.getDate() - column(d))
         return d
-    }
-    readonly property int todayWeek: {
-        // ISO 8601: the week holding the year's first Thursday is week 1.
-        const t = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3 - (today.getDay() + 6) % 7)
-        const jan4 = new Date(t.getFullYear(), 0, 4)
-        return 1 + Math.round(((t - jan4) / 864e5 - 3 + (jan4.getDay() + 6) % 7) / 7)
-    }
-    // Whether today's week is one of the six rows on screen.
-    readonly property bool showsTodayWeek: {
-        const first = new Date(month.getFullYear(), month.getMonth(), 1)
-        first.setDate(first.getDate() - column(first))
-        const rows = Math.round((weekStart - first) / 864e5) / 7
-        return rows >= 0 && rows < 6
     }
 
     // Where a date sits in the week, 0 being the locale's first day.
@@ -182,12 +170,12 @@ ColumnLayout {
         id: body
 
         Layout.fillWidth: true
-        columns: 2
+        // rows grow to fill the height the calendar is given; the days stay cellSize
+        Layout.fillHeight: true
+        columns: 1
         columnSpacing: Theme.padXs
         rowSpacing: Theme.padXs
         transform: Translate { id: offset }
-
-        Item { implicitWidth: 1 }
 
         DayOfWeekRow {
             Layout.fillWidth: true
@@ -205,32 +193,13 @@ ColumnLayout {
             }
         }
 
-        WeekNumberColumn {
-            Layout.fillHeight: true
-            month: grid.month
-            year: grid.year
-            locale: grid.locale
-            spacing: 0
-            delegate: Text {
-                required property int weekNumber
-                readonly property bool current: root.showsTodayWeek && weekNumber === root.todayWeek
-                height: root.cellSize
-                text: weekNumber
-                verticalAlignment: Text.AlignVCenter
-                horizontalAlignment: Text.AlignRight
-                color: current ? Theme.accent : Theme.muted
-                font.family: Theme.font
-                font.pointSize: Theme.popupFontSize - 2
-                font.bold: current
-            }
-        }
-
         MonthGrid {
             id: grid
             Layout.fillWidth: true
             // MonthGrid doesn't size itself from its delegates; without
             // this the layout squashes every row to nothing.
             Layout.preferredHeight: root.cellSize * 6
+            Layout.fillHeight: true
             month: root.month.getMonth()
             year: root.month.getFullYear()
             locale: Qt.locale()
@@ -252,9 +221,10 @@ ColumnLayout {
 
                 // Today's week as one continuous band across the row.
                 Rectangle {
-                    anchors.fill: parent
-                    anchors.topMargin: Theme.gapXs
-                    anchors.bottomMargin: Theme.gapXs
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: root.cellSize - Theme.gapXs * 2
                     visible: cell.thisWeek
                     color: Theme.alpha(Theme.accent, 0.12)
                     topLeftRadius: cell.weekday === 0 ? height / 2 : 0
@@ -315,8 +285,9 @@ ColumnLayout {
                 // One dot per event, up to three, in the event's colour.
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Theme.borderWidth
+                    // just under the day's disc, however tall the row
+                    anchors.top: parent.verticalCenter
+                    anchors.topMargin: root.cellSize / 2 - Theme.borderWidth - 4
                     spacing: Theme.gapXs
                     opacity: cell.inMonth ? 1 : 0.35
 

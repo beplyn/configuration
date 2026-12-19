@@ -30,10 +30,10 @@ Singleton {
     readonly property int innerRadius: Stylix.innerRadius
     readonly property int radiusSm: Stylix.innerRadius
     readonly property real glass: Stylix.opacity
-    // Panels float this far from the screen edges and from waybar,
+    // Panels float this far from the screen edges and from the bar,
     // matching Hyprland's window gaps.
     readonly property int gap: Stylix.gap
-    // the top bar's height; panels and desktop widgets hang below it (theme/shell.nix)
+    // the top bar's height; the drawers hang below it (theme/shell.nix)
     readonly property int barHeight: Stylix.barHeight
     // spacing between items, and padding inside surfaces
     readonly property int gapXs: 4
@@ -71,7 +71,6 @@ Singleton {
     readonly property var bin: Stylix.bin
     // usernames from vars.toml (docs/vars.md)
     readonly property var accounts: Stylix.accounts
-    readonly property var signals: Stylix.signals
     // [{ name, binds: [{ key, title }] }], titled binds by section
     readonly property var hotkeys: Stylix.hotkeys
 
@@ -87,7 +86,7 @@ Singleton {
     // tabular figures for clocks, percentages and counters
     readonly property var numeric: ({ "tnum": 1 })
 
-    // One card for every panel, popup and desktop widget, the same as the
+    // One card for every panel and popup, the same as the
     // greeter's: mantle at 85%, a surface-coloured hairline.
     readonly property real surfaceOpacity: 0.85
     readonly property color cardColor: alpha(mantle, surfaceOpacity)
@@ -95,8 +94,12 @@ Singleton {
     // the bar islands' glass and edge, so a panel pill is one of them
     readonly property color islandColor: alpha(background, 0.80)
     readonly property color islandBorder: alpha(accent, 0.30)
+    // the bar and the drawers that hang from it: one surface, so one colour
+    readonly property color barColor: alpha(background, 0.88)
     // no recessed wells; sections are separated by dividers, not boxes
     readonly property color well: "transparent"
+    // tracks under progress, rings and sliders, and text fields: they need a body
+    readonly property color track: alpha(surface, 0.85)
     readonly property color idleBorder: surface
     readonly property color hover: alpha(foreground, 0.05)
 
@@ -123,10 +126,5 @@ Singleton {
     // For untrusted strings shown in StyledText labels.
     function plain(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    }
-
-    // Make waybar re-run a custom module fed by Quickshell over IPC.
-    function signalBar(n) {
-        Quickshell.execDetached([bin.pkill, "--signal", "RTMIN+" + n, "waybar"])
     }
 }

@@ -88,8 +88,8 @@ return {
     }
   },
   {
-    ["arg"] = nil,
-    ["dsp"] = "window.close",
+    ["arg"] = "qs -c haku ipc call window close 2>/dev/null || hyprctl eval 'hl.dispatch(hl.dsp.window.close())'",
+    ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + q",
     ["opts"] = {
       ["repeating"] = false
@@ -720,11 +720,8 @@ return {
     }
   },
   {
-    ["arg"] = {
-      "scrolling",
-      "dwindle"
-    },
-    ["dsp"] = "haku.cycle_layout",
+    ["arg"] = "qs -c haku ipc call layouts next 2>/dev/null || hyprctl eval 'hl.config({ general = { layout = hl.get_config(\"general.layout\") == \"scrolling\" and \"dwindle\" or \"scrolling\" } })'",
+    ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + t",
     ["opts"] = {
       ["repeating"] = false
@@ -804,15 +801,55 @@ return {
   {
     ["arg"] = nil,
     ["dsp"] = "group.next",
+    ["key"] = "SUPER + SHIFT + comma",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
+    ["arg"] = "qs -c haku ipc call tools charms",
+    ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + period",
     ["opts"] = {
       ["repeating"] = false
     }
   },
   {
-    ["arg"] = "hyprpicker -a",
+    ["arg"] = "qs -c haku ipc call tools colour",
     ["dsp"] = "exec_cmd",
     ["key"] = "SUPER + y",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
+    ["arg"] = "qs -c haku ipc call tools ocr",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + SHIFT + t",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
+    ["arg"] = "qs -c haku ipc call tools emoji",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + e",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
+    ["arg"] = "qs -c haku ipc call panels toggle ai",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + a",
+    ["opts"] = {
+      ["repeating"] = false
+    }
+  },
+  {
+    ["arg"] = "qs -c haku ipc call panels dashboard 2",
+    ["dsp"] = "exec_cmd",
+    ["key"] = "SUPER + SHIFT + d",
     ["opts"] = {
       ["repeating"] = false
     }

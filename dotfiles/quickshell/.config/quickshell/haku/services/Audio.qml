@@ -14,9 +14,37 @@ Singleton {
     readonly property real micVolume: source?.audio?.volume ?? 0
     readonly property int percent: Math.round(volume * 100)
 
+    // the outputs to choose from (speakers, headphones, HDMI…)
+    readonly property var outputs: Pipewire.nodes.values.filter(n => !n.isStream && n.isSink && n.audio)
+    function outputName(n) {
+        return n?.nickname || n?.description || n?.name || "Output"
+    }
+    function setOutput(n) {
+        Pipewire.preferredDefaultAudioSink = n
+    }
+
+    // apps playing sound, each with its own volume (the mixer in the dashboard)
+    // (playback streams only: not recorders like cava, nor a mic filter)
+    // (a stream's properties only fill in once tracked, so the direction decides)
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.audio && n.isSink)
+
+    function appName(node) {
+        const p = node?.properties ?? {}
+        return p["application.name"] || node?.description || node?.nickname || node?.name || "App"
+    }
+    function appIcon(node) {
+        const p = node?.properties ?? {}
+        const name = p["application.icon-name"] || p["application.process.binary"] || appName(node).toLowerCase()
+        return Quickshell.iconPath(DesktopEntries.heuristicLookup(name)?.icon ?? name, "audio-volume-high")
+    }
+    // what it's playing, when it says (a browser tab's title, say)
+    function appDetail(node) {
+        return node?.properties?.["media.name"] ?? ""
+    }
+
     // Pipewire only fills in audio state for bound nodes.
     PwObjectTracker {
-        objects: [root.sink, root.source].filter(n => n)
+        objects: [root.sink, root.source].filter(n => n).concat(root.streams)
     }
 
     function setVolume(v) {

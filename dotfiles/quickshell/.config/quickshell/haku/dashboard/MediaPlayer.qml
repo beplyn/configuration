@@ -14,7 +14,8 @@ Rectangle {
 
     readonly property var player: Session.player
     readonly property bool playing: player?.isPlaying ?? false
-    property var spectrum: []
+    // shared with the island; the dashboard shows it only while open
+    readonly property var spectrum: root.active ? Media.spectrum : []
 
     implicitHeight: 128
     radius: Theme.innerRadius
@@ -51,22 +52,20 @@ Rectangle {
         }
     }
 
-    Process {
-        id: cava
-        running: root.active && root.playing
-        command: [Theme.bin.cava, "-p", Theme.bin.cavaConfig]
-        stdout: SplitParser {
-            onRead: line => root.spectrum = line.split(";").filter(v => v !== "").map(Number)
-        }
-        onRunningChanged: if (!running) root.spectrum = []
-    }
-
     // MPRIS doesn't push position updates; ask for them while visible.
     Timer {
         running: root.active && root.playing
         interval: 1000
         repeat: true
         onTriggered: root.player?.positionChanged()
+    }
+
+    // the rest of the card (not its buttons or progress) opens Now Playing
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.player !== null
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Panels.openDetail("media")
     }
 
     // --- nothing playing -----------------------------------------------------
@@ -131,6 +130,18 @@ Rectangle {
                 color: Theme.subtext
                 font.family: Theme.font
                 font.pointSize: Theme.popupFontSize
+            }
+            // the line being sung, from lrclib, when the track has synced lyrics
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: Theme.gapXs
+                visible: Lyrics.has
+                text: Lyrics.current || "…"
+                elide: Text.ElideRight
+                color: Theme.accent
+                font.family: Theme.font
+                font.pointSize: Theme.popupFontSize
+                font.italic: true
             }
 
             Item { Layout.fillHeight: true }

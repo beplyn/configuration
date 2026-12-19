@@ -10,8 +10,8 @@ import qs.network
 import qs.services
 import qs.widgets
 
-// The quick settings half of the dashboard: session header, toggle tiles,
-// sliders, Wi-Fi and Bluetooth lists and shortcuts. Shown by Dashboard.qml.
+// The dashboard's quick settings: toggle tiles, VPN, Wi-Fi and Bluetooth lists,
+// sliders and shortcuts. Shown on its Home tab; the session buttons are in its header.
 ColumnLayout {
     id: root
 
@@ -20,7 +20,6 @@ ColumnLayout {
     spacing: Theme.gapMd
     Layout.fillWidth: true
 
-    property bool sessionOpen: false
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var wifiNetwork: wifi?.networks.values.find(n => n.connected) ?? null
@@ -50,10 +49,7 @@ ColumnLayout {
             if (wiredUp) wired.disconnect()
         }
     }
-    onOpenChanged: {
-        sessionOpen = false
-        btOpen = false
-    }
+    onOpenChanged: btOpen = false
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var btDevices: Bluetooth.devices.values.filter(d => d.connected)
     // Connected, then paired, then by name; unnamed beacons dropped.
@@ -103,118 +99,7 @@ ColumnLayout {
         }
     }
 
-    // --- header: who, how long, lock / power ------------------------------
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.gapMd
-
-        // ~/.pfp as rendered by lock.nix's pfp; the logo until it loads
-        ClippingRectangle {
-            implicitWidth: 42
-            implicitHeight: 42
-            radius: height / 2
-            color: Theme.mantle
-
-            Text {
-                anchors.centerIn: parent
-                visible: pfp.status !== Image.Ready
-                text: Icons.logo
-                horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    Layout.preferredWidth: Theme.iconBox
-                color: Theme.foreground
-                font.family: Theme.font
-                font.pointSize: Theme.iconMd
-            }
-
-            Image {
-                id: pfp
-                anchors.fill: parent
-                source: "file://" + (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/pfp.png"
-                sourceSize: Qt.size(84, 84)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
-            }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-
-            Text {
-                text: Quickshell.env("USER") ?? ""
-                color: Theme.foreground
-                font.family: Theme.font
-                font.pointSize: Theme.popupFontSize + 2
-                font.bold: true
-            }
-            Text {
-                text: Icons.uptime + "  up " + Stats.uptime
-                color: Theme.subtext
-                font.family: Theme.font
-                font.pointSize: Theme.popupFontSize - 1
-            }
-        }
-
-        IconButton {
-            icon: Icons.lock
-            onClicked: {
-                Panels.close()
-                Session.lock()
-            }
-        }
-        IconButton {
-            icon: Icons.power
-            tint: Theme.red
-            filled: root.sessionOpen
-            onClicked: root.sessionOpen = !root.sessionOpen
-        }
-    }
-
-    // Revealed by the power button, so a stray click can't shut down.
-    Item {
-        Layout.fillWidth: true
-        Layout.preferredHeight: root.sessionOpen ? session.implicitHeight : 0
-        Layout.topMargin: root.sessionOpen ? 0 : -12
-        clip: true
-        opacity: root.sessionOpen ? 1 : 0
-
-        Behavior on Layout.preferredHeight {
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.fast }
-        }
-
-        RowLayout {
-            id: session
-            width: parent.width
-            spacing: Theme.gapSm
-
-            Repeater {
-                model: [
-                    { icon: Icons.exit, label: "Log out", act: () => Session.logout() },
-                    { icon: Icons.reboot, label: "Reboot", act: () => Session.reboot() },
-                    { icon: Icons.power, label: "Shut down", act: () => Session.poweroff() }
-                ]
-                IconButton {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    icon: modelData.icon
-                    label: modelData.label
-                    tint: Theme.red
-                    onClicked: {
-                        Panels.close()
-                        modelData.act()
-                    }
-                }
-            }
-        }
-    }
-
-
-    // --- quick toggles: the four used most, two by two ----------------------
+    // --- quick toggles: the four used most, two by two, and game mode -------
     GridLayout {
         Layout.fillWidth: true
         columns: 2
@@ -266,6 +151,22 @@ ColumnLayout {
             subtitle: Awake.active ? "On" : "Off"
             active: Awake.active
             onClicked: Awake.toggle()
+        }
+        Tile {
+            Layout.fillWidth: true
+            icon: Icons.performance
+            title: "Game mode"
+            subtitle: GameMode.active ? "On · no effects, quiet" : "Off"
+            active: GameMode.active
+            onClicked: GameMode.toggle()
+        }
+        Tile {
+            Layout.fillWidth: true
+            icon: Icons.speaker
+            title: "Sounds"
+            subtitle: !Sounds.enabled ? "Off" : Sounds.quiet ? "On · muted for now" : "On"
+            active: Sounds.enabled
+            onClicked: Sounds.toggle()
         }
     }
 
@@ -484,6 +385,44 @@ ColumnLayout {
 
         Heading { text: "Sound" }
 
+        // where the sound goes: one chip per output, the current one lit
+        Flow {
+            Layout.fillWidth: true
+            visible: Audio.outputs.length > 1
+            spacing: Theme.gapXs
+            Repeater {
+                model: Audio.outputs
+                Rectangle {
+                    id: out
+                    required property var modelData
+                    readonly property bool on: Audio.sink === modelData
+                    width: Math.min(outText.implicitWidth + Theme.padMd * 2, 220)
+                    height: 28
+                    radius: height / 2
+                    color: on ? Theme.alpha(Theme.accent, 0.22) : outArea.containsMouse ? Theme.hover : Theme.track
+                    border.width: on ? Theme.borderWidth : 0
+                    border.color: Theme.accent
+                    Text {
+                        id: outText
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, 220 - Theme.padMd * 2)
+                        elide: Text.ElideRight
+                        text: Audio.outputName(out.modelData)
+                        color: out.on ? Theme.foreground : Theme.subtext
+                        font.family: Theme.font
+                        font.pointSize: Theme.popupFontSize - 2
+                    }
+                    MouseArea {
+                        id: outArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Audio.setOutput(out.modelData)
+                    }
+                }
+            }
+        }
+
         Slider {
             Layout.fillWidth: true
             icon: Audio.muted ? Icons.muted : Icons.level(Icons.volume, Audio.percent)
@@ -500,6 +439,51 @@ ColumnLayout {
             dimmed: Audio.micMuted
             onMoved: v => Audio.setMicVolume(v)
             onIconClicked: Audio.toggleMicMute()
+        }
+
+        // --- per app ------------------------------------------------------------
+        Heading {
+            visible: Audio.streams.length > 0
+            Layout.topMargin: Theme.gapXs
+            text: "Apps"
+        }
+        Repeater {
+            model: Audio.streams
+            RowLayout {
+                id: app
+                required property var modelData
+                readonly property bool muted: modelData.audio?.muted ?? false
+                Layout.fillWidth: true
+                spacing: Theme.gapSm
+                IconImage {
+                    implicitSize: 20
+                    source: Audio.appIcon(app.modelData)
+                    opacity: app.muted ? 0.4 : 1
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+                    Text {
+                        Layout.fillWidth: true
+                        text: Audio.appName(app.modelData) + (Audio.appDetail(app.modelData) ? "  ·  " + Audio.appDetail(app.modelData) : "")
+                        elide: Text.ElideRight
+                        color: Theme.subtext
+                        font.family: Theme.font
+                        font.pointSize: Theme.popupFontSize - 2
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        icon: app.muted ? Icons.muted : Icons.level(Icons.volume, Math.round((app.modelData.audio?.volume ?? 0) * 100))
+                        value: app.modelData.audio?.volume ?? 0
+                        dimmed: app.muted
+                        onMoved: v => {
+                            app.modelData.audio.muted = false
+                            app.modelData.audio.volume = Math.max(0, Math.min(1, v))
+                        }
+                        onIconClicked: app.modelData.audio.muted = !app.muted
+                    }
+                }
+            }
         }
 
         Heading {
