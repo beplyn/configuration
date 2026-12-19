@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fresh NixOS install: clone, pick host and theme, hardware config, build.
+# fresh NixOS install: clone, pick host and theme, detect hardware, name disks, build.
 # Works from a checkout or `curl | bash`.
 set -Eeuo pipefail
 # a failing command inside $(...) stops the script too, not just the subshell
@@ -129,7 +129,7 @@ need sudo
 need nix "the Nix package manager; the NixOS installer has it"
 
 # ask for the sudo password once now, not in the middle of the build
-info "sudo is needed for the hardware config, /etc/nixos and the build."
+info "sudo is needed for the hardware scan, the partition names, /etc/nixos and the build."
 sudo -v || die "sudo failed (wrong password, or your user cannot use sudo)."
 
 ensure_git
@@ -198,7 +198,6 @@ info "Which theme?"
 theme="$(choose "Theme: " "${themes[@]}")"
 
 host_dir="hosts/$host"
-hw="$host_dir/hardware.nix"
 [[ -f "$host_dir/default.nix" ]] || die "$host_dir/default.nix is missing."
 
 # --- 2b. Whose machines: vars/vars.toml (docs/vars.md) ---------------------
@@ -223,87 +222,32 @@ else
   info "Unfree software left out"
 fi
 
-# --- 3. Hardware config -----------------------------------------------------
+# --- 3. Hardware: detected, and disks by fixed names (docs/disks.md) -------
 
-# real = nixos-generate-config output; else a placeholder or hand tuning
-is_generated() { [[ -f "$1" ]] && grep -q 'Do not modify this file' "$1"; }
-
+# no UUIDs: nixos-facter's report picks the drivers, and the boot partitions get the GPT names
+# the config mounts, so a reformatted disk needs only this step again
 echo
-regenerate=false
-if is_generated "$hw"; then
-  info "$host already has a generated hardware config."
-  warn "If this disk was reformatted the UUIDs in it are stale and the system won't boot."
-  confirm "Regenerate it from this machine? [y/N]" n && regenerate=true
+info "Scanning this machine's hardware (nixos-facter)"
+bash scripts/hardware-report "$host" || die "The hardware scan failed (see above)."
+git add "$host_dir/facter.json"
+
+info "Naming the boot partitions (only their GPT names change, no data is touched)"
+layout="$(sudo bash scripts/disk-labels)" \
+  || die "Could not name the boot partitions (see above); set fileSystems in $host_dir/default.nix by hand for this layout."
+encrypted="$(sed -n 's/^encrypted=//p' <<< "$layout")"
+fstype="$(sed -n 's/^fstype=//p' <<< "$layout")"
+[[ -n "$encrypted" && -n "$fstype" ]] || die "disk-labels gave no layout (got: $layout)"
+
+sed -i '/^\s*\(encryption\.\(enable\|device\)\|disks\.rootFsType\)\s*=/d' "$host_dir/default.nix"
+if [[ "$encrypted" == 1 ]]; then
+  info "LUKS root, using the themed unlock prompt"
 else
-  info "$host has no generated hardware config yet."
-  warn "Without one it has no file systems or kernel modules for this machine and won't boot."
-  confirm "Generate it from this machine? [Y/n]" y && regenerate=true
+  insert_after_hostname "$host_dir/default.nix" "encryption.enable = false;"
+  info "No LUKS, disabling the encryption module"
 fi
-
-if $regenerate; then
-  generated="$(sudo nixos-generate-config --show-hardware-config)" \
-    || die "nixos-generate-config failed (see above); the hardware config is unchanged."
-  grep -q 'fileSystems' <<< "$generated" \
-    || die "nixos-generate-config found no file systems; not touching $hw."
-  # the candidate must parse and have a root filesystem, or the host won't boot
-  nix-instantiate --parse - <<< "$generated" > /dev/null 2>&1 \
-    || die "The generated hardware config does not parse; not touching $hw."
-  grep -Fq 'fileSystems."/"' <<< "$generated" \
-    || die "The generated hardware config has no root filesystem; not touching $hw."
-  # replacing an existing config: it must be for the disk this system is running from
-  if is_generated "$hw"; then
-    root_uuid="$(findmnt -no UUID / || true)"
-    root_src="$(findmnt -no SOURCE / || true)"
-    if ! { [[ -n "$root_uuid" ]] && grep -Fq "$root_uuid" <<< "$generated"; } \
-      && ! { [[ -n "$root_src" ]] && grep -Fq "$root_src" <<< "$generated"; }; then
-      die "The new config does not contain this system's root (UUID ${root_uuid:-?}, ${root_src:-?}). Not touching $hw; keep it, or run install from the installed system."
-    fi
-  fi
-
-  if is_generated "$hw"; then
-    cp "$hw" "$hw.bak"
-    info "Old config saved to $hw.bak (untracked)"
-  elif [[ -f "$hw" ]] && ! grep -q 'PLACEHOLDER' "$hw"; then
-    # keep hand tuning (e.g. chonktop's) beside the generated file
-    [[ ! -e "$host_dir/hardware-extra.nix" ]] \
-      || die "$host_dir/hardware-extra.nix already exists; move it aside and run this again."
-    grep -q '\./hardware\.nix' "$host_dir/default.nix" \
-      || die "$host_dir/default.nix does not import ./hardware.nix, so hand-written settings cannot be kept."
-    mv "$hw" "$host_dir/hardware-extra.nix"
-    sed -i 's|\./hardware\.nix|./hardware.nix ./hardware-extra.nix|' "$host_dir/default.nix"
-    git add "$host_dir/hardware-extra.nix"
-    info "Kept hand-written settings as $host_dir/hardware-extra.nix"
-  fi
-
-  # a single LUKS device goes to encryption.nix (as cryptroot), not hardware.nix
-  mapfile -t luks < <(grep -E '^\s*boot\.initrd\.luks\.devices\.' <<< "$generated" || true)
-  sed -i '/^\s*encryption\.\(enable\|device\)\s*=/d' "$host_dir/default.nix"
-  luks_dev=""
-  luks_name=""
-  if (( ${#luks[@]} == 1 )); then
-    luks_dev="$(sed -n 's/.*\.device\s*=\s*"\([^"]*\)".*/\1/p' <<< "${luks[0]}")"
-    luks_name="$(sed -n 's/.*luks\.devices\."\?\([^".]*\)"\?\.device.*/\1/p' <<< "${luks[0]}")"
-  fi
-
-  if [[ -n "$luks_dev" && -n "$luks_name" ]]; then
-    generated="$(grep -vE '^\s*boot\.initrd\.luks\.devices\.' <<< "$generated")"
-    # the module opens it as cryptroot, so the root fs must mount that
-    generated="${generated//\/dev\/mapper\/$luks_name\"//dev/mapper/cryptroot\"}"
-    insert_after_hostname "$host_dir/default.nix" "encryption.device = \"$luks_dev\";"
-    info "LUKS root detected ($luks_dev), using the themed unlock prompt"
-  else
-    insert_after_hostname "$host_dir/default.nix" "encryption.enable = false;"
-    if (( ${#luks[@]} > 1 )); then
-      warn "Multiple LUKS devices found; left them in hardware.nix and disabled the encryption module."
-    elif (( ${#luks[@]} == 1 )); then
-      warn "Could not read the LUKS device from: ${luks[0]}; disabled the encryption module."
-    else
-      info "No LUKS detected, disabling the encryption module"
-    fi
-  fi
-
-  printf '%s\n' "$generated" > "$hw" || die "Could not write $hw."
-  info "Wrote $hw"
+if [[ "$fstype" != ext4 ]]; then
+  insert_after_hostname "$host_dir/default.nix" "disks.rootFsType = \"$fstype\";"
+  info "Root filesystem: $fstype"
 fi
 
 # --- 4. Link /etc/nixos -----------------------------------------------------

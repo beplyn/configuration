@@ -1,5 +1,38 @@
 # Disks
 
+## Boot partitions and hardware (every host)
+
+No host has a generated `hardware.nix` and no config holds a disk UUID. Two things replace them:
+
+- **Hardware.** `hosts/<host>/facter.json` is a [nixos-facter](https://github.com/nix-community/nixos-facter)
+  scan of the machine. nixpkgs' `hardware.facter` picks the initrd storage drivers, microcode, KVM,
+  GPU modules and firmware from it (`lib/mkHost.nix`). Serial numbers, UUIDs and MACs are taken out
+  before it is written, since it is committed. A host without one gets every boot driver and both
+  microcodes, like the installer ISO, so it still boots.
+- **Disks.** `/` and `/boot` are mounted by fixed GPT partition names (`modules/nixos/base/disks.nix`):
+
+| GPT name        | Partition                        | Mounted as                                |
+|-----------------|----------------------------------|-------------------------------------------|
+| `nixtape-boot`  | the EFI partition                | `/boot`                                   |
+| `nixtape-crypt` | the LUKS container (encrypted)   | opened as `cryptroot`, mounted at `/`     |
+| `nixtape-root`  | the root partition (unencrypted) | `/`                                       |
+
+`install.sh` does both: it runs `scripts/hardware-report` and `disk-labels`. Renaming a partition
+only changes its GPT name; the data, filesystem and UUIDs stay the same.
+
+| After                                  | Run                                                    |
+|----------------------------------------|--------------------------------------------------------|
+| Reformatting or replacing the OS disk  | `sudo disk-labels`, then `rebuild`                     |
+| Swapping hardware (GPU, NVMe, board)   | `scripts/hardware-report`, then `rebuild`              |
+| Checking the names                     | `sudo disk-labels --check`                             |
+
+Every switch and boot install checks that these names exist first (`system.preSwitchChecks`), so a
+missing name stops `rebuild` and auto-rebuild with a message. The machine keeps booting the current
+system. A root filesystem other than ext4 is `disks.rootFsType`. A different layout (LVM,
+several LUKS devices, MBR) sets `fileSystems` in the host's `default.nix`.
+
+## Data disks (hoststop)
+
 Config: `hosts/hoststop/storage.nix`.
 
 | Disk               | Label     | Mount          | Holds                                                      |

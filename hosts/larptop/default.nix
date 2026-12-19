@@ -1,10 +1,9 @@
 { domain, wgKeys, ... }:
 
 {
-  imports = [ ./hardware.nix ./hardware-extra.nix ];
+  imports = [ ./hardware-extra.nix ];
 
   networking.hostName = "larptop";
-  encryption.device = "/dev/disk/by-uuid/aa7c8ee2-7954-4fad-a669-de3676be6dc7";
   # hoststop's wg0 peer; it is reached at its DDNS name
   wireguard =
   {

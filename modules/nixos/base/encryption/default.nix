@@ -32,7 +32,7 @@ in
     device = lib.mkOption
     {
       type = lib.types.str;
-      default = "/dev/disk/by-partlabel/cryptroot";
+      default = "/dev/disk/by-partlabel/nixtape-crypt";
       description = "The LUKS container holding the root filesystem.";
     };
   };
@@ -55,7 +55,7 @@ in
     fileSystems."/" =
     {
       device = lib.mkDefault "/dev/mapper/cryptroot";
-      fsType = lib.mkDefault "ext4";
+      fsType = lib.mkDefault config.disks.rootFsType;
     };
 
     boot.plymouth =

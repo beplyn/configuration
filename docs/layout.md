@@ -4,7 +4,7 @@
 flake.nix            inputs, one nixosConfiguration per <host>-<theme>, packages for nix profile
 install.sh           first install (see install.md)
 lib/                 mkHost.nix (builds a host), subst.nix (@name@ templating)
-hosts/<host>/        one directory per machine: default.nix, hardware, network, storage
+hosts/<host>/        one directory per machine: default.nix, hardware.nix, facter.json, network, storage
 modules/
   nixos/             system modules: base, desktop, security, services (k3s, pelican, ...), user
   theme/             palette, stylix, wallpaper
@@ -12,7 +12,7 @@ packages/            Neovim (wrapper; config in dotfiles/nvim), the browsers, do
 dotfiles/            the programs' config, one stow package each (see dotfiles.md)
 theme/               colour schemes, per-machine values, copied templates (see dotfiles.md)
 wallpapers/          the wallpapers, recoloured per theme by `theme`
-scripts/             wireguard key helpers; dotfiles/ helpers for dotfiles/install.sh
+scripts/             wireguard key helpers, hardware-report and disk-labels (disks.md); dotfiles/ helpers
 vars/                vars.toml: username, domain, LAN, keys (see vars.md)
 docs/                these guides
 ```
@@ -63,7 +63,8 @@ Modules read values from options, not hardcoded names. The main ones:
 1. `mkdir hosts/<name>` with a `default.nix` that sets `networking.hostName`. Add a `meta.nix` only if it
    is headless; the flake and install script read it, nothing else needs edits. Per-machine dotfiles
    values go in `theme/hosts.toml`.
-2. Run `install.sh` on the machine and pick the new host. It generates `hardware.nix`.
+2. Run `install.sh` on the machine and pick the new host. It writes `facter.json` and names the boot
+   partitions ([disks.md](disks.md)). Hand-written hardware settings go in `hardware.nix`.
 
 ## Adding a k3s app
 

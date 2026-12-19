@@ -2,6 +2,7 @@
   imports =
   [
     ./boot
+    ./disks.nix
     ./encryption
     ./laptop.nix
     ./locale.nix

@@ -27,6 +27,18 @@ let
   metaFile = ../hosts + "/${hostname}/meta.nix";
   meta = if builtins.pathExists metaFile then import metaFile else { };
   headless = meta.headless or false;
+  # hosts/<name>/facter.json: what install.sh's nixos-facter found on the machine (docs/disks.md)
+  facterFile = ../hosts + "/${hostname}/facter.json";
+  hardware =
+    if builtins.pathExists facterFile then
+      { hardware.facter.reportPath = facterFile; }
+    else
+      # no report yet: every boot driver and both microcodes, like the installer ISO
+      {
+        hardware.enableAllHardware = true;
+        hardware.cpu.intel.updateMicrocode = nixpkgs.lib.mkDefault true;
+        hardware.cpu.amd.updateMicrocode = nixpkgs.lib.mkDefault true;
+      };
   # https://<host>/<owner>/<name>.git
   forgejoHost = builtins.head (builtins.match "https?://([^/]+)/.*" repo);
   specialArgs =
@@ -55,6 +67,7 @@ nixpkgs.lib.nixosSystem
   modules =
   [
     { nixpkgs.hostPlatform = "x86_64-linux"; }
+    hardware
     ../modules/nixos
     ../hosts/${hostname}
     # built on our nixpkgs, whose cargo hook links -sys crates to system libs
