@@ -88,3 +88,21 @@ alert; later runs skip that commit in that theme and wait for the next push or t
 | `install.sh`                                    | First install, see [install.md](install.md)  |
 | `modules/nixos/base/rebuild/rebuild.sh`         | `rebuild`: keys, secrets, shared theme, switch |
 | `modules/nixos/base/rebuild/auto-rebuild.sh`    | Timer job on auto-rebuild hosts             |
+| `modules/nixos/base/shell/garbage-collect.sh`   | `garbage-collect`, behind the `gc` abbr       |
+
+## Cleaning up: `gc`
+
+The fish abbr `gc` runs `garbage-collect`, then makes the current system the boot default.
+Each step prints what it freed.
+
+| Step       | Deletes                                                             |
+|------------|---------------------------------------------------------------------|
+| nix        | Generations and store paths older than 14 days                      |
+| journal    | Journal entries older than 14 days                                  |
+| temp       | All of `/tmp` and `/var/tmp`, any owner or age                      |
+| coredumps  | `/var/lib/systemd/coredump`                                         |
+| thumbnails | `~/.cache/thumbnails`                                               |
+| cache      | `~/.cache` entries untouched for 30 days                            |
+
+The temp step keeps whatever is in use: entries a process has open or runs in (read from
+`/proc`), anything holding a socket (tmux, kdeconnect, X11), and services' `systemd-private-*`.
