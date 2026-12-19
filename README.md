@@ -9,7 +9,7 @@ flake output, `<host>-<theme>`. NixOS builds the system and installs the program
 plain files in [dotfiles/](dotfiles), stowed into `~`, so it moves to any Linux with
 `dotfiles/install.sh` ([docs/dotfiles.md](docs/dotfiles.md)).
 
-Hyprland, quickshell and waybar on the desktop, wezterm and fish in the terminal. A base16 scheme
+Hyprland and quickshell on the desktop, wezterm and fish in the terminal. A base16 scheme
 colours every app: Stylix for the system, `theme` for the dotfiles.
 
 ## Hosts
