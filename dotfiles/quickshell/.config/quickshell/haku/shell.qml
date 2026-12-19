@@ -20,6 +20,7 @@ import qs.services
 import qs.sharepicker
 import qs.shot
 import qs.tray
+import qs.screensaver
 import qs.wallpapers
 
 // haku: the bar with its centre island, the drawers that hang from it and the
@@ -56,4 +57,5 @@ ShellRoot {
     Overview {}
     WallpaperMenu {}
     WallTransition {}
+    Screensaver {}
 }
